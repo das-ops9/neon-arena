@@ -5505,6 +5505,7 @@ return Plotly;
           nova: 2,
         },
         bossOffset: 210,
+        firstPass: { track: 2.3, approach: [8, -104], bank: [-68, 28], speed: 92, clearance: 9 },
         pass: { width: 145, depth: 65, rate: 0.72, travel: 0.85, tell: 0.85, recover: 1.5 },
         bossHp: 32000,
         bossFloor: 0.5,
@@ -5546,14 +5547,30 @@ return Plotly;
           pay: { g: 8, b: 2, s: 0 },
           field: { g: 3, b: 1, s: 0 },
           previousGoal: { type: 'survive', time: 60, escort: firstReturnEscort },
+          previousGoals: [
+            {
+              type: 'survive',
+              time: 60,
+              escort: {
+                ...firstReturnEscort,
+                path: [
+                  [-262, -10],
+                  [-266, -174],
+                  [-172, -378],
+                ],
+              },
+              crossing: { at: 7.2, offset: [-120, 138] },
+            },
+          ],
           goal: {
             type: 'survive',
             time: 60,
             escort: {
               ...firstReturnEscort,
+              approach: 64,
               path: [
-                [-262, -10],
-                [-266, -174],
+                [-138, -10],
+                [-184, -174],
                 [-172, -378],
               ],
             },
@@ -12288,7 +12305,7 @@ return Plotly;
       's5.4': '준비는 끝났어요. HELIOS를 격파하고 마지막 배가 지날 때까지 살아남으세요.',
       p0: '선배의 기체로 마지막 귀환선이 지날 시간을 벌어 주세요.',
       s0: '귀환 신호를 따라가는 짧은 이동 연습입니다.',
-      's1.1': '귀환선과 합류하세요. 선체 곁에서 바깥으로 빠지면 함포가 그쪽을 겨눕니다.',
+      's1.1': '귀환선과 합류하세요. 짝날개등 쪽으로 물러나면 함포가 추격기를 막아 줍니다.',
       's1.2': '첫 귀환에서 잡은 신호를 정박지까지 이어 주세요.',
       's1.3': '회수선 곁에서 적 쪽으로 빠져나가면 그 방향으로 지원 사격합니다. 세 무리를 돌파하세요.',
       's1.4': 'STAGE를 올려 보스를 부르고 항로의 중심 위협을 제거하세요.',
