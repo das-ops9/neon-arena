@@ -4495,6 +4495,17 @@ return Plotly;
     for (const v of Object.values(o)) if (v && typeof v === 'object') deepFreeze(v);
     return Object.freeze(o);
   };
+  const firstReturnEscort = {
+    type: 'escort',
+    radius: 76,
+    speed: 23,
+    approach: 116,
+    path: [
+      [-104, 58],
+      [-190, -105],
+      [-114, -362],
+    ],
+  };
   const BALANCE = deepFreeze({
     name: 'v5-13',
     // 모드: 키 순서 = 화면 순서 = 해금 순서. 배율은 적에게 곱한다.
@@ -5480,7 +5491,25 @@ return Plotly;
         laser: { lv: 1, n: { g: 1, b: 1, s: 1 } },
       },
       missions: {
-        p0: { kind: 'intro', borrowed: true, mode: 'easy', goal: { type: 'prologue', time: 45 } },
+        p0: {
+          kind: 'intro',
+          borrowed: true,
+          mode: 'easy',
+          goal: {
+            type: 'prologue',
+            time: 45,
+            escort: {
+              type: 'escort',
+              radius: 76,
+              speed: 24,
+              path: [
+                [96, 62],
+                [196, 5],
+                [202, -172],
+              ],
+            },
+          },
+        },
         s0: { kind: 'intro', borrowed: false, mode: 'easy', goal: { type: 'route', time: 15, points: 5 } },
         's1.1': {
           kind: 'mission',
@@ -5488,7 +5517,20 @@ return Plotly;
           mode: 'easy',
           pay: { g: 8, b: 2, s: 0 },
           field: { g: 3, b: 1, s: 0 },
-          goal: { type: 'survive', time: 60 },
+          previousGoal: { type: 'survive', time: 60, escort: firstReturnEscort },
+          goal: {
+            type: 'survive',
+            time: 60,
+            escort: {
+              ...firstReturnEscort,
+              path: [
+                [-262, -10],
+                [-266, -174],
+                [-172, -378],
+              ],
+            },
+            crossing: { at: 7.2, offset: [-120, 138] },
+          },
         },
         's1.2': {
           kind: 'mission',
@@ -5496,7 +5538,17 @@ return Plotly;
           mode: 'easy',
           pay: { g: 10, b: 2, s: 0 },
           field: { g: 4, b: 1, s: 0 },
-          goal: { type: 'relay', time: 5, points: 3 },
+          previousGoal: { type: 'relay', time: 5, points: 3 },
+          goal: {
+            type: 'relay',
+            time: 5,
+            points: 3,
+            relaySites: [
+              [-215, -105],
+              [215, -105],
+              [0, -415],
+            ],
+          },
         },
         's1.3': {
           kind: 'mission',
@@ -11329,7 +11381,8 @@ return Plotly;
       tryText: n => (n === 1 ? '단판' : num(n) + '회차'),
       lastWeek: (wk, m, s) => '지난주 최고 · ' + wk + ' ' + modeName(m) + ' · ' + s,
       empty: '이번 주 주간 도전 기록이 아직 없습니다',
-      emptyDaily: '오늘 매일 도전 기록이 아직 없습니다',
+      emptyDaily: '매일 도전으로 오늘 첫 기록을 남겨 보세요.',
+      localRecords: '이 기기 기록',
       // 월드 탭 순위 아래 한 줄(R-248): '오늘 시도 n회 · 어제 최고 Extreme 21,877,102'
       attempts: n => '오늘 시도 ' + n + '회',
       yesterdayBest: (m, s) => '어제 최고 ' + modeName(m) + ' ' + s,
@@ -11347,7 +11400,7 @@ return Plotly;
       lockedSets: (have, need) => 'Insane에 처음 출격하면 월드가 열립니다',
       practiceLocked: '🔒 Insane 첫 출격',
       practiceMode: '연습 모드',
-      practiceGo: '이 모드로 연습 출격',
+      practiceGo: '순위 없이 연습 출격',
       launched: m => 'WORLD · ' + modeName(m) + ' 출격',
       // 월드 스킬 5종(R-121, 값은 balance world.sk). fx(n) = n단 효과 한 줄
       sk: {
@@ -11386,6 +11439,7 @@ return Plotly;
         tries: n => n + '회',
         best: '이번 주 최고',
         dailyBest: '오늘 최고 갱신',
+        dailyFirst: '오늘 첫 기록',
         none: '월드는 재화를 주지 않습니다',
         again: '다시 도전',
         back: '월드로',
@@ -12037,14 +12091,23 @@ return Plotly;
     continueStory: '스토리 계속',
     runway: '스토리',
     firstRouteHint: '첫 항로(1-5)를 마치면 솔로 출격 준비를 쓸 수 있어요.',
+    earlySoloHint: '홈을 끌어올려 Easy 솔로',
     prepareSub: '준비 후 출격',
     radio: '무전',
     radioTitle: '관문 너머에 남은 선배',
+    radioPass: '버텨 준 덕에 마지막 귀환선이 관문을 통과했어.',
+    radioEscorted: '네가 곁을 지켜 준 덕에 마지막 귀환선이 관문을 통과했어.',
+    radioPartial: '네가 이끌어 준 자리에서 귀환선을 확인했어. 남은 길은 기지가 유도할게.',
+    radioWaiting: '마지막 귀환선 위치를 확인했어. 남은 길은 기지가 유도할게.',
+    arrivedWithShip:
+      '그 귀환선이 너를 데리러 왔어. 같이 돌아왔구나. 관문 너머에선 선배의 날개등이 두 번 응답했어.',
+    returnOptions: '귀환선과 함께 통과하거나 60초 생존',
     radioLines: [
-      '마지막 배는 통과했어. 하지만 선배기체가 HELIOS에게 격추됐고, 관문은 다시 닫혔어.',
-      '선배의 신호는 관문 반대편에서 끊겼어. 돌아올 항로를 다시 이어야 해.',
+      'HELIOS가 선배 기체를 격추했어. 관문이 닫히고 선배의 신호도 끊겼어.',
       '기지로 돌아와. 이제 네 기체로 첫 귀환 신호를 따라가자.',
     ],
+    firstSoloSub: '다음 항로 전, 내 기체 점검',
+    firstSoloPrep: name => '출격 준비 · ' + name,
     toBase: '기지로',
     route: '첫 항로',
     routeStops: ['기지', '중계점', '접근선', '관문', '정박지'],
@@ -12152,7 +12215,7 @@ return Plotly;
     mission: {
       p0: ['마지막 배가 지날 때까지', '선배 기체 · HELIOS 전투'],
       s0: ['귀환 신호를 따라', '이동 연습 · ' + storySeconds(B().story.missions.s0.goal.time)],
-      's1.1': ['첫 귀환', 'Easy · 생존 ' + storySeconds(B().story.missions['s1.1'].goal.time)],
+      's1.1': ['첫 귀환', 'Easy · 함께 귀환 또는 생존'],
       's1.2': ['신호가 머무는 곳', 'Easy · 중계점 ' + B().story.missions['s1.2'].goal.points + '곳 연결'],
       's1.3': ['가까운 길부터', 'Hard · 무리 3묶음'],
       's1.4': ['손본 기체로', 'Hard · 첫 보스 웨이브'],
@@ -12206,7 +12269,7 @@ return Plotly;
       p0: '선배의 기체로 마지막 귀환선이 지날 시간을 벌어 주세요.',
       s0: '귀환 신호를 따라가는 짧은 이동 연습입니다.',
       's1.1': '기지까지 살아 돌아가 선배의 신호를 확인하세요.',
-      's1.2': '중계점을 연결하면 정박지의 무전을 들을 수 있어요.',
+      's1.2': '첫 귀환에서 잡은 신호를 정박지까지 이어 주세요.',
       's1.3': '봉쇄를 풀어 첫 회수선이 들어올 길을 만드세요.',
       's1.4': 'STAGE를 올려 보스를 부르고 항로의 중심 위협을 제거하세요.',
       's1.5': '중계점과 항로를 잇고 첫 회수선을 기지로 돌려보내세요.',
@@ -12294,7 +12357,7 @@ return Plotly;
             move: s.mission === 's3.4' ? '루나에게 돌아가기' : '경유점 ' + goal.points + '개 연결',
             relay: '중계점 ' + goal.points + '곳 연결',
             pass: '틈을 지나 마지막 배 보내기',
-            survive: '살아서 ' + storySeconds(goal.time) + ' 버티기',
+            survive: goal.escort ? '첫 귀환' : '살아서 ' + storySeconds(goal.time) + ' 버티기',
             hold:
               s.mission === 's3.6'
                 ? '마지막 배 통과선 확보'
@@ -12370,6 +12433,7 @@ return Plotly;
           goal.points +
           '개에 순서대로 도달하세요. 대시로 통과할 수 있어요. 실전 피해를 받으며, 시간만 지나서는 완료되지 않습니다.',
         relay:
+          (goal.relaySites ? '가까운 두 중계점은 어느 쪽부터든 연결할 수 있습니다. ' : '') +
           '빛나는 중계점 ' +
           goal.points +
           '곳에서 각각 ' +
@@ -12384,7 +12448,7 @@ return Plotly;
           api.modeName(target) +
           ' 모드가 열립니다.',
         pass: '밝은 마름모까지 틈을 통과하고 ' + storySeconds(goal.time) + ' 동안 마지막 배를 보냅니다.',
-        survive: '살아서 ' + storySeconds(goal.time) + ' 버티기',
+        survive: goal.escort ? api.story.returnOptions : '살아서 ' + storySeconds(goal.time) + ' 버티기',
         hold:
           '원 안에서 누적 ' + storySeconds(goal.time) + '. 원 밖·대시 무적 중에는 멈추며, 재도전은 0초부터.',
         clear: '표시된 봉쇄 무리 ' + (goal.packs?.length || 0) + '묶음 제거. 시간 대기 없음.',
@@ -12418,7 +12482,7 @@ return Plotly;
     readyScene: {
       kicker: '출격 준비',
       title: '마지막 귀환선 엄호',
-      situation: '지금은 선배의 기체입니다. HELIOS를 막아 귀환선이 떠날 시간을 버세요.',
+      situation: '선배 기체로 마지막 귀환선이 관문을 지날 때까지 엄호하세요.',
       controls: '빈 화면을 누른 채 끌면 이동합니다. 공격은 자동입니다.',
       wait: '아직 전투는 멈춰 있습니다. 준비되면 3·2·1 뒤 시작합니다.',
       go: '전투 시작',
@@ -12466,7 +12530,7 @@ return Plotly;
       's5.4': '늦었지. 길을 이어 줘서 고마워.',
       s0: '귀환 신호를 찾았다. 이제 이 기체로 기지까지 돌아갈 차례다.',
       's1.1': '무전 너머 같은 날개등이 두 번 응답했다. 선배는 살아 있다.',
-      's1.2': '중계점이 자리를 잡았다. 정박지의 목소리가 끊기지 않고 들린다.',
+      's1.2': '정박지 응답이 들어왔어. 선배 쪽으로 가는 길은 아직 막혀 있대.',
       's1.3': '가까운 봉쇄가 풀렸다. 첫 회수선이 접근로로 들어선다.',
       's1.4': '중심 위협을 넘었다. 손본 기체로 첫 항로를 지킬 수 있다.',
       's1.5': '첫 항로가 열렸다. 기지 가까운 첫 회수선이 돌아온다.',
@@ -12568,6 +12632,12 @@ return Plotly;
     moveTip: '빈 화면을 끌어 이동',
     dashTip: '위험할 때 대시',
     hint: (goal, s, stage = 1) => {
+      if (goal.escort && !s.escortArrived && s.time < 20)
+        return s.escortApproaching
+          ? '귀환선 접근 중'
+          : s.escortWait
+            ? '귀환선에 가까이'
+            : '귀환선과 함께 이동';
       if (goal.type === 'prologue')
         return s.time < 8
           ? '빈 화면을 끌어 이동'
