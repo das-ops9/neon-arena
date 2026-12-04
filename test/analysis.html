@@ -5447,6 +5447,8 @@ return Plotly;
       returnSeconds: 2.4,
       // 결말 연출(R-359 s5.4 첫 성공): 전장 위 길이(초), 탭으로 넘김
       endingSeconds: 4,
+      passage: { stop: 145, gate: 490, exit: 585, speed: 59 },
+      cover: { link: 90, reach: 620, width: 38, reload: 3, flash: 0.32 },
       transport: { halfLength: 54, halfBeam: 27 },
       capture: { radius: 96, offset: 190 },
       path: { margin: 100, hazardGap: 24 },
@@ -12277,9 +12279,9 @@ return Plotly;
       's5.4': '준비는 끝났어요. HELIOS를 격파하고 마지막 배가 지날 때까지 살아남으세요.',
       p0: '선배의 기체로 마지막 귀환선이 지날 시간을 벌어 주세요.',
       s0: '귀환 신호를 따라가는 짧은 이동 연습입니다.',
-      's1.1': '기지까지 살아 돌아가 선배의 신호를 확인하세요.',
+      's1.1': '귀환선과 합류하세요. 선체 곁에서 바깥으로 빠지면 함포가 그쪽을 겨눕니다.',
       's1.2': '첫 귀환에서 잡은 신호를 정박지까지 이어 주세요.',
-      's1.3': '봉쇄를 풀어 첫 회수선이 들어올 길을 만드세요.',
+      's1.3': '회수선 곁에서 적 쪽으로 빠져나가면 그 방향으로 지원 사격합니다. 세 무리를 돌파하세요.',
       's1.4': 'STAGE를 올려 보스를 부르고 항로의 중심 위협을 제거하세요.',
       's1.5': '중계점과 항로를 잇고 첫 회수선을 기지로 돌려보내세요.',
       's2.1': '통신은 닿았지만 길은 끊겼어요. 다음 중계점의 약한 응답을 확보하세요.',
@@ -12373,7 +12375,7 @@ return Plotly;
                 : s.mission === 's5.2'
                   ? '관문 신호 유지'
                   : '중계점 확보',
-            clear: '봉쇄 무리 제거',
+            clear: goal.entry ? '귀환선 관문 통과' : '봉쇄 무리 제거',
             bosswave: goal.waves > 1 ? '보스 웨이브 ' + goal.waves + '번 완료' : '첫 보스 웨이브 완료',
             cert: 'Hard 인증',
             gap:
@@ -12410,6 +12412,12 @@ return Plotly;
         return '보스 ' + (s.waves || 0) + ' / ' + goal.waves;
       }
       if (goal.type === 'hold') return clock(s.hold, goal.time);
+      if (goal.entry && s.passage)
+        return !s.passage.opened
+          ? '봉쇄 해제 · ◇'
+          : s.packs >= goal.packs.length
+            ? '귀환선 관문 통과 중'
+            : '항로 엄호 · ' + s.cleared + '/30';
       if (goal.type === 'clear') return s.cleared + ' / ' + goal.packs.reduce((a, b) => a + b, 0);
       if (goal.type === 'gap') return '틈 통과 ' + (s.gaps || 0) + ' / ' + goal.gaps;
       if (goal.type === 'final')
@@ -12437,7 +12445,7 @@ return Plotly;
           goal.points +
           '개에 순서대로 도달하세요. 대시로 통과할 수 있어요. 실전 피해를 받으며, 시간만 지나서는 완료되지 않습니다.',
         relay: goal.handoff
-          ? '왼쪽 신호는 다음 임무의 첫 무리를 한쪽으로, 오른쪽은 양쪽으로 유인합니다. 한 곳에서 ' +
+          ? '서쪽 신호는 한 방향에서, 동쪽 신호는 양쪽에서 적이 오는 귀환 항로를 엽니다. 한 곳에서 ' +
             storySeconds(goal.time) +
             ' 연결한 뒤 열린 수신점을 통과하세요.'
           : (goal.relaySites ? '가까운 두 중계점은 어느 쪽부터든 연결할 수 있습니다. ' : '') +
@@ -12460,12 +12468,12 @@ return Plotly;
           '원 안에서 누적 ' + storySeconds(goal.time) + '. 원 밖·대시 무적 중에는 멈추며, 재도전은 0초부터.',
         clear:
           ({
-            front: '정박지 신호에 첫 무리가 한쪽으로 모입니다. ',
-            split: '정박지 신호에 첫 무리가 양쪽으로 갈립니다. ',
+            front: '서쪽 관문. 마름모를 통과하거나 함포로 봉쇄를 끊으세요. ',
+            split: '동쪽 관문. 마름모를 통과하거나 함포로 봉쇄를 끊으세요. ',
           }[goal.entry] || '') +
           '표시된 봉쇄 무리 ' +
           (goal.packs?.length || 0) +
-          '묶음 제거. 시간 대기 없음.',
+          (goal.entry ? '묶음을 돌파해 귀환선을 관문 너머로 보내세요.' : '묶음 제거. 시간 대기 없음.'),
         bosswave:
           goal.waves > 1
             ? 'STAGE를 올려 보스 웨이브 ' +
@@ -12544,8 +12552,9 @@ return Plotly;
       's5.4': '늦었지. 길을 이어 줘서 고마워.',
       s0: '귀환 신호를 찾았다. 이제 이 기체로 기지까지 돌아갈 차례다.',
       's1.1': '무전 너머 같은 날개등이 두 번 응답했다. 선배는 살아 있다.',
-      's1.2': '정박지 응답이 들어왔어. 선배 쪽으로 가는 길은 아직 막혀 있대.',
-      's1.3': '가까운 봉쇄가 풀렸다. 첫 회수선이 접근로로 들어선다.',
+      's1.2':
+        '정박지에서 회수선이 응답했어. 귀환선이 봉쇄선까지 동행한대. 이번엔 저 배가 네 날개를 지켜 줄 거야.',
+      's1.3': '귀환선이 접근로를 빠져나왔다. 관문 너머에서 선배의 호출 부호가 돌아온다.',
       's1.4': '중심 위협을 넘었다. 손본 기체로 첫 항로를 지킬 수 있다.',
       's1.5': '첫 항로가 열렸다. 기지 가까운 첫 회수선이 돌아온다.',
       's2.1': '응답이 잡혔다. 이제 배가 지날 폭을 비우자.',
@@ -12678,7 +12687,7 @@ return Plotly;
       if (s.mission === 's3.6') return '원 안에서 통과 · 밖으로 피하면 배는 대기';
       if (goal.type === 'move') return '현재 번호 마름모로 이동 · 사격은 자동';
       if (goal.type === 'hold') return '원 안에서 확보 · 밖에서는 대기';
-      if (goal.handoff) return s.entry ? '열린 수신점 통과' : '왼쪽 한 방향 · 오른쪽 두 방향';
+      if (goal.handoff) return s.entry ? '이동하는 귀환선에 신호 전달' : '서쪽 관문 · 동쪽 관문';
       if (goal.type === 'relay') return '원 안에서 연결 · 밖에서는 대기';
       if (goal.type === 'bosswave') {
         // 두 겹(s4.4): 첫 웨이브 뒤 다음 목표 STAGE는 6
@@ -12693,6 +12702,8 @@ return Plotly;
           : s.packs < goal.packs.length
             ? '표시된 봉쇄 무리 제거'
             : '마지막 보스를 격파하면 항로 개방';
+      if (s.passage && !s.passage.opened) return '◇에 접근하거나 함포 조준';
+      if (s.passage && s.packs >= goal.packs.length) return '';
       if (goal.type === 'clear') return '표시된 적을 모두 제거';
       return s.time < 20
         ? '빈 화면을 끌어 이동 · 사격은 자동'
