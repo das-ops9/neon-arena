@@ -5447,6 +5447,7 @@ return Plotly;
       returnSeconds: 2.4,
       // 결말 연출(R-359 s5.4 첫 성공): 전장 위 길이(초), 탭으로 넘김
       endingSeconds: 4,
+      transport: { halfLength: 54, halfBeam: 27 },
       capture: { radius: 96, offset: 190 },
       path: { margin: 100, hazardGap: 24 },
       relayEntry: {
@@ -5493,6 +5494,7 @@ return Plotly;
           nova: 2,
         },
         bossOffset: 210,
+        pass: { width: 145, depth: 65, rate: 0.72, travel: 0.85, tell: 0.85, recover: 1.5 },
         bossHp: 32000,
         bossFloor: 0.5,
         lateFloor: 0.1,
