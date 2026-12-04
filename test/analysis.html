@@ -4506,6 +4506,16 @@ return Plotly;
       [-114, -362],
     ],
   };
+  const firstRelay = {
+    type: 'relay',
+    time: 5,
+    points: 3,
+    relaySites: [
+      [-215, -105],
+      [215, -105],
+      [0, -415],
+    ],
+  };
   const BALANCE = deepFreeze({
     name: 'v5-13',
     // 모드: 키 순서 = 화면 순서 = 해금 순서. 배율은 적에게 곱한다.
@@ -5439,6 +5449,11 @@ return Plotly;
       endingSeconds: 4,
       capture: { radius: 96, offset: 190 },
       path: { margin: 100, hazardGap: 24 },
+      relayEntry: {
+        options: ['front', 'split'],
+        lanes: { front: [-90], split: [-135, 45] },
+        spacing: 4,
+      },
       // 틈 읽기(R-356 gap): 관측 HELIOS가 기체에서 dist 자리에 머물며 patterns(HELIOS 단계 번호)의 틈 고리만 쏜다.
       // 4 · 5의 틈은 기체 쪽에서 turn°씩 번갈아(1은 기존 식). 고리 피해는 1단계 배율
       gap: { dist: 420, turn: 60, patterns: [1, 4, 5] },
@@ -5539,16 +5554,8 @@ return Plotly;
           pay: { g: 10, b: 2, s: 0 },
           field: { g: 4, b: 1, s: 0 },
           previousGoal: { type: 'relay', time: 5, points: 3 },
-          goal: {
-            type: 'relay',
-            time: 5,
-            points: 3,
-            relaySites: [
-              [-215, -105],
-              [215, -105],
-              [0, -415],
-            ],
-          },
+          previousGoals: [firstRelay],
+          goal: { ...firstRelay, points: 2, handoff: true },
         },
         's1.3': {
           kind: 'mission',
@@ -12216,7 +12223,7 @@ return Plotly;
       p0: ['마지막 배가 지날 때까지', '선배 기체 · HELIOS 전투'],
       s0: ['귀환 신호를 따라', '이동 연습 · ' + storySeconds(B().story.missions.s0.goal.time)],
       's1.1': ['첫 귀환', 'Easy · 함께 귀환 또는 생존'],
-      's1.2': ['신호가 머무는 곳', 'Easy · 중계점 ' + B().story.missions['s1.2'].goal.points + '곳 연결'],
+      's1.2': ['신호가 머무는 곳', 'Easy · 정박지에 신호 전달'],
       's1.3': ['가까운 길부터', 'Hard · 무리 3묶음'],
       's1.4': ['손본 기체로', 'Hard · 첫 보스 웨이브'],
       's1.5': ['첫 항로 개방', 'Hard · 항로 연결 작전'],
@@ -12355,7 +12362,7 @@ return Plotly;
             route: '빛나는 지점을 따라 이동',
             escort: s.mission === 's3.5' ? '루나와 함께 대기점으로' : '선단을 대기점까지 엄호',
             move: s.mission === 's3.4' ? '루나에게 돌아가기' : '경유점 ' + goal.points + '개 연결',
-            relay: '중계점 ' + goal.points + '곳 연결',
+            relay: goal.handoff ? '정박지에 신호 전달' : '중계점 ' + goal.points + '곳 연결',
             pass: '틈을 지나 마지막 배 보내기',
             survive: goal.escort ? '첫 귀환' : '살아서 ' + storySeconds(goal.time) + ' 버티기',
             hold:
@@ -12388,17 +12395,12 @@ return Plotly;
           Math.max(0, Math.ceil(goal.time - (s.time || 0))) +
           '초'
         );
-      if (goal.type === 'relay')
-        return (
-          (s.points || 0) +
-          ' / ' +
-          goal.points +
-          ' · 연결 ' +
-          Math.min(goal.time, Math.floor(s.hold || 0)) +
-          '/' +
-          goal.time +
-          '초'
-        );
+      if (goal.type === 'relay') {
+        const held = Math.min(goal.time, Math.floor(s.hold || 0)) + '/' + goal.time + '초';
+        if (goal.handoff)
+          return s.points >= goal.points ? '전달 완료' : s.entry ? '신호 확보' : '연결 ' + held;
+        return (s.points || 0) + ' / ' + goal.points + ' · 연결 ' + held;
+      }
       if (goal.type === 'operation') {
         if ((s.points || 0) < goal.points) return '경유점 ' + (s.points || 0) + ' / ' + goal.points;
         if ((s.packs || 0) < goal.packs.length)
@@ -12432,13 +12434,16 @@ return Plotly;
           '번호가 붙은 경유점 ' +
           goal.points +
           '개에 순서대로 도달하세요. 대시로 통과할 수 있어요. 실전 피해를 받으며, 시간만 지나서는 완료되지 않습니다.',
-        relay:
-          (goal.relaySites ? '가까운 두 중계점은 어느 쪽부터든 연결할 수 있습니다. ' : '') +
-          '빛나는 중계점 ' +
-          goal.points +
-          '곳에서 각각 ' +
-          storySeconds(goal.time) +
-          ' 머무르세요. 원 밖에서는 연결이 멈추고 돌아오면 이어집니다.',
+        relay: goal.handoff
+          ? '왼쪽 신호는 다음 임무의 첫 무리를 한쪽으로, 오른쪽은 양쪽으로 유인합니다. 한 곳에서 ' +
+            storySeconds(goal.time) +
+            ' 연결한 뒤 열린 수신점을 통과하세요.'
+          : (goal.relaySites ? '가까운 두 중계점은 어느 쪽부터든 연결할 수 있습니다. ' : '') +
+            '빛나는 중계점 ' +
+            goal.points +
+            '곳에서 각각 ' +
+            storySeconds(goal.time) +
+            ' 머무르세요. 원 밖에서는 연결이 멈추고 돌아오면 이어집니다.',
         operation:
           '경유점 ' +
           goal.points +
@@ -12451,7 +12456,14 @@ return Plotly;
         survive: goal.escort ? api.story.returnOptions : '살아서 ' + storySeconds(goal.time) + ' 버티기',
         hold:
           '원 안에서 누적 ' + storySeconds(goal.time) + '. 원 밖·대시 무적 중에는 멈추며, 재도전은 0초부터.',
-        clear: '표시된 봉쇄 무리 ' + (goal.packs?.length || 0) + '묶음 제거. 시간 대기 없음.',
+        clear:
+          ({
+            front: '정박지 신호에 첫 무리가 한쪽으로 모입니다. ',
+            split: '정박지 신호에 첫 무리가 양쪽으로 갈립니다. ',
+          }[goal.entry] || '') +
+          '표시된 봉쇄 무리 ' +
+          (goal.packs?.length || 0) +
+          '묶음 제거. 시간 대기 없음.',
         bosswave:
           goal.waves > 1
             ? 'STAGE를 올려 보스 웨이브 ' +
@@ -12664,6 +12676,7 @@ return Plotly;
       if (s.mission === 's3.6') return '원 안에서 통과 · 밖으로 피하면 배는 대기';
       if (goal.type === 'move') return '현재 번호 마름모로 이동 · 사격은 자동';
       if (goal.type === 'hold') return '원 안에서 확보 · 밖에서는 대기';
+      if (goal.handoff) return s.entry ? '열린 수신점 통과' : '왼쪽 한 방향 · 오른쪽 두 방향';
       if (goal.type === 'relay') return '원 안에서 연결 · 밖에서는 대기';
       if (goal.type === 'bosswave') {
         // 두 겹(s4.4): 첫 웨이브 뒤 다음 목표 STAGE는 6
