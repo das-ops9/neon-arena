@@ -10442,9 +10442,11 @@ fn rand(co: vec2<f32>, seed: f32) -> f32
       craftSelect: '기체 선택',
       effectLabel: n => '1위 기록 배경 ' + n + '단계',
       runway: '출격',
-      runwayHint: '홈을 끌어올려 출격',
+      runwayHint: '홈을 위로 밀어 출격',
+      rewardPending: n => '알림함 · 미수령 ' + n + '건',
+      unlockedSignal: title => title + ' · 새 소식',
       // 출격 원을 바로 눌렀을 때 한 줄: 끌기 · 두 번 탭 두 방법을 한 문장으로
-      runwayTip: '홈을 출격 원까지 끌어올리거나 홈 → 출격 원을 차례로 누르세요',
+      runwayTip: '홈 원을 위로 밀기 · 또는 홈 → 출격 탭',
       runwayReady: '출격 원을 누르세요',
       runwayDragReady: '놓으면 출격 · 내리면 취소',
       runwayCancelled: '출격 취소 · 다시 끌어올리세요',
@@ -15023,7 +15025,8 @@ fn rand(co: vec2<f32>, seed: f32) -> f32
   // 도움말 Tip 문장을 그대로 함께 쓴다(id h0~, 주사위 · 맵 S 코인 문장은 on 'sc' — 처음 프로필에 잠긴 기능 팁 없음)
   const welcome = {
     label: '환영 인사',
-    setting: '첫 홈 환영 인사',
+    setting: '홈 기지 브리핑 표시',
+    brief: '기지 브리핑',
     tip: 'TIP',
     next: '이어 갈 일',
     story: id => 'STORY ' + api.story.number(id) + ' · ' + api.story.mission[id][0],
@@ -15409,10 +15412,19 @@ fn rand(co: vec2<f32>, seed: f32) -> f32
     entry: n => 'STORY' + (n ? ' ' + n : '') + ' ›',
     continueStory: '스토리 계속',
     runway: '스토리',
+    runwayPrologue: '첫 출격',
+    titleFlight: '첫 출격 · 대여기 STRIKER',
+    runwayPrologueHint: '홈을 위로 밀어 HELIOS 출격 준비',
+    runwayStoryHint: '홈을 위로 밀어 스토리 준비',
     firstRouteHint: '첫 항로(1-5)를 마치면 솔로 출격 준비를 쓸 수 있어요.',
     earlySoloHint: '홈을 끌어올려 Easy 솔로',
     prepareSub: '준비 후 출격',
     radio: '무전',
+    aimTracking: ['HELIOS 조준 중', '옆으로 움직여 조준을 돌리세요'],
+    aimLocked: ['사선 고정', '조준선 옆으로 빠지세요'],
+    aimClear: ['사선 밖', '고정된 선이 지나갈 자리를 비웠어요'],
+    receipt: '보상 정산',
+    noIntroPay: '대여기 출격 · 지급 없음',
     radioTitle: '관문 너머에 남은 선배',
     radioPass: '버텨 준 덕에 마지막 귀환선이 관문을 통과했어.',
     radioEscorted: '네가 곁을 지켜 준 덕에 마지막 귀환선이 관문을 통과했어.',
@@ -15628,12 +15640,14 @@ fn rand(co: vec2<f32>, seed: f32) -> f32
       's2.6': '첫 경유점으로 이동',
     },
     soloEasy: 'SOLO · Easy',
+    soloEasyPrep: 'Easy 솔로 준비',
     soloEasyLaunch: 'Easy 솔로 출격',
     departures: {
-      's1.4': ['중심 위협이 사라진 항로를 연다', '적을 끌어낸 뒤 되꺾기'],
-      's1.5': ['닿지 않던 중계점에서 응답을 찾는다', '포위되기 전에 빈 쪽으로 빠지기'],
-      's2.1': ['돌아온 전원으로 봉쇄선을 넘는다', '추격기를 한쪽으로 모으기'],
-      's2.2': ['열린 길로 끊긴 접점을 잇는다', '추격선을 떼고 반대로 돌기'],
+      's1.1': ['중계점에 접속해 신호를 잇는다'],
+      's1.4': ['중심 위협이 사라진 항로를 연다'],
+      's1.5': ['닿지 않던 중계점에서 응답을 찾는다'],
+      's2.1': ['돌아온 전원으로 봉쇄선을 넘는다'],
+      's2.2': ['열린 길로 끊긴 접점을 잇는다'],
     },
     nextAction: {
       's2.6': '고립선 응답 확인',
@@ -15926,7 +15940,7 @@ fn rand(co: vec2<f32>, seed: f32) -> f32
     success: '임무 완료',
     withdrawn: '철수',
     defeated: '귀환 실패',
-    settled: '첫 보급을 저장했습니다. 별도로 받을 필요가 없습니다.',
+    settled: '첫 보급 지급 완료',
     kept: '이미 저장된 수급은 남아 있습니다. 준비를 바꿔 같은 임무로 돌아올 수 있어요.',
     noReward: '다시 보기에서는 사건과 보급이 반복되지 않습니다.',
     signal: '무전 너머 같은 날개등이 두 번 응답했다. 선배는 살아 있다.',
@@ -18966,6 +18980,8 @@ fn rand(co: vec2<f32>, seed: f32) -> f32
       }
       const P = this.pal,
         z = this.zoom;
+      const gridAlpha = g.story?.goal.type === 'prologue' ? 0.55 : 1;
+      if (this.bg.alpha !== gridAlpha) this.bg.alpha = gridAlpha;
       this.world.scale.set(z);
       this.world.position.set(
         this.width / 2 - this.cam.x * z + (Math.random() * 2 - 1) * shake,
@@ -19117,18 +19133,20 @@ fn rand(co: vec2<f32>, seed: f32) -> f32
           continue;
         }
         if (e.broadside) continue;
-        const s = this.pool('enemies', j++, this.enemyKey(e));
-        s.position.set(e.x, e.y);
-        // 보스 · HIVE는 천천히 돈다. LANCER는 예고 · 돌진 중 고정 방향(da)
-        s.rotation =
-          e.kind === 'boss' || e.kind === 'hive'
-            ? this.time * 0.18
-            : e.kind === 'lancer' && e.ws
-              ? e.da
-              : e.angle;
+        if (!e.storyPrologue) {
+          const s = this.pool('enemies', j++, this.enemyKey(e));
+          s.position.set(e.x, e.y);
+          // 보스 · HIVE는 천천히 돈다. LANCER는 예고 · 돌진 중 고정 방향(da)
+          s.rotation =
+            e.kind === 'boss' || e.kind === 'hive'
+              ? this.time * 0.18
+              : e.kind === 'lancer' && e.ws
+                ? e.da
+                : e.angle;
+          s.alpha = 1;
+        }
         if (e.kind === 'lancer' && e.ws === 1) this.tellLine(e);
         if (e.final) this.finalTell(e);
-        s.alpha = 1;
         if (e.hp < e.maxHp && e.kind !== 'boss')
           this.fx.rect(e.x - e.r, e.y - e.r - 9, (e.r * 2 * e.hp) / e.maxHp, 2).fill(this.kindColor(e.kind));
         // 레이저 봉쇄 · 빙결(R-301): 노랑 실선 고리 · 파랑 점선 고리 + 아래 작은 표(기호 + 남은 초, 색만으로 구분하지 않음)
@@ -19400,6 +19418,16 @@ fn rand(co: vec2<f32>, seed: f32) -> f32
             c.stroke();
             c.globalAlpha = 1;
           } else f.poly(pts, false).stroke({ color: col, width, alpha });
+        },
+        fillPanel = (pts, color) => {
+          if (c) {
+            c.fillStyle = hex(color);
+            c.beginPath();
+            c.moveTo(pts[0], pts[1]);
+            for (let i = 2; i < pts.length; i += 2) c.lineTo(pts[i], pts[i + 1]);
+            c.closePath();
+            c.fill();
+          } else f.poly(pts).fill(color);
         },
         arc = (x, y, r, a, b, width, alpha = 0.8) => {
           if (c) {
@@ -19769,13 +19797,14 @@ fn rand(co: vec2<f32>, seed: f32) -> f32
         const hull = root.NeonBalance.story.transport,
           dx = Math.cos(heading),
           dy = Math.sin(heading);
-        const frame = (points, col, width) => {
+        const frame = (points, col, width, fill) => {
           const pts = [];
           for (const [side, fore] of points) {
             const w = side * hull.halfBeam,
               l = fore * hull.halfLength;
             pts.push(x + dx * l - dy * w, y + dy * l + dx * w);
           }
+          if (fill) fillPanel(pts, fill);
           line(pts, col, width);
         };
         frame(
@@ -19793,6 +19822,7 @@ fn rand(co: vec2<f32>, seed: f32) -> f32
           ],
           0xe5edf6,
           3,
+          s.goal.type === 'prologue' ? 0x273d48 : 0,
         );
         for (const side of [-1, 1]) {
           frame(
@@ -19991,13 +20021,94 @@ fn rand(co: vec2<f32>, seed: f32) -> f32
         chevron(14 + 15 * echo, alpha * 0.7);
       };
       if (s.goal.type === 'prologue') {
-        const boss = g.enemies.find(e => e.id === s.bossId),
+        const boss = g.enemies.find(e => e.id === s.bossId && !e.dead),
           target = boss?.tell;
+        if (boss) {
+          const a = target?.a ?? boss.oa,
+            dx = Math.cos(a),
+            dy = Math.sin(a),
+            armor = (points, col, width, fill) => {
+              const pts = [];
+              for (const [fore, side] of points) {
+                pts.push(
+                  boss.x + boss.r * (fore * dx - side * dy),
+                  boss.y + boss.r * (fore * dy + side * dx),
+                );
+              }
+              if (fill) fillPanel(pts, fill);
+              line(pts, col, width);
+            },
+            phase = this.enemyColor(boss);
+          // 넓은 현측과 중앙 포신은 사선이 출발하는 큰 위협으로, 귀환선의 밝고 좁은 선체와 구분된다.
+          armor(
+            [
+              [0.58, -0.28],
+              [0.3, -0.44],
+              [0.56, -0.73],
+              [0.12, -0.95],
+              [-0.62, -0.82],
+              [-0.92, -0.41],
+              [-0.92, 0.41],
+              [-0.62, 0.82],
+              [0.12, 0.95],
+              [0.56, 0.73],
+              [0.3, 0.44],
+              [0.58, 0.28],
+              [0.58, -0.28],
+            ],
+            0xacacb0,
+            2.5,
+            0x313039,
+          );
+          for (const side of [-1, 1])
+            armor(
+              [
+                [-0.61, 0.58 * side],
+                [-0.24, 0.75 * side],
+                [0.26, 0.66 * side],
+              ],
+              phase,
+              3,
+            );
+          armor(
+            [
+              [-0.48, -0.12],
+              [0.12, -0.18],
+              [0.9, -0.14],
+              [0.9, 0.14],
+              [0.12, 0.18],
+              [-0.48, 0.12],
+              [-0.48, -0.12],
+            ],
+            phase,
+            3,
+            0x181a23,
+          );
+        }
         if (target?.k === 'snapshot' || target?.k === 'tracking') {
           // 실제 탄로와 조준 당시 위치. 보스가 화면 밖이어도 기체 아래에 남는다.
           const locked = target.k === 'snapshot',
             radius = locked ? 13 + (12 * Math.max(0, target.t)) / root.NeonBalance.story.intro.pass.tell : 18;
-          line([boss.x, boss.y, target.x, target.y], 0xffb44d, locked ? 3 : 2, locked ? 0.9 : 0.52);
+          const dx = Math.cos(target.a),
+            dy = Math.sin(target.a),
+            endX = target.x + dx * 120,
+            endY = target.y + dy * 120,
+            muzzle = boss.r * 0.9,
+            amber = 0xffb44d;
+          if (locked) {
+            line([boss.x + dx * muzzle, boss.y + dy * muzzle, endX, endY], amber, 3, 0.85);
+          } else {
+            const length = Math.hypot(target.x - boss.x, target.y - boss.y) + 120;
+            for (let start = Math.max(muzzle, length - 600); start < length; start += 28) {
+              const end = Math.min(start + 15, length);
+              line(
+                [boss.x + dx * start, boss.y + dy * start, boss.x + dx * end, boss.y + dy * end],
+                amber,
+                2,
+                0.66,
+              );
+            }
+          }
           for (const dx of [-1, 1]) {
             for (const dy of [-1, 1]) {
               line(
@@ -20421,7 +20532,9 @@ fn rand(co: vec2<f32>, seed: f32) -> f32
           this.gridPath.lineTo(MAP.width, y);
         }
       }
+      c.globalAlpha = g.story?.goal.type === 'prologue' ? 0.55 : 1;
       c.stroke(this.gridPath);
+      c.globalAlpha = 1;
       // 테두리 선(WebGL과 같은 자리 · 색): 탄환이 사라지는 선(R-311)
       c.strokeStyle = S[this.themeKey + 'Border'];
       c.lineWidth = 2;
@@ -20462,9 +20575,11 @@ fn rand(co: vec2<f32>, seed: f32) -> f32
       for (const e of g.enemies) {
         if (e.broadside && e.born <= 0) continue;
         c.strokeStyle = S[this.enemyKey(e)];
-        c.beginPath();
-        c.arc(e.x, e.y, e.r, 0, Math.PI * 2);
-        c.stroke();
+        if (!e.storyPrologue) {
+          c.beginPath();
+          c.arc(e.x, e.y, e.r, 0, Math.PI * 2);
+          c.stroke();
+        }
         // HELIOS 광선 · 돌진 예고(기본 그래픽): 단계 색 선
         if (e.final && (e.ray || e.tell?.k === 'ray' || e.tell?.k === 'dash')) {
           const a = e.ray ? e.ray.a : e.tell.a;
@@ -20668,6 +20783,11 @@ fn rand(co: vec2<f32>, seed: f32) -> f32
         c.moveTo(...points[0]);
         for (const q of points.slice(1)) c.lineTo(...q);
         if (close) c.closePath();
+        if (points === s.body && g.story?.goal.type === 'prologue') {
+          c.fillStyle = S.craftFill;
+          c.fill();
+          c.lineWidth = 1.6;
+        }
         c.stroke();
       };
       path(s.body, true);

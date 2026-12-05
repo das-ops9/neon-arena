@@ -964,6 +964,30 @@ body[data-hud='s'] {
   width: 100%;
   height: auto;
 }
+.title-flight {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  width: min(70vw, 272px);
+  min-height: 38px;
+  border-block: 1px solid var(--line-strong);
+  background: repeating-linear-gradient(90deg, transparent 0 17px, var(--line) 17px 18px), var(--surface);
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-3);
+}
+.title-ship {
+  flex: 0 0 50px;
+}
+.title-ship > svg {
+  display: block;
+  width: 100%;
+}
+@media (max-height: 740px) and (orientation: portrait) {
+  .title-foot:has(.title-flight:not([hidden])) {
+    padding-bottom: 48px;
+  }
+}
 /* 반짝임 띠: 8초에 한 번 0.6초 동안 ARENA 글자 안을 지나감 */
 .tl-glint {
   animation: title-glint 8s linear 2.4s infinite both;
@@ -1376,6 +1400,9 @@ body[data-fx='low'] .title-start:disabled::after {
     width: min(100%, 240px);
   }
   .title-start-wrap {
+    width: min(100%, 240px);
+  }
+  .title-flight {
     width: min(100%, 240px);
   }
   .title-meta {
@@ -11562,6 +11589,65 @@ body[data-fx='low'] .story-return.is-arriving > span {
   gap: 14px;
   padding: 18px;
 }
+.story-receipt {
+  display: grid;
+  gap: 2px;
+}
+.story-receipt .story-lines {
+  border: 1px solid var(--line);
+  border-inline-start: 3px solid var(--line-strong);
+  background: var(--surface);
+}
+.story-result[data-save-state='saved'] .story-receipt .story-lines {
+  border-inline-start-color: var(--cyan);
+}
+.story-inbox {
+  justify-self: start;
+  min-height: 44px;
+  text-align: start;
+}
+.story-receipt-status {
+  margin: 0;
+  font-size: var(--fs-sm);
+}
+.prologue-return {
+  position: relative;
+  min-height: 65px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  background:
+    linear-gradient(90deg, transparent 14%, var(--line-strong) 14% 86%, transparent 86%) center / 100% 1px
+      no-repeat,
+    repeating-linear-gradient(90deg, transparent 0 19px, var(--line) 19px 20px),
+    var(--surface);
+}
+.return-gate {
+  position: absolute;
+  inset: 7px auto 7px 50%;
+  width: 18px;
+  transform: translateX(-50%);
+  background: linear-gradient(var(--line-strong) 33%, transparent 33% 67%, var(--line-strong) 67%);
+  clip-path: polygon(0 0, 100% 8%, 100% 23%, 50% 33%, 50% 67%, 100% 77%, 100% 92%, 0 100%);
+}
+.return-ship {
+  position: absolute;
+  top: 50%;
+  left: 25%;
+  width: 44px;
+  height: 19px;
+  transform: translate(-50%, -50%);
+  background: linear-gradient(90deg, var(--line-strong) 15%, var(--ink-2) 15% 60%, var(--line-strong) 61%);
+  clip-path: polygon(0 18%, 13% 0, 70% 0, 100% 50%, 70% 100%, 13% 100%, 0 82%);
+}
+.prologue-return.is-approaching .return-ship {
+  left: 38%;
+}
+.prologue-return.is-through .return-ship {
+  left: 73%;
+}
+.prologue-return.is-through .return-gate {
+  background: linear-gradient(var(--cyan) 33%, transparent 33% 67%, var(--cyan) 67%);
+}
 /* 낮은 화면은 고정 머리/행동 칸의 여백만 줄여 본문 스크롤과 달기 조작 공간을 남긴다. */
 @media (max-height: 400px) {
   .story-result {
@@ -11629,6 +11715,26 @@ body[data-fx='low'] .story-return.is-arriving > span {
 .story-warning.is-tip {
   color: var(--ink-2);
   background: var(--bg-raise);
+}
+#story-flight-signal {
+  grid-column: 1 / -1;
+  justify-self: start;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 6px;
+  padding: 4px 7px;
+  background: var(--bg);
+  font-size: var(--fs-2xs);
+  line-height: 1.4;
+}
+#story-flight-action {
+  color: var(--ink);
+}
+.hud.is-prologue :is(.hud-skills, #hud-coins) {
+  filter: saturate(0.4);
+}
+.hud.is-prologue .hud-skill {
+  border-color: var(--line-strong);
 }
 .is-story-first .area--load {
   opacity: 0.5;
@@ -12261,10 +12367,47 @@ summary.ms-head::after {
   height: 1rem;
 }
 #page-play.page--home {
-  grid-template-rows: minmax(174px, 1fr) auto;
+  grid-template-areas: 'stage' 'signals' 'rank';
+  grid-template-rows: minmax(174px, 1fr) auto auto;
   align-content: stretch;
   gap: 10px;
   padding-top: 4px;
+}
+#page-play.page--home:has(#home-signals[hidden]) {
+  grid-template-areas: 'stage' 'rank';
+  grid-template-rows: minmax(174px, 1fr) auto;
+}
+.home-signals {
+  grid-area: signals;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 12px;
+  padding-inline: 8px;
+  border-block: 1px solid var(--line);
+  background: var(--surface);
+}
+.home-signals .link-btn {
+  min-height: 44px;
+  justify-content: start;
+  text-align: start;
+}
+.flight-signal {
+  --flight-ink: var(--cyan);
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--flight-ink);
+}
+.flight-signal::before {
+  content: '';
+  flex: 0 0 8px;
+  width: 8px;
+  height: 8px;
+  background: currentColor;
+  clip-path: polygon(0 0, 45% 0, 100% 50%, 45% 100%, 0 100%, 55% 50%);
+}
+.flight-signal.is-danger {
+  --flight-ink: var(--danger-ink);
 }
 #home-stage {
   display: grid;
@@ -12276,6 +12419,16 @@ summary.ms-head::after {
   height: 100%;
   padding: 12px 18px 14px;
   transform: translateY(-8px);
+}
+#page-play #home-stage {
+  grid-area: stage;
+  background:
+    radial-gradient(ellipse at 56% 85%, color-mix(in srgb, var(--cyan) 12%, transparent), transparent 54%),
+    repeating-linear-gradient(90deg, transparent 0 calc(25% - 1px), var(--line) calc(25% - 1px) 25%),
+    linear-gradient(160deg, var(--surface-2), var(--surface) 65%);
+}
+#page-play .area--rank {
+  grid-area: rank;
 }
 #home-stage .st-head {
   top: 18px;
@@ -12553,7 +12706,10 @@ body[data-fx='low'] .st-prestige * {
   padding: 0 var(--sp-4) 4px;
 }
 .home-flight {
-  border-top: 1px solid var(--area-line);
+  border-top: 1px solid var(--line-strong);
+  background:
+    linear-gradient(90deg, transparent, color-mix(in srgb, var(--cyan) 9%, transparent), transparent),
+    var(--surface);
 }
 .home-flight .launch-head {
   min-height: 36px;
@@ -12698,7 +12854,7 @@ body[data-fx='low'] .st-prestige * {
 .runway {
   position: relative;
   grid-column: 2;
-  grid-row: 1 / 3;
+  grid-row: 1;
   display: flex;
   justify-content: center;
   padding-top: 8px;
@@ -12732,7 +12888,9 @@ body[data-fx='low'] .st-prestige * {
   align-items: center;
   justify-content: space-evenly;
   border-inline: 1px solid color-mix(in srgb, var(--cyan) 23%, transparent);
-  background: linear-gradient(0deg, transparent, color-mix(in srgb, var(--cyan) 5%, transparent));
+  background:
+    repeating-linear-gradient(0deg, transparent 0 19px, var(--line) 19px 20px),
+    linear-gradient(90deg, var(--surface), var(--bg) 50%, var(--surface));
   pointer-events: none;
   z-index: 2;
   mask-image: linear-gradient(180deg, transparent, #000 18px);
@@ -12764,7 +12922,10 @@ body[data-fx='low'] .st-prestige * {
 }
 .runway-arrow {
   stroke: var(--cyan);
-  opacity: 0.32;
+  opacity: 0.5;
+}
+.runway.is-first-sortie:not(.is-ready) .runway-arrow {
+  opacity: 0.85;
 }
 .runway-light {
   stroke: var(--shine-core);
@@ -12776,12 +12937,12 @@ body[data-fx='low'] .st-prestige * {
   color: var(--bg);
 }
 .runway-hint {
-  grid-column: 1;
+  grid-column: 1 / -1;
   grid-row: 2;
   position: relative;
   min-height: 22px;
   padding: 4px 0 0;
-  color: var(--muted);
+  color: var(--ink-2);
   font-size: 0.6875rem;
   line-height: 1.4;
   text-align: center;
@@ -12841,16 +13002,22 @@ body[data-fx='low'] .st-prestige * {
   outline: 2px solid var(--cyan);
   outline-offset: 3px;
 }
-.tab--home .home-orb.is-teaching {
+.runway.is-teaching .runway-step {
   animation: runway-teach 0.85s var(--ease) 2;
+}
+.runway.is-teaching .runway-step:nth-child(1) {
+  animation-delay: 160ms;
+}
+.runway.is-teaching .runway-step:nth-child(2) {
+  animation-delay: 80ms;
 }
 @keyframes runway-teach {
   0%,
   100% {
-    transform: translateY(0);
+    opacity: 1;
   }
   50% {
-    transform: translateY(-30px);
+    opacity: 0.5;
   }
 }
 .super-load {
@@ -13251,6 +13418,10 @@ body[data-fx='low'] .st-prestige * {
 }
 @media (orientation: landscape) and (max-height: 520px) {
   #page-play.page--home {
+    grid-template-areas: 'stage rank' 'signals signals';
+    grid-template-rows: auto auto;
+  }
+  #page-play.page--home:has(#home-signals[hidden]) {
     grid-template-areas: 'stage rank';
     grid-template-rows: auto;
   }
@@ -13276,11 +13447,11 @@ body[data-fx='low'] .st-prestige * {
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .tab--home .home-orb.is-teaching {
+  .runway.is-teaching .runway-step {
     animation: none;
   }
 }
-body[data-fx='low'] .home-orb.is-teaching {
+body[data-fx='low'] .runway.is-teaching .runway-step {
   animation: none;
 }
 
@@ -13848,6 +14019,10 @@ body[data-fx='low'] .home-orb.is-teaching {
       <div class="title-comets" aria-hidden="true"><i></i><i></i></div>
       <div class="title-foot" data-area="T-START">
         <h1 class="title-logo" data-area="T-LOGO" aria-label="NEON ARENA"><svg class="tl-logo" overflow="visible" aria-hidden="true" viewBox="0 0 520 216"><defs><linearGradient id="tl-chrome" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".38" stop-color="#d9fff8"/><stop offset=".5" stop-color="#9ef7e6"/><stop offset=".52" stop-color="#2fd2c0"/><stop offset=".78" stop-color="#2a6ccf"/><stop offset="1" stop-color="#5b3fd6"/></linearGradient><linearGradient id="tl-glint" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".9"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient><filter id="tl-wide" x="-30%" y="-90%" width="160%" height="280%"><feGaussianBlur stdDeviation="9"/></filter><filter id="tl-near" x="-30%" y="-90%" width="160%" height="280%"><feGaussianBlur stdDeviation="2.6"/></filter><clipPath id="tl-clip"><path transform="translate(22,74) skewX(-9) translate(9,0)" d="M41,0H59L100,104H76L50,33L24,104H0ZM112,0H164L186,22V44L172,58L190,104H165L150,64H124V104H102V10ZM124,20H158L164,27V37L158,44H124ZM212,0H272V20H224V42H262V62H224V84H272V104H202V10ZM294,0H308L350,62V0H372V104H348L306,42V104H284V10ZM417,0H435L476,104H452L426,33L400,104H376Z"/></clipPath></defs><g class="tl-neon" transform="translate(142,8)" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M0,50V0L36,50V0M94,0H62V50H94M62,25H88M120,25L133.5,0H160.5L174,25L160.5,50H133.5ZM200,50V0L236,50V0" stroke="#50f3d6" stroke-width="10" opacity=".55" filter="url(#tl-wide)"/><path d="M0,50V0L36,50V0M94,0H62V50H94M62,25H88M120,25L133.5,0H160.5L174,25L160.5,50H133.5ZM200,50V0L236,50V0" stroke="#50f3d6" stroke-width="7" opacity=".9" filter="url(#tl-near)"/><path d="M0,50V0L36,50V0M94,0H62V50H94M62,25H88M120,25L133.5,0H160.5L174,25L160.5,50H133.5ZM200,50V0L236,50V0" stroke="#7ff8e4" stroke-width="5"/><path d="M0,50V0L36,50V0M94,0H62V50H94M62,25H88M120,25L133.5,0H160.5L174,25L160.5,50H133.5ZM200,50V0L236,50V0" stroke="#f2fffd" stroke-width="1.8"/></g><g class="tl-rise"><g class="tl-arena" transform="translate(22,74) skewX(-9) translate(9,0)"><path fill-rule="evenodd" d="M41,0H59L100,104H76L50,33L24,104H0ZM112,0H164L186,22V44L172,58L190,104H165L150,64H124V104H102V10ZM124,20H158L164,27V37L158,44H124ZM212,0H272V20H224V42H262V62H224V84H272V104H202V10ZM294,0H308L350,62V0H372V104H348L306,42V104H284V10ZM417,0H435L476,104H452L426,33L400,104H376Z" fill="#50f3d6" opacity=".38" filter="url(#tl-wide)"/><path fill-rule="evenodd" d="M41,0H59L100,104H76L50,33L24,104H0ZM112,0H164L186,22V44L172,58L190,104H165L150,64H124V104H102V10ZM124,20H158L164,27V37L158,44H124ZM212,0H272V20H224V42H262V62H224V84H272V104H202V10ZM294,0H308L350,62V0H372V104H348L306,42V104H284V10ZM417,0H435L476,104H452L426,33L400,104H376Z" fill="none" stroke="#050812" stroke-width="7" stroke-linejoin="miter"/><path fill-rule="evenodd" d="M41,0H59L100,104H76L50,33L24,104H0ZM112,0H164L186,22V44L172,58L190,104H165L150,64H124V104H102V10ZM124,20H158L164,27V37L158,44H124ZM212,0H272V20H224V42H262V62H224V84H272V104H202V10ZM294,0H308L350,62V0H372V104H348L306,42V104H284V10ZM417,0H435L476,104H452L426,33L400,104H376Z" fill="url(#tl-chrome)"/><path fill-rule="evenodd" d="M41,0H59L100,104H76L50,33L24,104H0ZM112,0H164L186,22V44L172,58L190,104H165L150,64H124V104H102V10ZM124,20H158L164,27V37L158,44H124ZM212,0H272V20H224V42H262V62H224V84H272V104H202V10ZM294,0H308L350,62V0H372V104H348L306,42V104H284V10ZM417,0H435L476,104H452L426,33L400,104H376Z" fill="none" stroke="#e9fffb" stroke-opacity=".55" stroke-width="1.2"/><path d="M50,58L64,94L50,86L36,94ZM426,58L440,94L426,86L412,94Z" fill="#50f3d6"/><path d="M50,58L64,94L50,86L36,94ZM426,58L440,94L426,86L412,94Z" fill="none" stroke="#f2fffd" stroke-width="1.2"/></g><g clip-path="url(#tl-clip)"><g class="tl-glint"><rect x="-120" y="60" width="90" height="140" fill="url(#tl-glint)" transform="skewX(-20)"/></g></g></g><g class="tl-endless" fill="#a9c7d6"><rect x="128" y="199" width="72" height="1.4" opacity=".7"/><rect x="320" y="199" width="72" height="1.4" opacity=".7"/><text x="260" y="204" text-anchor="middle" font-size="14" font-weight="700" letter-spacing="7" font-family="system-ui,Segoe UI,sans-serif">ENDLESS</text></g></svg></h1>
+        <div class="title-flight" id="title-flight" hidden>
+          <span class="title-ship" id="title-ship" aria-hidden="true"></span>
+          <span class="flight-signal">첫 출격 · 대여기 STRIKER</span>
+        </div>
         <div class="title-start-wrap">
           <button type="button" class="title-start" id="title-start" disabled>
             <span class="title-go">START</span
@@ -13861,7 +14036,7 @@ body[data-fx='low'] .home-orb.is-teaching {
     </section>
     <!-- 저장소 이름 접미사(시험 경로)는 오프닝 판단이 쓰므로 여기서 먼저 정한다 -->
     <script>
-      globalThis.NEON_NS = "-test"; globalThis.NEON_API = "https://neon-arena-api-test.neonarena-play.workers.dev"; globalThis.NEON_BUILD = "1afbbb8";
+      globalThis.NEON_NS = "-test"; globalThis.NEON_API = "https://neon-arena-api-test.neonarena-play.workers.dev"; globalThis.NEON_BUILD = "8f57b03";
     </script>
     <script>
       // 오프닝(R-058 · R-166): 앱을 열 때마다(새로고침 포함, 편집장 피드백) 인트로 화면 위 약 2초(시간표는 ui.css).
@@ -13922,6 +14097,11 @@ body[data-fx='low'] .home-orb.is-teaching {
         <section class="page page--home" id="page-play" aria-label="홈">
           <!-- R-254: 적용된 기체·STAR·칭호 → 순위. 아래 활주로와 선택/준비는 고정 칸. -->
           <button class="stage-card" id="home-stage" data-area="P-STAGE"></button>
+          <div class="home-signals" id="home-signals" hidden>
+            <button class="link-btn flight-signal" id="home-rewards" hidden></button>
+            <button class="link-btn flight-signal" id="home-unlock" hidden></button>
+            <button class="link-btn" id="home-brief" hidden>기지 브리핑</button>
+          </div>
           <section class="area area--rank" data-area="P-RANK" aria-labelledby="rank-label">
             <div class="area-head">
               <h2 class="area-label" id="rank-label">
@@ -14119,7 +14299,7 @@ body[data-fx='low'] .home-orb.is-teaching {
               <span class="lb-cell lb-crew" id="crew-val"></span>
               <span class="lb-cell" id="super-val"></span>
             </button>
-            <p class="runway-hint" id="runway-hint" role="status">홈을 끌어올려 출격</p>
+            <p class="runway-hint" id="runway-hint" role="status">홈을 위로 밀어 출격</p>
           </div>
         </section>
       </div>
@@ -14253,7 +14433,7 @@ body[data-fx='low'] .home-orb.is-teaching {
       </div>
     </div>
 
-    <!-- 열림 카드(R-165 O-OPEN): 큰 기능이 처음 열릴 때 한 장(메뉴가 보일 때). 내용은 app.js가 V.openCard로 -->
+    <!-- 열림 카드(R-165 O-OPEN): 홈의 열림 신호를 누르면 자세한 내용을 표시한다. -->
     <section
       id="open-card"
       class="overlay open-veil"
@@ -14272,7 +14452,7 @@ body[data-fx='low'] .home-orb.is-teaching {
       </div>
     </section>
 
-    <!-- 첫 홈 환영 창(R-247 O-WELCOME): 접속마다 첫 홈 한 번 · 오른쪽 위 X 하나 · Esc · 바깥 누르기로 닫음. 본문은 V.welcome -->
+    <!-- 기지 브리핑(R-247 O-WELCOME): 누를 때만 열림 · X, Esc, 바깥으로 닫음. 본문은 V.welcome -->
     <section
       id="welcome"
       class="overlay open-veil"
@@ -14410,6 +14590,9 @@ body[data-fx='low'] .home-orb.is-teaching {
         <div class="hud-story" id="hud-story" data-area="H-STORY" hidden>
           <strong id="story-goal">살아서 1분 버티기</strong><span id="story-progress" class="num"></span>
           <span id="story-warning" class="story-warning" hidden></span>
+          <span class="flight-signal" id="story-flight-signal" hidden>
+            <b id="story-flight-state"></b><span id="story-flight-action"></span>
+          </span>
         </div>
       </header>
       <!-- 알림 묶음(R-030 · R-064): 최신이 맨 위, 지난 것은 아래로(app.js notify가 요소를 만들고 뺀다). 읽어 주기는 #announcer -->
@@ -14802,7 +14985,7 @@ body[data-fx='low'] .home-orb.is-teaching {
             ><span>팁 보기</span><input type="checkbox" role="switch" id="tips-setting"
           /></label>
           <label class="setting-row" for="welcome-setting"
-            ><span>첫 홈 환영 인사</span><input type="checkbox" role="switch" id="welcome-setting"
+            ><span>홈 기지 브리핑 표시</span><input type="checkbox" role="switch" id="welcome-setting"
           /></label>
           <div class="btn-row btn-row--2">
             <button class="btn btn--sm" id="help">도움말</button
@@ -24623,9 +24806,11 @@ fn rand(co: vec2<f32>, seed: f32) -> f32
       craftSelect: '기체 선택',
       effectLabel: n => '1위 기록 배경 ' + n + '단계',
       runway: '출격',
-      runwayHint: '홈을 끌어올려 출격',
+      runwayHint: '홈을 위로 밀어 출격',
+      rewardPending: n => '알림함 · 미수령 ' + n + '건',
+      unlockedSignal: title => title + ' · 새 소식',
       // 출격 원을 바로 눌렀을 때 한 줄: 끌기 · 두 번 탭 두 방법을 한 문장으로
-      runwayTip: '홈을 출격 원까지 끌어올리거나 홈 → 출격 원을 차례로 누르세요',
+      runwayTip: '홈 원을 위로 밀기 · 또는 홈 → 출격 탭',
       runwayReady: '출격 원을 누르세요',
       runwayDragReady: '놓으면 출격 · 내리면 취소',
       runwayCancelled: '출격 취소 · 다시 끌어올리세요',
@@ -29204,7 +29389,8 @@ fn rand(co: vec2<f32>, seed: f32) -> f32
   // 도움말 Tip 문장을 그대로 함께 쓴다(id h0~, 주사위 · 맵 S 코인 문장은 on 'sc' — 처음 프로필에 잠긴 기능 팁 없음)
   const welcome = {
     label: '환영 인사',
-    setting: '첫 홈 환영 인사',
+    setting: '홈 기지 브리핑 표시',
+    brief: '기지 브리핑',
     tip: 'TIP',
     next: '이어 갈 일',
     story: id => 'STORY ' + api.story.number(id) + ' · ' + api.story.mission[id][0],
@@ -29590,10 +29776,19 @@ fn rand(co: vec2<f32>, seed: f32) -> f32
     entry: n => 'STORY' + (n ? ' ' + n : '') + ' ›',
     continueStory: '스토리 계속',
     runway: '스토리',
+    runwayPrologue: '첫 출격',
+    titleFlight: '첫 출격 · 대여기 STRIKER',
+    runwayPrologueHint: '홈을 위로 밀어 HELIOS 출격 준비',
+    runwayStoryHint: '홈을 위로 밀어 스토리 준비',
     firstRouteHint: '첫 항로(1-5)를 마치면 솔로 출격 준비를 쓸 수 있어요.',
     earlySoloHint: '홈을 끌어올려 Easy 솔로',
     prepareSub: '준비 후 출격',
     radio: '무전',
+    aimTracking: ['HELIOS 조준 중', '옆으로 움직여 조준을 돌리세요'],
+    aimLocked: ['사선 고정', '조준선 옆으로 빠지세요'],
+    aimClear: ['사선 밖', '고정된 선이 지나갈 자리를 비웠어요'],
+    receipt: '보상 정산',
+    noIntroPay: '대여기 출격 · 지급 없음',
     radioTitle: '관문 너머에 남은 선배',
     radioPass: '버텨 준 덕에 마지막 귀환선이 관문을 통과했어.',
     radioEscorted: '네가 곁을 지켜 준 덕에 마지막 귀환선이 관문을 통과했어.',
@@ -29809,12 +30004,14 @@ fn rand(co: vec2<f32>, seed: f32) -> f32
       's2.6': '첫 경유점으로 이동',
     },
     soloEasy: 'SOLO · Easy',
+    soloEasyPrep: 'Easy 솔로 준비',
     soloEasyLaunch: 'Easy 솔로 출격',
     departures: {
-      's1.4': ['중심 위협이 사라진 항로를 연다', '적을 끌어낸 뒤 되꺾기'],
-      's1.5': ['닿지 않던 중계점에서 응답을 찾는다', '포위되기 전에 빈 쪽으로 빠지기'],
-      's2.1': ['돌아온 전원으로 봉쇄선을 넘는다', '추격기를 한쪽으로 모으기'],
-      's2.2': ['열린 길로 끊긴 접점을 잇는다', '추격선을 떼고 반대로 돌기'],
+      's1.1': ['중계점에 접속해 신호를 잇는다'],
+      's1.4': ['중심 위협이 사라진 항로를 연다'],
+      's1.5': ['닿지 않던 중계점에서 응답을 찾는다'],
+      's2.1': ['돌아온 전원으로 봉쇄선을 넘는다'],
+      's2.2': ['열린 길로 끊긴 접점을 잇는다'],
     },
     nextAction: {
       's2.6': '고립선 응답 확인',
@@ -30107,7 +30304,7 @@ fn rand(co: vec2<f32>, seed: f32) -> f32
     success: '임무 완료',
     withdrawn: '철수',
     defeated: '귀환 실패',
-    settled: '첫 보급을 저장했습니다. 별도로 받을 필요가 없습니다.',
+    settled: '첫 보급 지급 완료',
     kept: '이미 저장된 수급은 남아 있습니다. 준비를 바꿔 같은 임무로 돌아올 수 있어요.',
     noReward: '다시 보기에서는 사건과 보급이 반복되지 않습니다.',
     signal: '무전 너머 같은 날개등이 두 번 응답했다. 선배는 살아 있다.',
@@ -45972,6 +46169,8 @@ fn rand(co: vec2<f32>, seed: f32) -> f32
       }
       const P = this.pal,
         z = this.zoom;
+      const gridAlpha = g.story?.goal.type === 'prologue' ? 0.55 : 1;
+      if (this.bg.alpha !== gridAlpha) this.bg.alpha = gridAlpha;
       this.world.scale.set(z);
       this.world.position.set(
         this.width / 2 - this.cam.x * z + (Math.random() * 2 - 1) * shake,
@@ -46123,18 +46322,20 @@ fn rand(co: vec2<f32>, seed: f32) -> f32
           continue;
         }
         if (e.broadside) continue;
-        const s = this.pool('enemies', j++, this.enemyKey(e));
-        s.position.set(e.x, e.y);
-        // 보스 · HIVE는 천천히 돈다. LANCER는 예고 · 돌진 중 고정 방향(da)
-        s.rotation =
-          e.kind === 'boss' || e.kind === 'hive'
-            ? this.time * 0.18
-            : e.kind === 'lancer' && e.ws
-              ? e.da
-              : e.angle;
+        if (!e.storyPrologue) {
+          const s = this.pool('enemies', j++, this.enemyKey(e));
+          s.position.set(e.x, e.y);
+          // 보스 · HIVE는 천천히 돈다. LANCER는 예고 · 돌진 중 고정 방향(da)
+          s.rotation =
+            e.kind === 'boss' || e.kind === 'hive'
+              ? this.time * 0.18
+              : e.kind === 'lancer' && e.ws
+                ? e.da
+                : e.angle;
+          s.alpha = 1;
+        }
         if (e.kind === 'lancer' && e.ws === 1) this.tellLine(e);
         if (e.final) this.finalTell(e);
-        s.alpha = 1;
         if (e.hp < e.maxHp && e.kind !== 'boss')
           this.fx.rect(e.x - e.r, e.y - e.r - 9, (e.r * 2 * e.hp) / e.maxHp, 2).fill(this.kindColor(e.kind));
         // 레이저 봉쇄 · 빙결(R-301): 노랑 실선 고리 · 파랑 점선 고리 + 아래 작은 표(기호 + 남은 초, 색만으로 구분하지 않음)
@@ -46406,6 +46607,16 @@ fn rand(co: vec2<f32>, seed: f32) -> f32
             c.stroke();
             c.globalAlpha = 1;
           } else f.poly(pts, false).stroke({ color: col, width, alpha });
+        },
+        fillPanel = (pts, color) => {
+          if (c) {
+            c.fillStyle = hex(color);
+            c.beginPath();
+            c.moveTo(pts[0], pts[1]);
+            for (let i = 2; i < pts.length; i += 2) c.lineTo(pts[i], pts[i + 1]);
+            c.closePath();
+            c.fill();
+          } else f.poly(pts).fill(color);
         },
         arc = (x, y, r, a, b, width, alpha = 0.8) => {
           if (c) {
@@ -46775,13 +46986,14 @@ fn rand(co: vec2<f32>, seed: f32) -> f32
         const hull = root.NeonBalance.story.transport,
           dx = Math.cos(heading),
           dy = Math.sin(heading);
-        const frame = (points, col, width) => {
+        const frame = (points, col, width, fill) => {
           const pts = [];
           for (const [side, fore] of points) {
             const w = side * hull.halfBeam,
               l = fore * hull.halfLength;
             pts.push(x + dx * l - dy * w, y + dy * l + dx * w);
           }
+          if (fill) fillPanel(pts, fill);
           line(pts, col, width);
         };
         frame(
@@ -46799,6 +47011,7 @@ fn rand(co: vec2<f32>, seed: f32) -> f32
           ],
           0xe5edf6,
           3,
+          s.goal.type === 'prologue' ? 0x273d48 : 0,
         );
         for (const side of [-1, 1]) {
           frame(
@@ -46997,13 +47210,94 @@ fn rand(co: vec2<f32>, seed: f32) -> f32
         chevron(14 + 15 * echo, alpha * 0.7);
       };
       if (s.goal.type === 'prologue') {
-        const boss = g.enemies.find(e => e.id === s.bossId),
+        const boss = g.enemies.find(e => e.id === s.bossId && !e.dead),
           target = boss?.tell;
+        if (boss) {
+          const a = target?.a ?? boss.oa,
+            dx = Math.cos(a),
+            dy = Math.sin(a),
+            armor = (points, col, width, fill) => {
+              const pts = [];
+              for (const [fore, side] of points) {
+                pts.push(
+                  boss.x + boss.r * (fore * dx - side * dy),
+                  boss.y + boss.r * (fore * dy + side * dx),
+                );
+              }
+              if (fill) fillPanel(pts, fill);
+              line(pts, col, width);
+            },
+            phase = this.enemyColor(boss);
+          // 넓은 현측과 중앙 포신은 사선이 출발하는 큰 위협으로, 귀환선의 밝고 좁은 선체와 구분된다.
+          armor(
+            [
+              [0.58, -0.28],
+              [0.3, -0.44],
+              [0.56, -0.73],
+              [0.12, -0.95],
+              [-0.62, -0.82],
+              [-0.92, -0.41],
+              [-0.92, 0.41],
+              [-0.62, 0.82],
+              [0.12, 0.95],
+              [0.56, 0.73],
+              [0.3, 0.44],
+              [0.58, 0.28],
+              [0.58, -0.28],
+            ],
+            0xacacb0,
+            2.5,
+            0x313039,
+          );
+          for (const side of [-1, 1])
+            armor(
+              [
+                [-0.61, 0.58 * side],
+                [-0.24, 0.75 * side],
+                [0.26, 0.66 * side],
+              ],
+              phase,
+              3,
+            );
+          armor(
+            [
+              [-0.48, -0.12],
+              [0.12, -0.18],
+              [0.9, -0.14],
+              [0.9, 0.14],
+              [0.12, 0.18],
+              [-0.48, 0.12],
+              [-0.48, -0.12],
+            ],
+            phase,
+            3,
+            0x181a23,
+          );
+        }
         if (target?.k === 'snapshot' || target?.k === 'tracking') {
           // 실제 탄로와 조준 당시 위치. 보스가 화면 밖이어도 기체 아래에 남는다.
           const locked = target.k === 'snapshot',
             radius = locked ? 13 + (12 * Math.max(0, target.t)) / root.NeonBalance.story.intro.pass.tell : 18;
-          line([boss.x, boss.y, target.x, target.y], 0xffb44d, locked ? 3 : 2, locked ? 0.9 : 0.52);
+          const dx = Math.cos(target.a),
+            dy = Math.sin(target.a),
+            endX = target.x + dx * 120,
+            endY = target.y + dy * 120,
+            muzzle = boss.r * 0.9,
+            amber = 0xffb44d;
+          if (locked) {
+            line([boss.x + dx * muzzle, boss.y + dy * muzzle, endX, endY], amber, 3, 0.85);
+          } else {
+            const length = Math.hypot(target.x - boss.x, target.y - boss.y) + 120;
+            for (let start = Math.max(muzzle, length - 600); start < length; start += 28) {
+              const end = Math.min(start + 15, length);
+              line(
+                [boss.x + dx * start, boss.y + dy * start, boss.x + dx * end, boss.y + dy * end],
+                amber,
+                2,
+                0.66,
+              );
+            }
+          }
           for (const dx of [-1, 1]) {
             for (const dy of [-1, 1]) {
               line(
@@ -47427,7 +47721,9 @@ fn rand(co: vec2<f32>, seed: f32) -> f32
           this.gridPath.lineTo(MAP.width, y);
         }
       }
+      c.globalAlpha = g.story?.goal.type === 'prologue' ? 0.55 : 1;
       c.stroke(this.gridPath);
+      c.globalAlpha = 1;
       // 테두리 선(WebGL과 같은 자리 · 색): 탄환이 사라지는 선(R-311)
       c.strokeStyle = S[this.themeKey + 'Border'];
       c.lineWidth = 2;
@@ -47468,9 +47764,11 @@ fn rand(co: vec2<f32>, seed: f32) -> f32
       for (const e of g.enemies) {
         if (e.broadside && e.born <= 0) continue;
         c.strokeStyle = S[this.enemyKey(e)];
-        c.beginPath();
-        c.arc(e.x, e.y, e.r, 0, Math.PI * 2);
-        c.stroke();
+        if (!e.storyPrologue) {
+          c.beginPath();
+          c.arc(e.x, e.y, e.r, 0, Math.PI * 2);
+          c.stroke();
+        }
         // HELIOS 광선 · 돌진 예고(기본 그래픽): 단계 색 선
         if (e.final && (e.ray || e.tell?.k === 'ray' || e.tell?.k === 'dash')) {
           const a = e.ray ? e.ray.a : e.tell.a;
@@ -47674,6 +47972,11 @@ fn rand(co: vec2<f32>, seed: f32) -> f32
         c.moveTo(...points[0]);
         for (const q of points.slice(1)) c.lineTo(...q);
         if (close) c.closePath();
+        if (points === s.body && g.story?.goal.type === 'prologue') {
+          c.fillStyle = S.craftFill;
+          c.fill();
+          c.lineWidth = 1.6;
+        }
         c.stroke();
       };
       path(s.body, true);
@@ -49185,9 +49488,12 @@ fn rand(co: vec2<f32>, seed: f32) -> f32
     );
   }
   // 열림 카드 본문: 제목 · 한 줄 · 할 수 있는 것 3줄(고양이 카드는 얼굴 셋)
+  function openCardInfo(id) {
+    const C = TJY.open.cards;
+    return C[id] || (/^buff\d$/.test(id) ? C.tier(Number(id.slice(4))) : null);
+  }
   function openCard(id) {
-    const C = TJY.open.cards,
-      c = C[id] || (/^buff\d$/.test(id) ? C.tier(Number(id.slice(4))) : null);
+    const c = openCardInfo(id);
     if (!c) return '';
     return (
       '<h2 id="open-title">' +
@@ -53620,6 +53926,7 @@ fn rand(co: vec2<f32>, seed: f32) -> f32
     powerSummary,
     prepTiers,
     openCard,
+    openCardInfo,
     welcome,
     goalMoved,
     catIcon,
@@ -54062,6 +54369,12 @@ fn rand(co: vec2<f32>, seed: f32) -> f32
           : null,
       again = !pending && !borrowed && !!p.story.done[state.ctx.mission],
       flight = state.summary || state.ctx.receipt?.summary,
+      inbox = pending ? 0 : root.NeonProgress.inboxState(p).open,
+      inboxLink = inbox
+        ? '<button class="link-btn flight-signal story-inbox" data-story-act="inbox">' +
+          esc(T.ui.home.rewardPending(inbox)) +
+          '</button>'
+        : '',
       talk =
         !pending && (!replay || success)
           ? '<p class="story-talk">' +
@@ -54097,7 +54410,14 @@ fn rand(co: vec2<f32>, seed: f32) -> f32
         '</div><h2 id="story-result-title">' +
         ST.radioTitle +
         '</h2></header>' +
-        '<div class="story-result-body"><p class="story-talk">' +
+        '<div class="story-result-body"><div class="prologue-return' +
+        (flight?.escortArrived ? ' is-through' : flight?.escortDistance > 0 ? ' is-approaching' : '') +
+        '" aria-hidden="true"><i class="return-gate"></i>' +
+        (flight?.escortArrived || Number.isFinite(flight?.escortDistance)
+          ? '<i class="return-ship"></i>'
+          : '') +
+        '</div>' +
+        '<p class="story-talk">' +
         ST.mio +
         '</p><p class="story-state">' +
         esc(
@@ -54109,7 +54429,10 @@ fn rand(co: vec2<f32>, seed: f32) -> f32
                 ? ST.radioWaiting
                 : ST.radioPass,
         ) +
+        '</p><p class="flight-signal story-receipt-status">' +
+        esc(ST.noIntroPay) +
         '</p>' +
+        inboxLink +
         ST.radioLines.map(line => '<p class="story-note">' + esc(line) + '</p>').join('') +
         '</div><footer class="story-foot"><button class="btn btn--primary" data-story-act="home">' +
         ST.toBase +
@@ -54157,19 +54480,23 @@ fn rand(co: vec2<f32>, seed: f32) -> f32
           esc(ST.returnTitle) +
           '</p></div>'
         : '') +
-      talk +
-      '<dl class="story-lines">' +
+      '<section class="story-receipt" aria-label="' +
+      esc(ST.receipt) +
+      '"><dl class="story-lines">' +
       (borrowed
         ? row(ST.firstPay, ST.none)
         : replay
           ? row(ST.replayShort, ST.none)
-          : row(ST.earned, storyCoins(earned) + ' · ' + ST.saved) +
+          : (pending ? '' : row(ST.earned, storyCoins(earned) + ' · ' + ST.saved)) +
             row(
               ST.firstPay,
               pending ? ST.once : last?.firstPay ? storyCoins(last.firstPay) + ' · ' + ST.received : ST.once,
             )) +
       row(ST.field, storyCoins(room, ['g', 'b'])) +
       '</dl>' +
+      inboxLink +
+      '</section>' +
+      talk +
       (!pending && last?.unlocked
         ? '<p class="story-state">' + esc(ST.unlocked(last.unlocked)) + '</p>'
         : '') +
@@ -54201,14 +54528,19 @@ fn rand(co: vec2<f32>, seed: f32) -> f32
           '<small>' +
           esc(ST.departures[state.ctx.mission][0]) +
           '</small></button><button class="btn" data-story-act="solo">' +
-          esc(ST.soloEasy) +
+          esc(ST.soloEasyPrep) +
           '<small>' +
-          esc(T.craftName(craft) + ' · ' + ST.departures[state.ctx.mission][1]) +
-          '</small></button><button class="btn btn--ghost story-choice-replay" data-story-act="prepare">' +
+          esc(T.craftName(craft)) +
+          '</small></button><button class="btn btn--ghost' +
+          (state.ctx.mission === 's1.1' ? '' : ' story-choice-replay') +
+          '" data-story-act="prepare">' +
           ST.replayButton +
           '<small>' +
           ST.replayThisSub +
-          '</small></button>'
+          '</small></button>' +
+          (state.ctx.mission === 's1.1'
+            ? '<button class="btn btn--ghost" data-story-act="home">' + ST.home + '</button>'
+            : '')
         : pending
           ? '<button class="btn btn--ghost" data-story-act="help">' +
             ST.help +
@@ -59762,11 +60094,13 @@ const practiceOpen = () => (profile.snapshot().opened || []).includes('hangar');
 const earlySoloChoice = (p = profile.snapshot()) =>
   NS === '-test' && !profile.blocked && NeonStory.onboarding(p) && !!p.story.done['s1.1'] && !p.story.active;
 const homeRunwayHint = p =>
-  earlySoloChoice(p)
-    ? T.story.earlySoloHint
-    : NeonStory.onboarding(p)
-      ? T.story.firstRouteHint
-      : T.ui.home.runwayHint;
+  NeonStory.firstRun(p)
+    ? T.story.runwayPrologueHint
+    : earlySoloChoice(p)
+      ? T.story.earlySoloHint
+      : NeonStory.onboarding(p)
+        ? T.story.runwayStoryHint
+        : T.ui.home.runwayHint;
 // 탭 5칸(R-248): 격납고 · 성장 · 홈 · 월드 · 기록. START · 결과 '메뉴로' 기본은 홈(월드 쪽 기억 없음)
 const tabPage = tab => (tab === 'home' ? 'play' : tab);
 // 화면 → 맞는 탭 칸. 월드 스킬 · 월드 기록은 월드 탭, 꾸미기 · 비행 일지는 들어온 곳
@@ -60019,12 +60353,29 @@ function renderHome(w = wallet()) {
       snapStory.story?.returnTo;
   text('story-open-label', T.story.entry(returnMission ? T.story.number(returnMission) : ''));
   refreshStoryDot(snapStory);
-  const storyFirst = NeonStory.onboarding(snapStory),
+  const prologue = NeonStory.firstRun(snapStory),
+    storyFirst = prologue || NeonStory.onboarding(snapStory),
     earlySolo = earlySoloChoice(snapStory);
-  text('start', earlySolo ? T.story.solo : storyFirst ? T.story.runway : T.ui.home.runway);
-  if ((storyFirst || document.body.classList.contains('is-story-first')) && !runwayDrag && !runwayArmed)
+  text(
+    'start',
+    prologue
+      ? T.story.runwayPrologue
+      : earlySolo
+        ? T.story.solo
+        : storyFirst
+          ? T.story.runway
+          : T.ui.home.runway,
+  );
+  if (
+    (storyFirst || document.body.classList.contains('is-story-first')) &&
+    !runwayDrag &&
+    !runwayArmed &&
+    !runwayTipTimer
+  )
     text('runway-hint', homeRunwayHint(snapStory));
   document.body.classList.toggle('is-story-first', storyFirst);
+  $('runway').classList.toggle('is-first-sortie', prologue);
+  renderHomeSignals(snapStory);
   if (homePrep && homePrep.signature !== prepSignature()) {
     homePrep = null;
     superOn = false;
@@ -60166,13 +60517,15 @@ function renderHome(w = wallet()) {
   text('super-switch-note', homePrep ? T.ui.home.superReady(homePrep.kind) : T.ui.home.superNeed);
   $('start').setAttribute(
     'aria-label',
-    earlySolo
-      ? T.story.earlySoloHint
-      : storyFirst
-        ? T.story.continueStory
-        : (superOn && homePrep ? T.ui.home.superOn(homePrep.kind) : T.ui.launch.normal) +
-          ' · ' +
-          T.ui.home.runwayHint,
+    prologue
+      ? T.story.runwayPrologueHint
+      : earlySolo
+        ? T.story.earlySoloHint
+        : storyFirst
+          ? T.story.continueStory
+          : (superOn && homePrep ? T.ui.home.superOn(homePrep.kind) : T.ui.launch.normal) +
+            ' · ' +
+            T.ui.home.runwayHint,
   );
   drawHomeFrame();
 }
@@ -60306,19 +60659,24 @@ async function applyHomePrep() {
   refreshProfileUI();
   $('load-open').focus();
 }
+const runwayAvailable = () =>
+  g.mode === 'menu' &&
+  !titleOn &&
+  page === 'play' &&
+  !prep &&
+  !starting &&
+  !$('start').disabled &&
+  $('mode-sheet').hidden &&
+  $('welcome').hidden &&
+  $('open-card').hidden &&
+  !document.querySelector('dialog[open]');
 async function launchHome() {
-  if (g.mode !== 'menu' || titleOn || page !== 'play' || prep || starting) return;
+  if (!runwayAvailable()) return;
   const p = profile.snapshot(),
     earlySolo = earlySoloChoice(p);
-  if (NeonStory.onboarding(p) && !earlySolo) return openStory();
   resetRunway();
-  if (
-    !$('mode-sheet').hidden ||
-    !$('welcome').hidden ||
-    !$('open-card').hidden ||
-    document.querySelector('dialog[open]')
-  )
-    return;
+  if (NeonStory.firstRun(p)) return begin({ type: 'story', mission: 'p0' });
+  if (NeonStory.onboarding(p) && !earlySolo) return openStory();
   if (earlySolo) return begin();
   // SHADOW(R-157): 오늘 냄 · 비용 부족이면 출격 준비 시트에 안내. S 판은 그 단계 배분부터
   const sh = shadowSpecNow();
@@ -60353,18 +60711,17 @@ function resetRunway() {
   runwayDrag = null;
   runwayArmed = false;
   clearTimeout(runwayTipTimer);
+  runwayTipTimer = 0;
   orb.style.transform = '';
-  orb.classList.remove('is-dragging', 'is-armed', 'is-teaching');
-  $('runway').classList.remove('is-ready');
+  orb.classList.remove('is-dragging', 'is-armed');
+  $('runway').classList.remove('is-ready', 'is-teaching');
   $('runway-hint').classList.remove('is-emphasized');
   $('runway').style.removeProperty('--runway-progress');
   for (const step of $('runway').querySelectorAll('.runway-step')) step.style.removeProperty('--step-light');
   text('runway-hint', homeRunwayHint(profile.snapshot()));
 }
 function armRunway() {
-  const p = profile.snapshot();
-  if (NeonStory.onboarding(p) && !earlySoloChoice(p)) return;
-  if (starting || prep || $('start').disabled) return;
+  if (!runwayAvailable()) return;
   resetRunway();
   runwayArmed = true;
   $('home-orb').classList.add('is-armed');
@@ -60374,23 +60731,13 @@ function armRunway() {
 function runwayTip() {
   resetRunway();
   text('runway-hint', T.ui.home.runwayTip);
-  $('home-orb').classList.add('is-teaching');
+  $('runway').classList.add('is-teaching');
   runwayTipTimer = setTimeout(resetRunway, 3600);
 }
 function bindRunway() {
   const orb = $('home-orb');
   orb.addEventListener('pointerdown', e => {
-    if (
-      page !== 'play' ||
-      g.mode !== 'menu' ||
-      titleOn ||
-      starting ||
-      prep ||
-      $('start').disabled ||
-      !e.isPrimary ||
-      (e.pointerType === 'mouse' && e.button !== 0)
-    )
-      return;
+    if (!runwayAvailable() || !e.isPrimary || (e.pointerType === 'mouse' && e.button !== 0)) return;
     resetRunway();
     const from = orb.getBoundingClientRect(),
       to = $('start').getBoundingClientRect(),
@@ -60627,7 +60974,7 @@ let inboxSeen = 0;
 // 펼친 알림 줄 id(R-322): 창을 열 때 비우고, 받기로 다시 그려도 유지
 const inboxOpen = new Set();
 function openInbox() {
-  if (g.mode !== 'menu' || prep) return;
+  if ((g.mode !== 'menu' && ($('story-result').hidden || storyResult?.status !== 'saved')) || prep) return;
   inboxSeen = NeonProgress.cleanInbox(profile.snapshot().inbox).seen;
   inboxOpen.clear();
   renderInbox();
@@ -60699,6 +61046,11 @@ async function claimInboxRow(id) {
   }
   refreshProfileUI();
   renderInbox(msg);
+  const resultInbox = $('story-result-panel')?.querySelector('[data-story-act="inbox"]');
+  if (resultInbox) {
+    const pending = NeonProgress.inboxState(profile.snapshot()).open;
+    resultInbox.textContent = pending ? T.ui.home.rewardPending(pending) : T.inbox.open;
+  }
   if ($('account-dialog').open && accountView === 'home') renderAccount();
   if ($('mshop-dialog').open) renderMshop();
   // 누른 받기 버튼은 다시 그리며 사라진다 → 다음 줄 받기 · 모두 받기 · 닫기 순으로 이어 둔다(포커스가 창 밖으로 새지 않게)
@@ -60732,15 +61084,28 @@ function openWorldRecords(origin = document.activeElement) {
   openChild('wrec', origin);
   $('wrec-back').focus({ preventScroll: true });
 }
-// 열림 카드(O-OPEN): 메뉴가 보일 때(START · 결과 '메뉴로') 안 본 것 하나만. '가 보기' · '나중에' 모두 본 것
+// 격납고 신호판: 안내는 홈에 남고, 자세한 내용은 직접 열 때만 화면을 덮는다.
 const OPEN_TO = { crew: 'crew', hangar: 'hangar', cos: 'cos', world: 'world', sc: 'home', buff: 'buff' };
-let openId = null;
-function maybeOpenCard() {
-  if (!prefs.journey || openId || titleOn || g.mode !== 'menu') return;
-  if (NeonStory.firstRun(profile.snapshot()) || NeonStory.onboarding(profile.snapshot())) return;
-  if (!$('welcome').hidden || maybeWelcome()) return;
-  const id = NeonJourney.card(profile.snapshot(), prefs.journey.seen);
-  if (!id) return;
+let openId = null,
+  welcomeDone = false;
+const welcomeOn = () => prefs.welcome.on && (!DEBUG || /[?&]welcome\b/.test(location.search));
+function renderHomeSignals(p = profile.snapshot()) {
+  const ready = !NeonStory.firstRun(p) && !NeonStory.onboarding(p),
+    id = ready && prefs.journey ? NeonJourney.card(p, prefs.journey.seen) : null,
+    card = id && V.openCardInfo(id),
+    brief = ready && !welcomeDone && welcomeOn(),
+    pending = NeonProgress.inboxState(p).open;
+  $('home-unlock').dataset.card = card ? id : '';
+  if (card) text('home-unlock', T.ui.home.unlockedSignal(card.title));
+  if (pending) text('home-rewards', T.ui.home.rewardPending(pending));
+  show('home-unlock', !!card);
+  show('home-brief', brief);
+  show('home-rewards', pending > 0);
+  show('home-signals', !!card || brief || pending > 0);
+}
+function openHomeUnlock() {
+  const id = $('home-unlock').dataset.card;
+  if (!id || !runwayAvailable()) return;
   openId = id;
   $('open-body').innerHTML = V.openCard(id);
   $('open-card').hidden = false;
@@ -60753,27 +61118,10 @@ function closeOpenCard(go) {
   $('open-card').hidden = true;
   prefs.journey.seen = [...new Set([...prefs.journey.seen, id])];
   savePrefs();
+  renderHomeSignals();
   if (go) journeyGo(OPEN_TO[id] || (id.startsWith('buff') ? 'buff' : 'home'));
   else $('start').focus();
   maybePartyNote();
-}
-// 첫 홈 환영 창(R-247 O-WELCOME): 이 접속에서 처음 홈이 보일 때 한 번(설정 끔이면 그 접속은 없음). 시트 · 준비 · 창이
-// 떠 있으면 그 차례를 넘기고 다음 홈 진입 때. 말은 이 접속 한마디(homeTalk) · 팁은 지금 열린 것 중 지난번과 다른 것.
-// 닫으면(X · Esc · 바깥) 열림 카드 차례 → 동반 정리 안내. ?debug(검사 도구)는 팁처럼 끄고 ?debug&welcome이면 켬
-let welcomeDone = false;
-const welcomeOn = () => prefs.welcome.on && (!DEBUG || /[?&]welcome\b/.test(location.search));
-function maybeWelcome() {
-  if (welcomeDone || titleOn || g.mode !== 'menu' || page !== 'play' || openId) return false;
-  if (NeonStory.firstRun(profile.snapshot()) || NeonStory.onboarding(profile.snapshot())) return false;
-  if (!welcomeOn()) return !(welcomeDone = true);
-  if (
-    prep ||
-    document.querySelector('dialog[open]') ||
-    !$('mode-sheet').hidden ||
-    !$('practice-sheet').hidden
-  )
-    return false;
-  return showWelcome();
 }
 function showWelcome() {
   welcomeDone = true;
@@ -60795,13 +61143,13 @@ function showWelcome() {
   if (face) face.src = document.querySelector('.title-art').src;
   $('welcome').hidden = false;
   $('welcome-close').focus();
+  renderHomeSignals(p);
   return true;
 }
 function closeWelcome() {
   if ($('welcome').hidden) return;
   $('welcome').hidden = true;
   $('start').focus();
-  maybeOpenCard();
   maybePartyNote();
 }
 const openBuffSheet = () => openModeSheet('buff');
@@ -61655,6 +62003,7 @@ async function resumeStoryScreen() {
 }
 async function storyAction(act) {
   if (storyBusy) return;
+  if (act === 'inbox') return openInbox();
   if (act === 'escortResume') return startStoryCountdown();
   if (act === 'start') return beginStory();
   if (act === 'fieldRetry') return retryStoryField();
@@ -61795,7 +62144,8 @@ async function begin(launch = {}) {
   if (launch.type !== 'story' && NeonStory.onboarding(p) && !earlySolo) return openStory();
   resetRunway();
   const wd = launch.type === 'world',
-    sd = launch.type === 'story';
+    sd = launch.type === 'story',
+    flightCraft = sd && launch.mission === 'p0' ? 'striker' : selected;
   // 월드 출격 문 두 단(R-162): 연습은 격납고 문, 매일 도전 · 주간 도전은 보라 모음 문
   const wdOpen = launch.kind === 'practice' ? practiceOpen() : worldOpen();
   if (
@@ -61844,7 +62194,7 @@ async function begin(launch = {}) {
             runId: nextRunId,
             token: profile.storyId('t'),
             owner: storyOwner,
-            craft: selected,
+            craft: flightCraft,
             ...(launch.prep ? { prep: launch.prep } : {}),
           })
         : await profile.startRun(
@@ -61931,7 +62281,7 @@ async function begin(launch = {}) {
         ...(gmRun ? { gm: gmRun } : {}),
       });
     else
-      g.reset(selected, seed, mode, {
+      g.reset(flightCraft, seed, mode, {
         ...launch,
         ...(sd
           ? {
@@ -62365,6 +62715,7 @@ function syncMode() {
   // 일시정지·결과는 내용이 길어 뒤에 비치는 HUD와 겹치므로 HUD 없이 흐린 전장 위에 둔다.
   // 레벨업은 창이 짧고 HP를 보며 고르므로 HUD가 흐리게 비친다(시안 기준).
   $('hud').hidden = ['title', 'menu', 'paused', 'ended'].includes(displayMode);
+  $('hud').classList.toggle('is-prologue', runStory?.mission === 'p0');
   if (!$('hud').hidden) checkAlertLine();
   $('upgrade').hidden = displayMode !== 'upgrade';
   if (displayMode !== 'upgrade') closeUpgradeTip();
@@ -63020,7 +63371,6 @@ function goMenu(to = 'play') {
   showPage(to);
   syncMode();
   (page === 'world' ? $('world-weekly') : $('start')).focus();
-  maybeOpenCard();
   maybePartyNote();
 }
 function showRecord(id) {
@@ -64179,11 +64529,31 @@ function updateHUD() {
     text('story-goal', T.story.goalFor(g.story.goal, summary));
     text('story-progress', T.story.progress(g.story.goal, summary));
     const a = alertQ.list.find(a => a.major);
+    const boss = summary.mission === 'p0' && g.enemies.find(e => e.id === g.story.bossId),
+      aim = boss?.tell,
+      side = aim && Math.abs((g.p.x - aim.x) * Math.sin(aim.a) - (g.p.y - aim.y) * Math.cos(aim.a)),
+      flightSignal = storyMessage
+        ? null
+        : aim?.k === 'tracking'
+          ? T.story.aimTracking
+          : aim?.k === 'snapshot'
+            ? side > g.p.r + BAL.final.shot.r
+              ? T.story.aimClear
+              : T.story.aimLocked
+            : null;
+    show('story-flight-signal', !!flightSignal);
+    if (flightSignal) {
+      text('story-flight-state', flightSignal[0]);
+      text('story-flight-action', flightSignal[1]);
+      $('story-flight-signal').classList.toggle('is-danger', flightSignal !== T.story.aimClear);
+    }
     const warning = storyMessage
       ? T.story.storageTag
-      : a
-        ? T.story.warningTag(a.type)
-        : T.story.hint(g.story.goal, summary, g.stage);
+      : flightSignal
+        ? ''
+        : a
+          ? T.story.warningTag(a.type)
+          : T.story.hint(g.story.goal, summary, g.stage);
     text('story-warning', warning);
     show('story-warning', !!warning);
     $('story-warning').classList.toggle('is-tip', !storyMessage && !a);
@@ -65133,7 +65503,7 @@ function bind() {
     else if (b.dataset.tab === 'home' && page === 'play') armRunway();
     else if (b.dataset.tab) {
       showPage(tabPage(b.dataset.tab));
-      maybeWelcome();
+      renderHomeSignals();
       maybePartyNote();
     }
     if (b.hasAttribute('data-journey-open')) {
@@ -65420,13 +65790,16 @@ function bind() {
       selectedDifficulty = prefs.mode = 'easy';
       savePrefs();
       syncMode();
-      storySelected = 'p0';
-      await beginStory();
+      $('start').focus({ preventScroll: true });
       return;
     }
     syncMode();
-    maybeOpenCard();
     maybePartyNote();
+  };
+  $('home-rewards').onclick = openInbox;
+  $('home-unlock').onclick = openHomeUnlock;
+  $('home-brief').onclick = () => {
+    if (runwayAvailable()) showWelcome();
   };
   $('welcome-close').onclick = closeWelcome;
   $('welcome').onclick = e => {
@@ -65436,7 +65809,7 @@ function bind() {
   $('open-later').onclick = () => closeOpenCard(false);
   $('start').onclick = () => {
     const p = profile.snapshot();
-    if (NeonStory.onboarding(p) && !earlySoloChoice(p)) return openStory();
+    if (NeonStory.onboarding(p) && !earlySoloChoice(p)) return launchHome();
     return runwayArmed ? launchHome() : runwayTip();
   };
   $('late').onclick = skipLate;
@@ -65545,11 +65918,14 @@ function bind() {
     });
   $('pause-settings').onclick = settingsDialog;
   $('load-open').onclick = () => {
-    if (!NeonStory.onboarding(profile.snapshot())) return openModeSheet();
+    const p = profile.snapshot();
+    if (!NeonStory.firstRun(p) && !NeonStory.onboarding(p)) return openModeSheet();
     resetRunway();
     const hint = $('runway-hint');
+    if (!NeonStory.firstRun(p)) text('runway-hint', T.story.firstRouteHint);
     void hint.offsetWidth;
     hint.classList.add('is-emphasized');
+    runwayTipTimer = setTimeout(resetRunway, 3600);
   };
   // 꾸미기 일괄 구매 확인(R-243): '사서 적용' = 거래 한 번 · 취소 = 미리보기 그대로
   $('cos-confirm-go').onclick = () => {
@@ -65626,9 +66002,11 @@ function bind() {
       prefs.welcome.on === welcome
     )
       return;
+    const briefChanged = prefs.welcome.on !== welcome;
     Object.assign(prefs, next, { music: next.musicVolume > 0, sfx: next.sfxVolume > 0 });
     prefs.tips.on = tips;
     prefs.welcome.on = welcome;
+    if (briefChanged) renderHomeSignals();
     if (!tips) stopTips();
     applyPad();
     applyHud();
@@ -65833,6 +66211,9 @@ function bind() {
     if (!$('welcome').hidden) {
       e.preventDefault();
       closeWelcome();
+    } else if (openId && !$('open-card').hidden) {
+      e.preventDefault();
+      closeOpenCard(false);
     } else if (!$('practice-sheet').hidden) {
       e.preventDefault();
       closePractice();
@@ -65863,17 +66244,9 @@ function bind() {
     onStage: stageUp,
     onEnter: e => {
       // 인트로 화면에서는 Enter가 출격으로 건너뛰지 않는다(START에 초점이 있으면 그 버튼이 받는다)
-      if (
-        !titleOn &&
-        g.mode === 'menu' &&
-        page === 'play' &&
-        !prep &&
-        $('mode-sheet').hidden &&
-        (e.target === document.body || e.target === canvas) &&
-        !$('start').disabled
-      ) {
+      if (runwayAvailable() && (e.target === document.body || e.target === canvas)) {
         e.preventDefault();
-        begin();
+        launchHome();
         return true;
       }
       return false;
@@ -67810,6 +68183,10 @@ async function boot() {
   $('title-start').disabled = false;
   // 이 접속의 한마디(R-102 · R-233): 인트로에는 보이지 않고 첫 홈 환영 창(R-247)이 말한다
   homeTalk = talkPick('intro');
+  if (NeonStory.firstRun(profile.snapshot())) {
+    $('title-ship').innerHTML = V.stageArt(BAL.story.intro.craft, {}, 38, true);
+    show('title-flight', true);
+  }
   g.mode = 'menu';
   syncMode();
   if (titleOn) $('title-start').focus({ preventScroll: true });
