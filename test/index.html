@@ -14126,7 +14126,7 @@ body[data-fx='low'] .runway.is-teaching .runway-step {
     </section>
     <!-- 저장소 이름 접미사(시험 경로)는 오프닝 판단이 쓰므로 여기서 먼저 정한다 -->
     <script>
-      globalThis.NEON_NS = "-test"; globalThis.NEON_API = "https://neon-arena-api-test.neonarena-play.workers.dev"; globalThis.NEON_BUILD = "3d4ecf6";
+      globalThis.NEON_NS = "-test"; globalThis.NEON_API = "https://neon-arena-api-test.neonarena-play.workers.dev"; globalThis.NEON_BUILD = "63322d5";
     </script>
     <script>
       // 오프닝(R-058 · R-166): 앱을 열 때마다(새로고침 포함, 편집장 피드백) 인트로 화면 위 약 2초(시간표는 ui.css).
@@ -54798,8 +54798,16 @@ fn rand(co: vec2<f32>, seed: f32) -> f32
       ? 's1.2'
       : null;
   }
-  function storySoloBridge(state, p, next) {
-    if (!state?.soloBridge || next !== 's1.2') return null;
+  function storySoloBridge(state, p) {
+    if (
+      !state?.soloBridge ||
+      state.ctx.mission !== 's1.1' ||
+      state.ctx.kind === 'replay' ||
+      state.status !== 'saved' ||
+      state.outcome !== 'success' ||
+      !state.last?.firstPay
+    )
+      return null;
     const bridge = { epoch: state.ctx.epoch, runId: state.ctx.runId, returnTo: p.story.returnTo };
     return storySoloNext(p, bridge) ? bridge : null;
   }
@@ -55011,7 +55019,7 @@ fn rand(co: vec2<f32>, seed: f32) -> f32
           '</small></button><button class="btn" data-story-act="solo">' +
           esc(ST.soloEasyPrep) +
           '<small>' +
-          esc(storySoloBridge(state, p, choice) ? ST.railChoice : T.craftName(craft)) +
+          esc(storySoloBridge(state, p) ? ST.railChoice : T.craftName(craft)) +
           '</small></button><button class="btn btn--ghost' +
           (state.ctx.mission === 's1.1' ? '' : ' story-choice-replay') +
           '" data-story-act="prepare">' +
@@ -60582,6 +60590,14 @@ const practiceOpen = () => (profile.snapshot().opened || []).includes('hangar');
 // 시험 경로: 실제 1-1 정산 뒤에만 활주로에서 일반 Easy 솔로를 고를 수 있다.
 const earlySoloChoice = (p = profile.snapshot()) =>
   NS === '-test' && !profile.blocked && NeonStory.onboarding(p) && !!p.story.done['s1.1'] && !p.story.active;
+// 첫 1-1의 결과에서 직접 고른 출격만 실제 경로에서도 허용한다. 홈 활주로의 시험 정책과 별개다.
+const soloBridgeOpen = (p = profile.snapshot()) =>
+  (NS === '-test' || NS === NeonData.REAL_NS) && !GM && !profile.blocked && NeonStory.onboarding(p);
+const soloBridgeNext = (bridge, p = profile.snapshot()) =>
+  bridge && soloBridgeOpen(p) ? V.storySoloNext(p, bridge) : null;
+const storySoloAllowed = (state, p) =>
+  !profile.blocked &&
+  (!NeonStory.onboarding(p) || earlySoloChoice(p) || (soloBridgeOpen(p) && !!V.storySoloBridge(state, p)));
 const homeRunwayHint = p =>
   NeonStory.firstRun(p)
     ? T.story.runwayPrologueHint
@@ -62211,13 +62227,14 @@ function renderStoryResult() {
     prefs.journey.mission.push('mode.' + mode);
     savePrefs();
   }
+  const p = profile.snapshot();
   $('story-result-panel').innerHTML = V.storyResult(
     storyResult,
-    profile.snapshot(),
+    p,
     storyTitleBusy,
     storyTitleMessage,
     selected,
-    !profile.blocked && (!NeonStory.onboarding(profile.snapshot()) || earlySoloChoice()),
+    storySoloAllowed(storyResult, p),
   );
   $('story-result').dataset.saveState = storyResult.status;
   // 저장을 마친 결과는 일반 결과('다시 도전')처럼 주 행동에 포커스(전장에 남아 있지 않게). 결과 안을 조작 중이면 그대로
@@ -62335,7 +62352,7 @@ async function saveStoryResult() {
       out.last.outcome === 'success' &&
       !!out.last.firstPay;
     state.firstSolo = firstRoute && freshCommit && out.last.outcome === 'success' && !!out.last.firstPay;
-    state.soloBridge = !GM && earlySoloChoice() && freshCommit && state.ctx.mission === 's1.1';
+    state.soloBridge = freshCommit && state.ctx.mission === 's1.1' && soloBridgeOpen();
     state.last = out.last;
     state.outcome = out.last.outcome;
     state.status = 'saved';
@@ -62552,13 +62569,8 @@ async function storyAction(act) {
   const returnMission = storyResult?.ctx.mission;
   const firstSolo = storyResult?.firstSolo === true;
   const p = profile.snapshot();
-  const next = V.storyChoice(
-    storyResult,
-    p,
-    !profile.blocked && (!NeonStory.onboarding(p) || earlySoloChoice(p)),
-  );
-  if (act === 'solo' && next) {
-    const bridge = V.storySoloBridge(storyResult, p, next);
+  if (act === 'solo' && V.storyChoice(storyResult, p, storySoloAllowed(storyResult, p))) {
+    const bridge = soloBridgeOpen(p) ? V.storySoloBridge(storyResult, p) : null;
     goMenu();
     storySoloPrep = { firstSolo, bridge };
     openModeSheet('mode', true);
@@ -62633,13 +62645,16 @@ async function chooseStoryBackend(kind) {
 }
 // launch: 일반 출격은 비워 두고, S 출격은 { type: 'super', launchId, prep }.
 // 월드(R-161): { type: 'world', kind: 'daily' | 'weekly' | 'practice', mode(연습만) } — 값은 worldLaunch(기간 · 시드 · 모드 · 월드 스킬 · fx)
-const soloBridgeNext = (bridge, p = profile.snapshot()) =>
-  earlySoloChoice(p) ? V.storySoloNext(p, bridge) : null;
 async function begin(launch = {}, soloBridge = null) {
   const p = profile.snapshot(),
     earlySolo = !launch.type && earlySoloChoice(p),
+    bridgeLaunch = !launch.type && launch.storySolo === true && soloBridgeNext(soloBridge, p),
     easySolo = earlySolo || (!launch.type && launch.storySolo === true);
-  if (launch.type !== 'story' && NeonStory.onboarding(p) && !earlySolo) return openStory();
+  if (
+    (soloBridge && !bridgeLaunch) ||
+    (launch.type !== 'story' && NeonStory.onboarding(p) && !earlySolo && !bridgeLaunch)
+  )
+    return openStory();
   resetRunway();
   const wd = launch.type === 'world',
     opening = wd && typeof launch.openingKey === 'string',
@@ -62661,6 +62676,10 @@ async function begin(launch = {}, soloBridge = null) {
   try {
     await lastSavedPromise;
     if (earlySolo && !earlySoloChoice()) return openStory();
+    if (bridgeLaunch) {
+      const latest = await profile.latest().catch(() => null);
+      if (!latest || !soloBridgeNext(soloBridge, latest)) return openStory();
+    }
     // 정산을 기다리는 동안 날짜나 출격 조건이 달라졌을 수 있다.
     const fixed = opening ? worldOpeningLaunch() : null;
     if (opening && (!fixed || fixed.key !== launch.openingKey)) {
