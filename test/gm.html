@@ -9029,6 +9029,55 @@ body[data-fx='low'] .w-ops-news.is-roll span + span {
   font-weight: var(--fw-3);
   color: var(--world);
 }
+.w-opening,
+.world-opening-entry {
+  display: grid;
+  gap: 6px;
+  padding-block-start: 8px;
+  border-top: 1px solid var(--world-line);
+}
+.w-opening h3,
+.w-opening ul,
+.world-opening-entry p {
+  margin: 0;
+}
+.w-opening h3 {
+  font-size: var(--fs-sm);
+}
+.w-opening ul {
+  display: grid;
+  gap: 6px;
+  padding: 0;
+  list-style: none;
+}
+.w-opening li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 3px 8px;
+  font-size: var(--fs-xs);
+}
+.w-opening-end,
+.w-opening-meter {
+  grid-column: 1 / -1;
+}
+.w-opening-meter {
+  block-size: 4px;
+  background: var(--world-line);
+}
+.w-opening-meter i {
+  display: block;
+  height: 100%;
+  background: var(--world);
+}
+.w-opening small,
+.world-opening-entry p {
+  font-size: var(--fs-xs);
+  color: var(--muted);
+}
+.w-opening .btn,
+.world-opening-entry .btn {
+  min-block-size: 44px;
+}
 /* 도전 결과 칩 2열(R-235): 이름 왼쪽 작게 · 값 오른쪽 */
 .w-res-chips {
   display: grid;
@@ -14036,7 +14085,7 @@ body[data-fx='low'] .runway.is-teaching .runway-step {
     </section>
     <!-- 저장소 이름 접미사(시험 경로)는 오프닝 판단이 쓰므로 여기서 먼저 정한다 -->
     <script>
-      globalThis.NEON_NS = "-test-gm"; globalThis.NEON_HEADERS = { "X-Neon-Gm": "1" }; globalThis.NEON_API = "https://neon-arena-api-test.neonarena-play.workers.dev"; globalThis.NEON_BUILD = "418a05e";
+      globalThis.NEON_NS = "-test-gm"; globalThis.NEON_HEADERS = { "X-Neon-Gm": "1" }; globalThis.NEON_API = "https://neon-arena-api-test.neonarena-play.workers.dev"; globalThis.NEON_BUILD = "dc03977";
     </script>
     <script>
       // 오프닝(R-058 · R-166): 앱을 열 때마다(새로고침 포함, 편집장 피드백) 인트로 화면 위 약 2초(시간표는 ui.css).
@@ -14484,7 +14533,12 @@ body[data-fx='low'] .runway.is-teaching .runway-step {
           <button class="icon-btn" id="practice-close" aria-label="닫기"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.4 6.4l11.2 11.2M17.6 6.4 6.4 17.6"/></svg></button>
         </div>
         <div class="mode-grid" id="practice-cards" role="group" aria-label="연습 모드"></div>
-        <button class="btn btn--primary" id="practice-go">순위 없이 연습 출격</button>
+        <button class="btn btn--primary" id="practice-go">무작위 시드로 연습</button>
+        <div class="world-opening-entry" id="practice-opening" hidden>
+          <button class="btn" id="practice-opening-go">오늘 조건으로 연습</button>
+          <p id="practice-opening-day"></p>
+          <p id="practice-opening-goal"></p>
+        </div>
       </div>
     </div>
 
@@ -24645,6 +24699,7 @@ fn rand(co: vec2<f32>, seed: f32) -> f32
     shadowPass: { major: true, tone: 'gold', sec: 3, text: () => 'SHADOW 추월!' },
     // 월드 전투 출격(R-122): 'WORLD · Super 출격'
     startWorld: { sec: 3, text: mode => world.launched(mode) },
+    startWorldOpening: { sec: 3, text: sec => world.opening.goal(sec) },
     blue: { sec: 3, text: (n, lv) => '+' + n + ' ' + BL + ' · ' + levelShort(lv) + ' 달성' },
     boss: { major: true, tone: 'gold', sec: 4, text: () => '보스 접근' },
     bossWave: { sec: 3, text: () => '보스 웨이브 격파' },
@@ -29085,7 +29140,39 @@ fn rand(co: vec2<f32>, seed: f32) -> f32
       lockedSets: (have, need) => 'Insane에 처음 출격하면 월드가 열립니다',
       practiceLocked: '🔒 Insane 첫 출격',
       practiceMode: '연습 모드',
-      practiceGo: '순위 없이 연습 출격',
+      practiceGo: '무작위 시드로 연습',
+      opening: {
+        launch: '오늘 조건으로 연습',
+        again: '같은 조건 재연습',
+        kicker: '비교 연습',
+        goal: sec => '첫 ' + sec + '초 · 첫 피격 늦추기',
+        local: '이 탭에서만 비교 · 순위·보상 없음',
+        actual: '오늘 도전',
+        previous: '직전 연습',
+        current: '이번 연습',
+        none: '무피격',
+        end: {
+          reached: sec => sec + '초 도달',
+          defeated: sec => sec + '초에 격추',
+          stopped: sec => sec + '초에 철수',
+        },
+        gate: '날짜 또는 출격 조건이 바뀌었습니다.',
+        viewChanged: '화면 조건 변경 · 비교에서 제외',
+        shield: '보호막 피격 포함',
+        otherHit: '피격',
+        hit: {
+          contact: '기체 접촉',
+          projectile: '적탄',
+          ray: '광선',
+          floor: '위험 구역',
+        },
+        move: {
+          contact: '적이 모이기 전에 열린 쪽으로 빠져 보세요.',
+          projectile: '첫 탄의 진행 방향을 보고 옆으로 피해 보세요.',
+          ray: '광선이 닿기 전에 사선 밖으로 나가 보세요.',
+          floor: '위험 구역 바깥에 다음 자리를 잡아 보세요.',
+        },
+      },
       launched: m => 'WORLD · ' + modeName(m) + ' 출격',
       // 월드 스킬 5종(R-121, 값은 balance world.sk). fx(n) = n단 효과 한 줄
       sk: {
@@ -38567,6 +38654,33 @@ fn rand(co: vec2<f32>, seed: f32) -> f32
       },
     };
   }
+  // 월드 출격에 실제로 들어가는 성장 효과만 비교한다.
+  function worldOpeningKey(w, { craft, build, view }) {
+    return JSON.stringify([
+      build,
+      w.week,
+      w.seed,
+      w.mode,
+      craft,
+      WSK.map(id => w.sk[id]),
+      [w.fx.start, w.fx.regen, w.fx.revive, w.fx.shieldX, w.fx.engineer, w.fx.pilot, w.fx.novaX],
+      view,
+    ]);
+  }
+  const WORLD_OPENING_SEC = 30;
+  function worldOpeningSample(first, time, reason) {
+    const reached = time >= WORLD_OPENING_SEC - 1e-6;
+    return {
+      first,
+      sec: Math.min(WORLD_OPENING_SEC, time),
+      end:
+        reason === 'defeated' && time <= WORLD_OPENING_SEC + 1e-6
+          ? 'defeated'
+          : reached
+            ? 'reached'
+            : 'stopped',
+    };
+  }
   // 영구 스킬 11개가 모두 MAX
   const permaFull = p => SKILLS.every(id => count(p.perma[id]) >= permaDoor(id));
 
@@ -41697,6 +41811,9 @@ fn rand(co: vec2<f32>, seed: f32) -> f32
     WSK,
     worldSk,
     worldLaunch,
+    worldOpeningKey,
+    WORLD_OPENING_SEC,
+    worldOpeningSample,
     isWorldRun,
     V5_FIELDS,
     V6_FIELDS,
@@ -53563,6 +53680,48 @@ fn rand(co: vec2<f32>, seed: f32) -> f32
       '</div><p class="w-res-online" hidden></p><p class="w-res-ops" hidden></p>'
     );
   }
+  function worldOpening(st) {
+    const O = TW.opening,
+      span = st.span,
+      move = st.practice && O.move[st.sample.first?.attack],
+      row = (label, sample) => {
+        const sec = sample.first ? sample.first.sec : sample.sec,
+          mark = Math.max(0, Math.min(100, (sec / span) * 100)),
+          hit = O.hit[sample.first?.attack] || O.otherHit,
+          firstHit = sample.first ? sec.toFixed(1) + '초 · ' + hit : O.none,
+          end = O.end[sample.end](sample.end === 'reached' ? span : sample.sec.toFixed(1));
+        return (
+          '<li><span>' +
+          esc(label) +
+          '</span><b>' +
+          esc(firstHit) +
+          '</b>' +
+          (sample.end === 'stopped'
+            ? ''
+            : '<span class="w-opening-meter" aria-hidden="true"><i style="width:' + mark + '%"></i></span>') +
+          '<small class="w-opening-end">' +
+          esc(end) +
+          '</small></li>'
+        );
+      };
+    return (
+      '<section class="w-opening" aria-labelledby="w-opening-title"><h3 id="w-opening-title">' +
+      esc(O.goal(span)) +
+      '</h3><ul>' +
+      (st.daily ? row(O.actual, st.daily) : '') +
+      (st.previous ? row(O.previous, st.previous) : '') +
+      row(st.practice ? O.current : O.actual, st.sample) +
+      '</ul><small>' +
+      esc(st.changed ? O.viewChanged : st.practice ? st.day + ' · ' + O.local : O.shield) +
+      '</small>' +
+      (move ? '<small>' + esc(move) + '</small>' : '') +
+      '<small data-opening-stale hidden>' +
+      esc(O.gate) +
+      '</small>' +
+      (st.practice ? '' : '<button class="btn" data-opening-play>' + esc(O.launch) + '</button>') +
+      '</section>'
+    );
+  }
   // 표시할 목록만 추린다. 원본 기록 배열·보관 수·순위는 변경하지 않는다.
   function worldArchive(st, view = {}) {
     const entry = (r, label, period, rank = -1) => ({ r, label, period, rank }),
@@ -53975,6 +54134,7 @@ fn rand(co: vec2<f32>, seed: f32) -> f32
     wskPage,
     wskCount,
     worldResult,
+    worldOpening,
     worldList,
     worldArchive,
     // 꾸미기 그림(R-116~R-118)
@@ -60159,6 +60319,11 @@ let canvas = $('arena'),
   // 월드 판(R-122): 출격 값 { kind, week, seed, mode, sk, fx }(솔로 판은 null) · 입력 기록기(NeonReplay.Recorder) ·
   // 마지막 출격 값(결과 '다시 도전' = 같은 종류 · 모드)
   runWorld = null,
+  runOpeningPractice = false,
+  runOpening = null,
+  openingDaily = new Map(),
+  openingPrevious = new Map(),
+  openingResult = null,
   runStory = null,
   storyResult = null,
   storySoloPrep = null,
@@ -62699,6 +62864,7 @@ async function begin(launch = {}) {
   if (launch.type !== 'story' && NeonStory.onboarding(p) && !earlySolo) return openStory();
   resetRunway();
   const wd = launch.type === 'world',
+    opening = wd && typeof launch.openingKey === 'string',
     sd = launch.type === 'story',
     flightCraft = sd && launch.mission === 'p0' ? 'striker' : selected;
   // 월드 출격 문 두 단(R-162): 연습은 격납고 문, 매일 도전 · 주간 도전은 보라 모음 문
@@ -62717,17 +62883,25 @@ async function begin(launch = {}) {
   try {
     await lastSavedPromise;
     if (earlySolo && !earlySoloChoice()) return openStory();
+    // 정산을 기다리는 동안 날짜나 출격 조건이 달라졌을 수 있다.
+    const fixed = opening ? worldOpeningLaunch() : null;
+    if (opening && (!fixed || fixed.key !== launch.openingKey)) {
+      syncOpeningButtons();
+      return;
+    }
     // SHADOW(R-157): 솔로 출격이면 1위 기록 값(모드 · 지원 단계 · 고양이)으로 낸다
     const sh = wd || sd || easySolo ? null : shadowSpecNow();
     const sc = launch.type === 'super',
-      wl = wd
-        ? NeonProgress.worldLaunch(profile.snapshot(), {
-            kind: launch.kind,
-            mode: launch.mode,
-            craft: selected,
-            now: worldNow(),
-          })
-        : null,
+      wl = fixed
+        ? { ...fixed.world, kind: 'practice' }
+        : wd
+          ? NeonProgress.worldLaunch(profile.snapshot(), {
+              kind: launch.kind,
+              mode: launch.mode,
+              craft: flightCraft,
+              now: worldNow(),
+            })
+          : null,
       // BOSS MODE(R-156): 판 · 기록의 모드 수준은 Insane(월드 모드 'boss'는 wl.mode)
       mode = sd
         ? NeonStory.def(launch.mission)?.mode
@@ -62744,29 +62918,31 @@ async function begin(launch = {}) {
       nextRunId = uid(),
       // 출격 지원 단계(R-159): 고른 단계(열린 최고로 자름, 모드가 from 아래면 0). 비용은 startRun 한 트랜잭션에서 낸다
       pickLv = wl || sd ? null : buffLevels(profile.snapshot(), mode),
-      started = sd
-        ? await profile.startStory(launch.mission, {
-            runId: nextRunId,
-            token: profile.storyId('t'),
-            owner: storyOwner,
-            craft: flightCraft,
-            ...(launch.prep ? { prep: launch.prep } : {}),
-          })
-        : await profile.startRun(
-            nextRunId,
-            mode,
-            {
-              type: sc ? 'super' : wl ? 'world' : 'normal',
-              startStage: sc ? launch.startStage || Neon.SC_LAUNCH.stage : 1,
-              startLevel: sc ? launch.startLevel || Neon.SC_LAUNCH.level : 1,
-              buffs: pickLv ? NeonProgress.BUFFS.filter(id => pickLv[id] > 0) : [],
-              ...(pickLv ? { buffLv: pickLv } : {}),
-              // 회차(R-158): 매일 도전이면 그날(week)로 출격 수를 센다
-              ...(wl ? { kind: wl.kind, week: wl.week } : {}),
-              ...(sh ? { shadow: sh } : {}),
-            },
-            selected,
-          );
+      started = opening
+        ? { ok: true }
+        : sd
+          ? await profile.startStory(launch.mission, {
+              runId: nextRunId,
+              token: profile.storyId('t'),
+              owner: storyOwner,
+              craft: flightCraft,
+              ...(launch.prep ? { prep: launch.prep } : {}),
+            })
+          : await profile.startRun(
+              nextRunId,
+              mode,
+              {
+                type: sc ? 'super' : wl ? 'world' : 'normal',
+                startStage: sc ? launch.startStage || Neon.SC_LAUNCH.stage : 1,
+                startLevel: sc ? launch.startLevel || Neon.SC_LAUNCH.level : 1,
+                buffs: pickLv ? NeonProgress.BUFFS.filter(id => pickLv[id] > 0) : [],
+                ...(pickLv ? { buffLv: pickLv } : {}),
+                // 회차(R-158): 매일 도전이면 그날(week)로 출격 수를 센다
+                ...(wl ? { kind: wl.kind, week: wl.week } : {}),
+                ...(sh ? { shadow: sh } : {}),
+              },
+              wl ? flightCraft : selected,
+            );
     if (sd && !started.ok) {
       // 스토리 배분 출격(R-359)은 준비 화면에 이유를 두고 머문다(story_prep 등)
       if (launch.prep && prep?.story === launch.mission) {
@@ -62828,7 +63004,7 @@ async function begin(launch = {}) {
       gmRun = GM && !sd ? GM.runHold(!!wl) : null;
     // 월드 판(R-119 · R-122): 엔진 값은 worldLaunch 한 벌(기록 world에 같은 값 — 재생이 기록만으로 다시 만든다)
     if (wl)
-      g.reset(selected, seed, mode, {
+      g.reset(flightCraft, seed, mode, {
         type: 'world',
         world: { week: wl.week, seed: wl.seed, mode: wl.mode, kind: wl.kind, sk: wl.sk },
         // (BOSS MODE면 엔진이 mode 'boss'를 읽는다)
@@ -62869,22 +63045,35 @@ async function begin(launch = {}) {
       });
     // 회차(R-158): 출격 거래가 센 그날 몇 번째(저장이 막혀 못 셌으면 없음)
     runWorld = wl && started.try ? { ...wl, try: started.try } : wl;
+    runOpeningPractice = opening;
+    openingResult = null;
+    runOpening =
+      opening || (wl?.kind === 'daily' && !GM)
+        ? {
+            key: fixed?.key || worldOpeningKey(wl, flightCraft),
+            view: openingView(),
+            first: null,
+            changed: false,
+          }
+        : null;
     runShadow = sh ? { vs: sh.vs, goal: sh.goal, pass: false } : null;
     renderer.setShadow?.(!!runShadow);
     $('hud-shadow').hidden = !runShadow;
     $('hud-shadow').classList.remove('is-pass');
     // GM 판 버티기 판은 월드 입력 기록을 남기지 않는다(재생 검사 · 서버 올림 대상 아님, R-320)
-    replayRec = wl && !gmRun ? new NeonReplay.Recorder() : null;
+    replayRec = wl && !gmRun && !opening ? new NeonReplay.Recorder() : null;
     // 탭 점(R-161): 오늘 매일 도전을 냈다
     if (wl?.kind === 'daily' && prefs.worldDay !== wl.week) {
       prefs.worldDay = wl.week;
       savePrefs();
     }
-    runLaunch = wl
-      ? { type: 'world', kind: wl.kind, mode: wl.kind === 'practice' ? wl.mode : undefined }
-      : launch.storySolo
-        ? { storySolo: true }
-        : {};
+    runLaunch = opening
+      ? { type: 'world', kind: 'practice', openingKey: fixed.key }
+      : wl
+        ? { type: 'world', kind: wl.kind, mode: wl.kind === 'practice' ? wl.mode : undefined }
+        : launch.storySolo
+          ? { storySolo: true }
+          : {};
     siegeEdgeUntil = 0;
     resize();
     renderer.clear();
@@ -62934,25 +63123,36 @@ async function begin(launch = {}) {
     runUnlocked = [];
     runHidden = started.unlocked === true;
     lastCheckpoint = 0;
-    recorder = new NeonData.Recorder(
-      runId,
-      {
-        version: Neon.VERSION,
-        balance: Neon.BALANCE,
-        seed,
-        craft: g.craft,
-        difficultyId: mode,
-        viewport: { width, height },
-        view: prefs.view,
-        renderer: renderer.mode,
-        input: matchMedia('(pointer:coarse)').matches ? 'touch' : 'keyboard-mouse',
-        opportunityDefinition: 'local-threat-v1',
-        dpr: devicePixelRatio || 1,
-        quality: prefs.quality,
-      },
-      (id, seq, data) => store.writeChunk(id, seq, data),
-    );
-    g.onEvent = e => recorder?.event(e);
+    recorder = opening
+      ? null
+      : new NeonData.Recorder(
+          runId,
+          {
+            version: Neon.VERSION,
+            balance: Neon.BALANCE,
+            seed,
+            craft: g.craft,
+            difficultyId: mode,
+            viewport: { width, height },
+            view: prefs.view,
+            renderer: renderer.mode,
+            input: matchMedia('(pointer:coarse)').matches ? 'touch' : 'keyboard-mouse',
+            opportunityDefinition: 'local-threat-v1',
+            dpr: devicePixelRatio || 1,
+            quality: prefs.quality,
+          },
+          (id, seq, data) => store.writeChunk(id, seq, data),
+        );
+    g.onEvent = e => {
+      recorder?.event(e);
+      if (
+        runOpening &&
+        !runOpening.first &&
+        e.type === 'hurt' &&
+        e.t <= NeonProgress.WORLD_OPENING_SEC + 1e-6
+      )
+        runOpening.first = { sec: e.t, attack: e.source?.attack };
+    };
     lastResult = null;
     stopBest();
     accumulator = 0;
@@ -62992,7 +63192,8 @@ async function begin(launch = {}) {
     canvas.focus({ preventScroll: true });
     if (intro?.waiting) $('story-ready-go').focus({ preventScroll: true });
     clearAlerts();
-    if (!started.ok) notify('startLimited');
+    if (opening) notify('startWorldOpening', NeonProgress.WORLD_OPENING_SEC);
+    else if (!started.ok) notify('startLimited');
     else if (wl) notify('startWorld', runBadge());
     else if (runShadow) notify('startShadow', g.difficultyId);
     else if (!sc && !sd) notify('startNormal', g.difficultyId);
@@ -63685,16 +63886,19 @@ function showResult() {
     const session = recorder,
       rec = replayRec,
       r = makeRecord();
+    openingResult = finishWorldOpening();
     // 다음 판 팁(R-074, I-41): 판 중 쌓인 요약(손 STAGE · 대시 · attack별 피해)으로 STAGE → 대시 → 충격파 중 하나.
     // 일반 출격 · 팁 보기일 때만, 없으면 숨김(그 자리는 I-57 고양이 한마디가 정해지면 함께 쓴다)
     resultTipId =
       r.launch?.type !== 'super' && !r.world && tipsOn() ? NeonCoach.resultTip(session?.summary) : null;
     // 고양이 한마디(R-102): 팁 자리. 입문 팁(히든 탭 전) · 전략 팁(뒤)은 팁 보기 · 일반 출격일 때만
-    resultTalk = talkPick('result', {
-      record: r,
-      tipId: resultTipId,
-      tips: r.launch?.type !== 'super' && !r.world && tipsOn(),
-    });
+    resultTalk = runOpeningPractice
+      ? null
+      : talkPick('result', {
+          record: r,
+          tipId: resultTipId,
+          tips: r.launch?.type !== 'super' && !r.world && tipsOn(),
+        });
     lastResult = r;
     resultPlace = 0;
     resultUnlockSound = false;
@@ -63703,6 +63907,7 @@ function showResult() {
     resultCapsule = [];
     g.onEvent = null;
     lastSavedPromise = (async () => {
+      if (runOpeningPractice) return r;
       r.summary = await session.finish(g);
       r.abilityUsage = r.summary.abilityUsage || r.abilityUsage;
       r.partial = session.partial;
@@ -63811,7 +64016,7 @@ function showResult() {
           resultPlace = NeonData.worldRank(worldRecs, r.world.week).findIndex(x => x.id === r.id) + 1;
         const dayInfo = r.world?.kind === 'daily' ? worldDayInfo(r.world.week) : null;
         if (r.world) {
-          $('result-world').innerHTML = V.worldResult(r, resultPlace, dayInfo);
+          worldResultView(r, resultPlace, dayInfo);
           renderWorldNet(r);
         }
         const best = r.world ? resultPlace === 1 : pos?.place === 1;
@@ -63840,7 +64045,14 @@ function showResult() {
   const r = lastResult;
   renderResultUnlock();
   // 꼬리(R-234): MISSION END · FAILED만(저장 여부 · 기체는 꼬리에 없음)
-  text('result-kicker', r.final ? T.final.success : T.msg.resultKicker(r.reason === 'defeated'));
+  text(
+    'result-kicker',
+    runOpeningPractice
+      ? T.world.opening.kicker
+      : r.final
+        ? T.final.success
+        : T.msg.resultKicker(r.reason === 'defeated'),
+  );
   $('result-kicker').classList.toggle('is-success', !!r.final);
   $('result-badge').innerHTML = V.badge(r.difficultyId);
   worldResultView(r);
@@ -63856,8 +64068,11 @@ function showResult() {
   }
   $('result-sc').hidden = !isSuperLaunch;
   if (isSuperLaunch) text('result-sc', T.launches.tierMark(NeonProgress.launchKindOf(r.launch.startStage)));
-  if (bestFx?.id !== r.id) text('final-score', num(r.score));
-  startBest(r);
+  $('final-score').hidden = runOpeningPractice;
+  if (!runOpeningPractice) {
+    if (bestFx?.id !== r.id) text('final-score', num(r.score));
+    startBest(r);
+  }
   $('new-record').hidden = true;
   $('result-stats').innerHTML = V.resultMain(r, true);
   $('result-stats-sub').innerHTML = V.resultSub(r);
@@ -63874,10 +64089,20 @@ function showResult() {
   $('result-note').value = r.note || '';
   NOTE_UI.result.color = r.noteColor || 'base';
   renderNoteColors('result');
-  resultSaveState(r, $('result').dataset.saveId === r.id ? $('result').dataset.saveState : 'pending');
+  resultSaveState(
+    r,
+    runOpeningPractice
+      ? 'local'
+      : $('result').dataset.saveId === r.id
+        ? $('result').dataset.saveState
+        : 'pending',
+  );
   updateNoteQuote();
-  text('announcer', T.msg.resultAnnounce(r.score, r.level));
-  $('replay').focus();
+  text(
+    'announcer',
+    runOpeningPractice ? $('result-kicker').textContent : T.msg.resultAnnounce(r.score, r.level),
+  );
+  ($('replay').hidden ? $('result-menu') : $('replay')).focus();
 }
 // 결과 표시와 저장 완료를 구분한다. 상태는 화면에만 두고 저장 형식에는 추가하지 않는다.
 function resultSaveState(r, state) {
@@ -63887,28 +64112,49 @@ function resultSaveState(r, state) {
   // 저장 중만 글자 · 성공은 빈 줄(자리 높이 유지, R-234) · 실패는 위험 색 + 로그 저장 안내(R-214)
   text(
     'record-status',
-    state === 'failed' ? T.msg.recordSaveFail : state === 'saved' ? '' : T.msg.recordSaving,
+    state === 'failed' ? T.msg.recordSaveFail : state === 'pending' ? T.msg.recordSaving : '',
   );
 }
 // 결과 화면 월드 꼴(R-123 · R-235): 꼬리 · 기체 배경 · 기록 줄은 솔로와 같고, 흑백 배지 · 보상 칩 대신 기록 줄 아래
 // 도전 결과 칸 · 한 줄 남기기 있음 · 버튼 [다시 도전] [월드로]. 솔로 판이면 솔로 꼴로 되돌린다
-function worldResultView(r, place = resultPlace) {
+function worldResultView(r, place = resultPlace, dayInfo = null) {
   const w = r.world,
     R = T.world.res;
   if (w) {
     $('result-badge').innerHTML = V.badgeW(NeonData.badgeMode(r));
-    $('result-world').innerHTML = V.worldResult(r, place, w.kind === 'daily' ? worldDayInfo(w.week) : null);
+    $('result-world').innerHTML =
+      (runOpeningPractice
+        ? ''
+        : V.worldResult(r, place, dayInfo || (w.kind === 'daily' ? worldDayInfo(w.week) : null))) +
+      (openingResult ? V.worldOpening(openingResult) : '');
   }
   $('result-world').hidden = !w;
   $('result-coins').hidden = !!w;
-  text('replay', w ? R.again : r.launch?.type === 'super' ? T.ui.result.normalReplay : T.ui.result.replay);
+  $('replay').hidden = false;
+  for (const id of ['result-note-editor', 'result-card', 'result-play-toggle', 'export-log'])
+    $(id).hidden = runOpeningPractice;
+  $('open-analysis').hidden = runOpeningPractice || !!GM;
+  text(
+    'replay',
+    runOpeningPractice
+      ? T.world.opening.again
+      : w
+        ? R.again
+        : r.launch?.type === 'super'
+          ? T.ui.result.normalReplay
+          : T.ui.result.replay,
+  );
   text('result-menu', w ? R.back : T.ui.result.menu);
+  syncOpeningButtons();
 }
 function goMenu(to = 'play') {
   if (storyResult && storyResult.status !== 'saved') return;
   intro = null;
   runStory = null;
   storyResult = null;
+  runOpening = null;
+  runOpeningPractice = false;
+  openingResult = null;
   $('hud-story').hidden = true;
   document.body.classList.remove('is-story');
   g.mode = 'menu';
@@ -65032,6 +65278,8 @@ function refreshDataActions() {
 function resize() {
   width = innerWidth;
   height = innerHeight;
+  if (runOpening && g.mode !== 'menu' && g.mode !== 'ended' && runOpening.view !== openingView())
+    runOpening.changed = true;
   zoom =
     prefs.view === 'wide'
       ? Math.max(0.5, Math.min(0.86, Math.min(width / 1500, height / 980)))
@@ -65748,7 +65996,7 @@ function awardBoss(id, bossId) {
 // 성공 창. 전투는 엔진이 이미 멈췄다(mode 'final')
 function finalWin() {
   const id = runId;
-  profile.finalRun(id).then(() => id === runId && checkpoint());
+  if (!runOpeningPractice) profile.finalRun(id).then(() => id === runId && checkpoint());
   clearInput();
   controls?.consumeActions();
   sfx('unlock');
@@ -65854,7 +66102,6 @@ function events() {
       notify('linkCombo', e.goal, e.prize);
       sfx('coin');
     }
-    if (e.type === 'bossdown' && Number.isSafeInteger(e.id)) awardBoss(runId, e.id);
     // 포위: 발동 전 네 가장자리 표시와 짧은 문구, 시작하면 회차를 알린다(전투는 멈추지 않는다)
     if (e.type === 'siege_warn') {
       notify('siegeWarn');
@@ -65871,10 +66118,13 @@ function events() {
       vibrate(T.ui.vibe.revive);
     }
     if (e.type === 'late') lateDue = true;
-    if (e.type === 's_pick' && Number.isSafeInteger(e.id)) awardSuper(runId, e.id);
-    if (e.type === 'b_pick' && Number.isSafeInteger(e.id)) awardBlueField(runId, e.id);
-    if (e.type === 'minute') awardMinute(runId, e.minute);
-    if (e.type === 'level') awardLevel(runId, e.level);
+    if (!runOpeningPractice) {
+      if (e.type === 'bossdown' && Number.isSafeInteger(e.id)) awardBoss(runId, e.id);
+      if (e.type === 's_pick' && Number.isSafeInteger(e.id)) awardSuper(runId, e.id);
+      if (e.type === 'b_pick' && Number.isSafeInteger(e.id)) awardBlueField(runId, e.id);
+      if (e.type === 'minute') awardMinute(runId, e.minute);
+      if (e.type === 'level') awardLevel(runId, e.level);
+    }
     if (e.type === 'stage') {
       // 'STAGE 6' · 'STAGE 6 · 보스 등장' · 'STAGE 5 · 다음 보스'(배율 숫자는 뺀다, R-030). 보스 예고는 R-004.
       // 손으로 올린 STAGE는 보통 알림(연타해도 쌓이지 않음), 자동 승격(R-022)은 중요 알림이다.
@@ -65905,7 +66155,7 @@ function loop(ms) {
       g.pause();
       clearInput();
     } else {
-      recorder.activeTime += raw;
+      if (recorder) recorder.activeTime += raw;
       g.view = {
         x: renderer.cam.x,
         y: renderer.cam.y,
@@ -65916,13 +66166,15 @@ function loop(ms) {
       let count = 0;
       while (accumulator >= 1 / 60 && count < 8 && g.mode === 'playing') {
         g.step(1 / 60, stepInput());
+        if (runOpeningPractice && g.mode === 'playing' && g.time + 1e-6 >= NeonProgress.WORLD_OPENING_SEC)
+          g.end('retired');
         controls.consumeActions();
         accumulator -= 1 / 60;
         count++;
         if (g.mode === 'upgrade' && autoEnabled()) resolveAutomatic();
       }
       if (count === 8) accumulator = 0;
-      recorder.sample(g, input(), raw * 1000);
+      recorder?.sample(g, input(), raw * 1000);
       frameTime = frameTime * 0.96 + raw * 1000 * 0.04;
       if (prefs.quality === 'auto') autoLow = frameTime > 34;
       events();
@@ -66374,7 +66626,10 @@ function bind() {
     if (intro?.escort && intro.waiting) e.preventDefault();
   });
   // 결과 '다시 출격': 같은 출격 종류(월드 판은 같은 종류 · 모드, R-122)
-  $('replay').onclick = () => begin(runLaunch);
+  $('replay').onclick = () => {
+    if (runOpeningPractice && !canRepeatOpening()) return goMenu('world');
+    begin(runLaunch);
+  };
   $('sc-start').onclick = () => openPrep();
   // 지갑 S(R-239): 성장 › 상점 S 제작 카드로
   $('sc-wallet').onclick = () => openShopRow('sc');
@@ -66438,6 +66693,16 @@ function bind() {
     closePractice(false);
     begin({ type: 'world', kind: 'practice', mode: prefs.practice });
   };
+  $('practice-opening-go').onclick = () => {
+    const fixed = worldOpeningLaunch();
+    if (!fixed) return renderPractice();
+    closePractice(false);
+    begin({ type: 'world', kind: 'practice', openingKey: fixed.key });
+  };
+  $('result-world').addEventListener('click', e => {
+    if (e.target.closest('[data-opening-play]') && canRepeatOpening())
+      begin({ type: 'world', kind: 'practice', openingKey: openingResult.key });
+  });
   $('practice-sheet').addEventListener('click', e => {
     if (e.target === $('practice-sheet')) closePractice();
   });
@@ -67312,6 +67577,59 @@ function worldDay() {
     left: NeonWeek.dayLeft(now),
   };
 }
+// 비교 연습에는 프로필 시작 거래가 없다. 비교 기록은 현재 탭의 메모리에만 남긴다.
+const openingView = () => JSON.stringify([innerWidth, innerHeight, prefs.view]);
+function worldOpeningKey(w, craft) {
+  return NeonProgress.worldOpeningKey(w, {
+    craft,
+    build: [globalThis.NEON_BUILD, Neon.VERSION, Neon.BALANCE],
+    view: openingView(),
+  });
+}
+function worldOpeningLaunch() {
+  if (GM || !worldOpen() || !practiceOpen()) return null;
+  const world = NeonProgress.worldLaunch(profile.snapshot(), {
+    kind: 'daily',
+    craft: selected,
+    now: worldNow(),
+  });
+  return { world, key: worldOpeningKey(world, selected) };
+}
+function finishWorldOpening() {
+  if (!runOpening) return null;
+  const { key, changed, first } = runOpening,
+    sample = NeonProgress.worldOpeningSample(first, g.time, g.reason),
+    previous = runOpeningPractice && !changed ? openingPrevious.get(key) : null,
+    daily = runOpeningPractice && !changed ? openingDaily.get(key) : null;
+  if (!changed && sample.end !== 'stopped')
+    (runOpeningPractice ? openingPrevious : openingDaily).set(key, sample);
+  return {
+    key,
+    sample,
+    previous,
+    daily,
+    changed,
+    practice: runOpeningPractice,
+    day: runWorld.week,
+    span: NeonProgress.WORLD_OPENING_SEC,
+  };
+}
+function canRepeatOpening() {
+  return openingResult && !openingResult.changed && openingResult.key === worldOpeningLaunch()?.key;
+}
+function syncOpeningButtons() {
+  if (!openingResult) return;
+  const ready = canRepeatOpening();
+  const action = $('result-world').querySelector('[data-opening-play]');
+  if (action) action.hidden = !ready;
+  const stale = $('result-world').querySelector('[data-opening-stale]');
+  if (stale) stale.hidden = !!ready || openingResult.changed;
+  if (runOpeningPractice) {
+    const replay = $('replay');
+    replay.hidden = !ready;
+    if (replay.hidden && replay === document.activeElement) $('result-menu').focus();
+  }
+}
 function worldDayInfo(id) {
   const attempts = new Map(worldRecs.map(r => [r.id, r]));
   const dayAttempts = [...attempts.values()].filter(r => r.world?.kind === 'daily' && r.world.week === id),
@@ -67326,7 +67644,9 @@ function worldDayInfo(id) {
 let worldKey = '';
 let worldTimeKey = '';
 function refreshWorldTime(force = false) {
-  if (g.mode !== 'menu' || document.hidden) return;
+  if (document.hidden) return;
+  if (g.mode === 'ended') syncOpeningButtons();
+  if (g.mode !== 'menu') return;
   const day = worldDay(),
     key = day.id + '|' + day.mode + '|' + day.left.join(':');
   if (!force && key === worldTimeKey) return;
@@ -67435,7 +67755,14 @@ function buyWsk(id, lv) {
 }
 // 연습 모드 창(R-161): 6모드 모두 · 오늘 모드 칩 · '이 모드로 연습 출격'
 function renderPractice() {
-  $('practice-cards').innerHTML = V.practiceCards(prefs.practice, worldDay().mode);
+  const day = worldDay();
+  $('practice-cards').innerHTML = V.practiceCards(prefs.practice, day.mode);
+  $('practice-opening').hidden = !worldOpeningLaunch();
+  text('practice-opening-day', day.id + ' · ' + T.modeName(day.mode) + ' · ' + T.craftName(selected));
+  text(
+    'practice-opening-goal',
+    T.world.opening.goal(NeonProgress.WORLD_OPENING_SEC) + ' · ' + T.world.opening.local,
+  );
 }
 function openPractice() {
   renderPractice();

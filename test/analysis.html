@@ -7081,6 +7081,7 @@ return Plotly;
     shadowPass: { major: true, tone: 'gold', sec: 3, text: () => 'SHADOW 추월!' },
     // 월드 전투 출격(R-122): 'WORLD · Super 출격'
     startWorld: { sec: 3, text: mode => world.launched(mode) },
+    startWorldOpening: { sec: 3, text: sec => world.opening.goal(sec) },
     blue: { sec: 3, text: (n, lv) => '+' + n + ' ' + BL + ' · ' + levelShort(lv) + ' 달성' },
     boss: { major: true, tone: 'gold', sec: 4, text: () => '보스 접근' },
     bossWave: { sec: 3, text: () => '보스 웨이브 격파' },
@@ -11521,7 +11522,39 @@ return Plotly;
       lockedSets: (have, need) => 'Insane에 처음 출격하면 월드가 열립니다',
       practiceLocked: '🔒 Insane 첫 출격',
       practiceMode: '연습 모드',
-      practiceGo: '순위 없이 연습 출격',
+      practiceGo: '무작위 시드로 연습',
+      opening: {
+        launch: '오늘 조건으로 연습',
+        again: '같은 조건 재연습',
+        kicker: '비교 연습',
+        goal: sec => '첫 ' + sec + '초 · 첫 피격 늦추기',
+        local: '이 탭에서만 비교 · 순위·보상 없음',
+        actual: '오늘 도전',
+        previous: '직전 연습',
+        current: '이번 연습',
+        none: '무피격',
+        end: {
+          reached: sec => sec + '초 도달',
+          defeated: sec => sec + '초에 격추',
+          stopped: sec => sec + '초에 철수',
+        },
+        gate: '날짜 또는 출격 조건이 바뀌었습니다.',
+        viewChanged: '화면 조건 변경 · 비교에서 제외',
+        shield: '보호막 피격 포함',
+        otherHit: '피격',
+        hit: {
+          contact: '기체 접촉',
+          projectile: '적탄',
+          ray: '광선',
+          floor: '위험 구역',
+        },
+        move: {
+          contact: '적이 모이기 전에 열린 쪽으로 빠져 보세요.',
+          projectile: '첫 탄의 진행 방향을 보고 옆으로 피해 보세요.',
+          ray: '광선이 닿기 전에 사선 밖으로 나가 보세요.',
+          floor: '위험 구역 바깥에 다음 자리를 잡아 보세요.',
+        },
+      },
       launched: m => 'WORLD · ' + modeName(m) + ' 출격',
       // 월드 스킬 5종(R-121, 값은 balance world.sk). fx(n) = n단 효과 한 줄
       sk: {
