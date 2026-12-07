@@ -11572,6 +11572,16 @@ body[data-fx='low'] .story-return.is-arriving > span {
   font-size: var(--fs-sm);
   line-height: 1.5;
 }
+@media (orientation: portrait) and (max-width: 400px) {
+  /* 임무 목록과 고정 출격 줄 사이에서 펼친 상세의 여백만 아낀다. */
+  #story-dialog[data-state='prepare'] #story-body {
+    padding-bottom: 8px;
+  }
+  #story-body .story-lines {
+    padding-block: 4px;
+    gap: 4px;
+  }
+}
 .story-lines > div {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr);
@@ -12457,15 +12467,16 @@ summary.ms-head::after {
   height: 1rem;
 }
 #page-play.page--home {
+  --home-stage-min: 174px;
   grid-template-areas: 'stage' 'signals' 'rank';
-  grid-template-rows: minmax(174px, 1fr) auto auto;
+  grid-template-rows: minmax(var(--home-stage-min), 1fr) auto auto;
   align-content: stretch;
   gap: 10px;
   padding-top: 4px;
 }
 #page-play.page--home:has(#home-signals[hidden]) {
   grid-template-areas: 'stage' 'rank';
-  grid-template-rows: minmax(174px, 1fr) auto;
+  grid-template-rows: minmax(var(--home-stage-min), 1fr) auto;
 }
 .home-signals {
   grid-area: signals;
@@ -12502,7 +12513,7 @@ summary.ms-head::after {
 #home-stage {
   display: grid;
   grid-template-rows: minmax(84px, 1fr) auto;
-  min-height: 174px;
+  min-height: var(--home-stage-min);
   max-height: 210px;
   align-self: center;
   width: 100%;
@@ -12543,6 +12554,25 @@ summary.ms-head::after {
   width: 210px;
   max-width: 100%;
   max-height: 116px;
+}
+@media (orientation: portrait) and (max-width: 400px) {
+  /* 짧은 창에는 순위와 신호 줄의 터치 높이를 두고 전시 칸이 남는 높이에 맞춘다. */
+  #page-play.page--home {
+    --home-stage-min: clamp(142px, calc(var(--vh-full) * 0.186), 174px);
+    gap: 6px;
+    padding-top: 2px;
+  }
+  #page-play #home-stage {
+    grid-template-rows: minmax(72px, 1fr) auto;
+    transform: none;
+  }
+  #page-play #home-stage .st-art {
+    bottom: 36px;
+    height: auto;
+  }
+  #page-play #home-stage .st-art svg {
+    max-height: min(100%, 116px);
+  }
 }
 .st-prestige {
   position: absolute;
@@ -14126,7 +14156,7 @@ body[data-fx='low'] .runway.is-teaching .runway-step {
     </section>
     <!-- 저장소 이름 접미사(시험 경로)는 오프닝 판단이 쓰므로 여기서 먼저 정한다 -->
     <script>
-      globalThis.NEON_NS = "-test-gm"; globalThis.NEON_HEADERS = { "X-Neon-Gm": "1" }; globalThis.NEON_API = "https://neon-arena-api-test.neonarena-play.workers.dev"; globalThis.NEON_BUILD = "bd31e0b";
+      globalThis.NEON_NS = "-test-gm"; globalThis.NEON_HEADERS = { "X-Neon-Gm": "1" }; globalThis.NEON_API = "https://neon-arena-api-test.neonarena-play.workers.dev"; globalThis.NEON_BUILD = "42e5a92";
     </script>
     <script>
       // 오프닝(R-058 · R-166): 앱을 열 때마다(새로고침 포함, 편집장 피드백) 인트로 화면 위 약 2초(시간표는 ui.css).
@@ -35729,6 +35759,18 @@ fn rand(co: vec2<f32>, seed: f32) -> f32
     const q = runPolicy(story, modes, mission);
     return q.ok ? null : q.reason;
   }
+  function firstRetry(story, runId) {
+    const { active, done, last, returnTo } = story;
+    return (
+      isToken(runId) &&
+      !active &&
+      !done['s1.1'] &&
+      returnTo === 's1.1' &&
+      last?.runId === runId &&
+      last.mission === 's1.1' &&
+      last.outcome === 'failed'
+    );
+  }
   function entryGoal(mission, goal, entry) {
     return mission === 's1.3' && validEntry(entry) ? { ...goal, entry } : goal;
   }
@@ -35913,6 +35955,7 @@ fn rand(co: vec2<f32>, seed: f32) -> f32
     validEntry,
     prologueDone,
     firstRun,
+    firstRetry,
     onboarding,
     needsMet,
     selection,
@@ -40527,7 +40570,7 @@ fn rand(co: vec2<f32>, seed: f32) -> f32
     // 시작: 최신 프로필에서 선행 · 자격 · 완료 여부를 보고 종류 · 인증 변형 · 콘텐츠 판 · 목표 · 성장 사본을
     // 진행 중 판(active)과 판 장부(runs)에 함께 적는다. 프로필당 진행 중 판은 하나 — 다른 판이 있으면 'story_busy'.
     // 같은 runId · token의 두 번째 요청은 중복. safe가 거짓(잠금 없는 fallback)이면 보상이 걸린 판은 시작하지 않는다
-    startStory(p, { runId, token, mission, now, owner, craft, epoch, safe = true, prep }) {
+    startStory(p, { runId, token, mission, now, owner, craft, epoch, safe = true, prep, retryOf }) {
       const S = Story();
       if (![runId, token, owner].every(S.isToken)) return fail('invalid');
       if (storyBad(p)) return fail(storyBad(p));
@@ -40540,6 +40583,9 @@ fn rand(co: vec2<f32>, seed: f32) -> f32
         return dup({ ...storyStart(p, a), buffLv });
       }
       if (p.runs[runId]) return fail('invalid');
+      // 결과에서 누른 재출격이 늦게 도착해도 완료한 임무를 조용히 다시 보기로 시작하지 않는다.
+      if (retryOf !== undefined && (mission !== 's1.1' || !S.firstRetry(s, retryOf)))
+        return fail('story_stale');
       const pol = S.runPolicy(s, p.unlockedModes, mission);
       if (!pol.ok) return pol;
       if (!safe && pol.paid) return fail('story_unsafe');
@@ -54995,6 +55041,18 @@ fn rand(co: vec2<f32>, seed: f32) -> f32
     const bridge = { epoch: state.ctx.epoch, runId: state.ctx.runId, returnTo: p.story.returnTo };
     return storySoloNext(p, bridge) ? bridge : null;
   }
+  function storyFlightRetry(state, p, craft) {
+    return (
+      state?.status === 'saved' &&
+      state.outcome === 'failed' &&
+      state.ctx.mission === 's1.1' &&
+      state.ctx.kind === 'mission' &&
+      state.ctx.epoch === p.story.epoch &&
+      state.ctx.snapshot?.craft === craft &&
+      S.firstRetry(p.story, state.ctx.runId) &&
+      !S.lock(p.story, p.unlockedModes, state.ctx.mission)
+    );
+  }
   function storyResult(state, p, titleBusy = false, titleMessage = '', craft = 'striker', solo = false) {
     const pending = state.status !== 'saved',
       last = state.last,
@@ -55040,6 +55098,7 @@ fn rand(co: vec2<f32>, seed: f32) -> f32
           ? { open: storyFeatureOpen(p, state.ctx.mission) }
           : null,
       again = !pending && !borrowed && !!p.story.done[state.ctx.mission],
+      flightRetry = storyFlightRetry(state, p, craft),
       flight = state.summary || state.ctx.receipt?.summary,
       inbox = pending ? 0 : root.NeonProgress.inboxState(p).open,
       inboxLink = inbox
@@ -55234,10 +55293,12 @@ fn rand(co: vec2<f32>, seed: f32) -> f32
             ST.grow +
             '</button><button class="btn' +
             ((success && !replay) || nextLink || finished ? '' : ' btn--primary') +
-            '" data-story-act="prepare">' +
-            (again ? ST.replayButton : ST.prepare) +
+            '" data-story-act="' +
+            (flightRetry ? 'flightRetry' : 'prepare') +
+            '">' +
+            (flightRetry ? ST.again : again ? ST.replayButton : ST.prepare) +
             '<small>' +
-            (again ? ST.replayThisSub : ST.prepareSub) +
+            (flightRetry ? esc(T.craftName(craft)) : again ? ST.replayThisSub : ST.prepareSub) +
             '</small></button>' +
             (finished && !ending
               ? '<button class="btn" data-story-act="next">' + ST.chapterList + '</button>'
@@ -55322,6 +55383,7 @@ fn rand(co: vec2<f32>, seed: f32) -> f32
     storyChoice,
     storySoloBridge,
     storySoloNext,
+    storyFlightRetry,
     storyResult,
     storyStorage,
     storyRoute,
@@ -62841,13 +62903,14 @@ function openStory() {
     refreshStoryDot();
   }
 }
-async function beginStory() {
+async function beginStory(launch = {}) {
   if (storyBusy || profile.blocked) return;
-  if (NeonStory.def(storyPick)?.goal?.prep) return openStoryPrep(storyPick);
+  const mission = launch.mission ?? storyPick;
+  if (NeonStory.def(mission)?.goal?.prep) return openStoryPrep(mission);
   storyBusy = true;
   renderStory();
   try {
-    await begin({ type: 'story', mission: storyPick });
+    await begin({ type: 'story', mission: storyPick, ...launch });
   } finally {
     storyBusy = false;
     if ($('story-dialog').open) renderStory();
@@ -63212,6 +63275,16 @@ async function storyAction(act) {
   const returnMission = storyResult?.ctx.mission;
   const firstSolo = storyResult?.firstSolo === true;
   const p = profile.snapshot();
+  if (act === 'flightRetry') {
+    if (starting || g.mode !== 'ended') return;
+    if (!profile.blocked && !profile.unsafe && V.storyFlightRetry(storyResult, p, selected)) {
+      const { mission, runId: retryOf, epoch } = storyResult.ctx;
+      storySelectionEpoch = epoch;
+      storySelected = mission;
+      return beginStory({ mission, retryOf, epoch });
+    }
+    act = 'prepare';
+  }
   if (act === 'solo' && V.storyChoice(storyResult, p, storySoloAllowed(storyResult, p))) {
     const bridge = soloBridgeOpen(p) ? V.storySoloBridge(storyResult, p) : null;
     goMenu();
@@ -63367,6 +63440,7 @@ async function begin(launch = {}, soloBridge = null) {
               owner: storyOwner,
               craft: flightCraft,
               ...(launch.prep ? { prep: launch.prep } : {}),
+              ...(launch.retryOf ? { retryOf: launch.retryOf, epoch: launch.epoch } : {}),
             })
           : await profile.startRun(
               nextRunId,
