@@ -14188,7 +14188,7 @@ body[data-fx='low'] .runway.is-teaching .runway-step {
     </section>
     <!-- 저장소 이름 접미사(시험 경로)는 오프닝 판단이 쓰므로 여기서 먼저 정한다 -->
     <script>
-      globalThis.NEON_NS = "-test-gm"; globalThis.NEON_HEADERS = { "X-Neon-Gm": "1" }; globalThis.NEON_API = "https://neon-arena-api-test.neonarena-play.workers.dev"; globalThis.NEON_BUILD = "68aba38";
+      globalThis.NEON_NS = "-test-gm"; globalThis.NEON_HEADERS = { "X-Neon-Gm": "1" }; globalThis.NEON_API = "https://neon-arena-api-test.neonarena-play.workers.dev"; globalThis.NEON_BUILD = "624577a";
     </script>
     <script>
       // 오프닝(R-058 · R-166): 앱을 열 때마다(새로고침 포함, 편집장 피드백) 인트로 화면 위 약 2초(시간표는 ui.css).
@@ -30224,6 +30224,7 @@ fn rand(co: vec2<f32>, seed: f32) -> f32
     soloEasyPrep: 'Easy 솔로 준비',
     soloEasyLaunch: 'Easy 솔로 출격',
     sortieCraft: '다음 출격 기체',
+    replaySortie: '같은 항로에 탈 기체',
     sortieShots: n => '한 번에 ' + n + '발',
     sortieSpeed: { faster: '기동 빠름', slower: '기동 느림' },
     railChoice: '되돌아오는 탄로를 넘기',
@@ -30457,6 +30458,10 @@ fn rand(co: vec2<f32>, seed: f32) -> f32
     escortCrossing: {
       together: '붕괴 전에 함께 건넜어요. 임시 대기점에서 앞길을 확인할게요.',
       rejoined: '정선한 배와 다시 만나 건넜어요. 임시 대기점에서 앞길을 확인할게요.',
+    },
+    towArrival: {
+      attached: '귀환선이 화물칸을 달고 통과했어. 두 번 울린 건 선배의 호출 부호야.',
+      cut: '귀환선 통과. 화물칸은 떨어졌어. 두 번 울린 건 선배의 호출 부호야.',
     },
     scenes: {
       's3.1': '돌아올 배가 더 있어. 자리를 비워 둘게.',
@@ -35844,6 +35849,29 @@ fn rand(co: vec2<f32>, seed: f32) -> f32
       paid: paid(kind),
     };
   }
+  // 결과에서 연 1-3 다시 보기. 1-2를 다시 완료하면 저장된 진입 항로가 바뀔 수 있다.
+  function sameFirstReplay(story, policy, origin) {
+    const { active, epoch, last } = story;
+    return (
+      !!origin &&
+      !active &&
+      epoch === origin.epoch &&
+      isToken(origin.runId) &&
+      last?.runId === origin.runId &&
+      last.mission === 's1.3' &&
+      last.kind === 'mission' &&
+      last.outcome === 'success' &&
+      !!last.firstPay &&
+      policy.ok &&
+      policy.mission === 's1.3' &&
+      policy.kind === 'replay' &&
+      !policy.paid &&
+      validEntry(origin.entry) &&
+      policy.goal?.entry === origin.entry &&
+      policy.variant === origin.variant &&
+      policy.mode === origin.mode
+    );
+  }
   // 그 임무의 남은 현장 한도(미완료 기간 전체 누계 기준). 다시 보기 · 도입 · 모르는 임무는 0
   function room(story, mission, kind) {
     const d = def(mission),
@@ -35998,6 +36026,7 @@ fn rand(co: vec2<f32>, seed: f32) -> f32
     prologueDone,
     firstRun,
     firstRetry,
+    sameFirstReplay,
     onboarding,
     needsMet,
     selection,
@@ -40612,7 +40641,7 @@ fn rand(co: vec2<f32>, seed: f32) -> f32
     // 시작: 최신 프로필에서 선행 · 자격 · 완료 여부를 보고 종류 · 인증 변형 · 콘텐츠 판 · 목표 · 성장 사본을
     // 진행 중 판(active)과 판 장부(runs)에 함께 적는다. 프로필당 진행 중 판은 하나 — 다른 판이 있으면 'story_busy'.
     // 같은 runId · token의 두 번째 요청은 중복. safe가 거짓(잠금 없는 fallback)이면 보상이 걸린 판은 시작하지 않는다
-    startStory(p, { runId, token, mission, now, owner, craft, epoch, safe = true, prep, retryOf }) {
+    startStory(p, { runId, token, mission, now, owner, craft, epoch, safe = true, prep, retryOf, replayOf }) {
       const S = Story();
       if (![runId, token, owner].every(S.isToken)) return fail('invalid');
       if (storyBad(p)) return fail(storyBad(p));
@@ -40629,6 +40658,7 @@ fn rand(co: vec2<f32>, seed: f32) -> f32
       if (retryOf !== undefined && (mission !== 's1.1' || !S.firstRetry(s, retryOf)))
         return fail('story_stale');
       const pol = S.runPolicy(s, p.unlockedModes, mission);
+      if (replayOf !== undefined && !S.sameFirstReplay(s, pol, replayOf)) return fail('story_stale');
       if (!pol.ok) return pol;
       if (!safe && pol.paid) return fail('story_unsafe');
       // 배분 임무(R-358): 화면 값을 믿지 않고 이 거래에서 다시 검사해 snapshot에 고정. 없거나 틀리면 전투 시작 안 함
@@ -54872,6 +54902,8 @@ fn rand(co: vec2<f32>, seed: f32) -> f32
     titleBusy = false,
     titleMessage = '',
     craft = 'striker',
+    replayCrafts = [],
+    replayCraft = null,
   ) {
     const s = p.story,
       trace = root.NeonJourney.storyState(p),
@@ -54994,6 +55026,9 @@ fn rand(co: vec2<f32>, seed: f32) -> f32
               (q.ok && S.def(id).mode === 'insane' && !p.hidden && !S.borrowed(id)
                 ? '<p class="story-pay-note story-insane-first">' + esc(ST.insaneFirst) + '</p>'
                 : '') +
+              (id === 's1.3' && pol.kind === 'replay' && replayCrafts.length
+                ? storySortie(replayCrafts, replayCraft, ST.replaySortie)
+                : '') +
               storyReward(p, id, titleBusy, titleMessage, craft)
             : '') +
           '</li>'
@@ -55095,10 +55130,10 @@ fn rand(co: vec2<f32>, seed: f32) -> f32
       !S.lock(p.story, p.unlockedModes, state.ctx.mission)
     );
   }
-  function storySortie(options, chosen) {
+  function storySortie(options, chosen, title = ST.sortieCraft) {
     return (
       '<section class="story-sortie" aria-labelledby="story-sortie-title"><h3 id="story-sortie-title">' +
-      esc(ST.sortieCraft) +
+      esc(title) +
       '</h3><div class="story-sortie-picks">' +
       options
         .map(({ id, multi, speed }) => {
@@ -55207,7 +55242,10 @@ fn rand(co: vec2<f32>, seed: f32) -> f32
               success
                 ? state.ctx.mission === 's1.1' && flight?.escortArrived
                   ? ST.arrivedWithShip
-                  : (state.ctx.mission === 's3.2' && ST.escortCrossing[state.escortCrossing]) ||
+                  : (state.ctx.mission === 's1.3' &&
+                      state.status === 'saved' &&
+                      ST.towArrival[state.towArrival]) ||
+                    (state.ctx.mission === 's3.2' && ST.escortCrossing[state.escortCrossing]) ||
                     ST.scenes[state.ctx.mission]
                 : borrowed
                   ? ST.introKept
@@ -61386,8 +61424,12 @@ const soloBridgeNext = (bridge, p = profile.snapshot()) =>
 // 실제 출격과 같은 성장·도색·동반 효과를 사용한다. 이 접속의 첫 정산에서만 다음 기체를 고른다.
 function storySortieOptions(p) {
   if (profile.unsafe || !soloBridgeOpen(p) || !V.storySoloBridge(storyResult, p)) return [];
+  return storyCraftOptions(p, selected);
+}
+function storyCraftOptions(p, craft) {
+  if (!Object.hasOwn(Neon.CRAFTS, craft)) return [];
   const cats = NeonProgress.catEffects(p);
-  const [current, alternate] = [selected, selected === 'bulwark' ? 'striker' : 'bulwark'].map(id => ({
+  const [current, alternate] = [craft, craft === 'bulwark' ? 'striker' : 'bulwark'].map(id => ({
     id,
     ...Neon.startStats(id, { cats, perma: p.perma, paint: NeonProgress.paintEffects(p, id) }),
   }));
@@ -61398,8 +61440,21 @@ function storySortieOptions(p) {
     speed: speed === Math.max(current.speed, alternate.speed) ? 'faster' : 'slower',
   }));
 }
+function storyReplayOptions(p, sortie) {
+  return sortie?.replay && storySortieNext(sortie, p) === 's1.3'
+    ? storyCraftOptions(p, sortie.replay.craft)
+    : [];
+}
 function storySortieNext(sortie, p = profile.snapshot()) {
   if (!sortie || profile.unsafe) return null;
+  if (sortie.replay) {
+    const policy = NeonStory.runPolicy(p.story, p.unlockedModes, 's1.3');
+    return !profile.blocked &&
+      NeonStory.sameFirstReplay(p.story, policy, sortie.replay) &&
+      storyCraftOptions(p, sortie.replay.craft).some(option => option.id === sortie.craft)
+      ? 's1.3'
+      : null;
+  }
   if (!sortie.handoff) return soloBridgeNext(sortie.bridge, p);
   const { story, unlockedModes } = p;
   return !profile.blocked &&
@@ -62960,6 +63015,8 @@ function renderStory() {
     storyTitleBusy,
     storyTitleMessage,
     selected,
+    pick === 's1.3' ? storyReplayOptions(p, storySortiePrep) : [],
+    storySortiePrep?.craft,
   );
   $('story-actions').hidden = false;
   $('story-dialog').querySelector('[data-dialog-close]').disabled = !!escortWaiting;
@@ -63008,7 +63065,7 @@ function renderStory() {
             T.story.number(pick) +
               ' · ' +
               (pol.kind === 'replay' ? T.story.replayThisSub : T.story.free) +
-              (pick === storySortieNext(storySortiePrep, p)
+              (!storySortiePrep?.replay && pick === storySortieNext(storySortiePrep, p)
                 ? ' · ' + T.craftName(storySortiePrep.craft)
                 : ''),
           );
@@ -63032,6 +63089,11 @@ async function beginStory(launch = {}) {
   renderStory();
   try {
     const sortie = mission === storySortieNext(storySortiePrep) ? storySortiePrep : null;
+    if (mission === 's1.3' && storySortiePrep?.replay && !sortie) {
+      storySortiePrep = null;
+      storyMessage = T.story.stale;
+      return;
+    }
     await begin({ type: 'story', mission: storyPick, ...launch }, null, sortie);
   } finally {
     storyBusy = false;
@@ -63182,6 +63244,18 @@ async function saveStoryResult() {
       !!out.last.firstPay;
     state.firstSolo = firstRoute && freshCommit && out.last.outcome === 'success' && !!out.last.firstPay;
     state.soloBridge = freshCommit && state.ctx.mission === 's1.1' && soloBridgeOpen();
+    if (freshCommit && out.last.firstPay && out.last.outcome === 'success' && state.ctx.mission === 's1.3') {
+      const { runId, epoch, variant, snapshot } = state.ctx;
+      if (state.record.craft === snapshot?.craft && NeonStory.validEntry(snapshot.goal?.entry))
+        state.replayOrigin = {
+          runId,
+          epoch,
+          variant,
+          mode: snapshot.mode,
+          entry: snapshot.goal.entry,
+          craft: snapshot.craft,
+        };
+    }
     state.last = out.last;
     state.outcome = out.last.outcome;
     state.status = 'saved';
@@ -63233,6 +63307,9 @@ function showStoryResult() {
       record = makeRecord();
     storyResult = storyResultOf(ctx, null, 'saving');
     storyResult.outcome = g.story.outcome;
+    const passage = g.story.passage;
+    if (ctx.mission === 's1.3' && storyResult.outcome === 'success' && passage?.arrived && passage.tow)
+      storyResult.towArrival = passage.tow.cut ? 'cut' : 'attached';
     if (storyResult.outcome === 'success' && g.story.escortCrossing?.observed)
       storyResult.escortCrossing = g.story.escortCrossing.observed;
     storyResult.summary = g.storySummary();
@@ -63398,6 +63475,8 @@ async function storyAction(act) {
   const returnMission = storyResult?.ctx.mission;
   const firstSolo = storyResult?.firstSolo === true;
   const p = profile.snapshot();
+  const replay = storyResult?.replayOrigin;
+  const replaySortie = act === 'prepare' && replay ? { craft: replay.craft, replay } : null;
   const handoff =
     act === 'next' && returnMission === 's1.2' && storyResult?.last?.firstPay && storyResult.ctx.sortieCraft
       ? {
@@ -63469,7 +63548,8 @@ async function storyAction(act) {
   $('story-dialog').close();
   goMenu(act === 'grow' ? 'grow' : 'play');
   if (act === 'prepare' || act === 'next') {
-    storySortiePrep = act === 'next' ? sortie || handoff : null;
+    storySortiePrep =
+      act === 'next' ? sortie || handoff : storySortieNext(replaySortie, p) ? replaySortie : null;
     storySelected = act === 'prepare' ? returnMission || storySelected : null;
     openStory();
   }
@@ -63531,6 +63611,7 @@ async function begin(launch = {}, soloBridge = null, sortie = null) {
     if (earlySolo && !earlySoloChoice()) return openStory();
     if (bridgeLaunch || sortie) {
       const latest = await profile.latest().catch(() => null);
+      if (sortie?.replay && (storySortiePrep !== sortie || !$('story-dialog').open)) return;
       if (
         !latest ||
         (sortie
@@ -63538,6 +63619,10 @@ async function begin(launch = {}, soloBridge = null, sortie = null) {
           : !soloBridgeNext(soloBridge, latest))
       ) {
         storySortiePrep = null;
+        if (sortie?.replay) {
+          storyMessage = T.story.stale;
+          return;
+        }
         return openStory();
       }
     }
@@ -63586,6 +63671,7 @@ async function begin(launch = {}, soloBridge = null, sortie = null) {
               craft: flightCraft,
               ...(launch.prep ? { prep: launch.prep } : {}),
               ...(launch.retryOf ? { retryOf: launch.retryOf, epoch: launch.epoch } : {}),
+              ...(sortie?.replay ? { replayOf: sortie.replay } : {}),
             })
           : await profile.startRun(
               nextRunId,
@@ -63603,6 +63689,7 @@ async function begin(launch = {}, soloBridge = null, sortie = null) {
               flightCraft,
             );
     if (sd && !started.ok) {
+      if (sortie?.replay) storySortiePrep = null;
       // 스토리 배분 출격(R-359)은 준비 화면에 이유를 두고 머문다(story_prep 등)
       if (launch.prep && prep?.story === launch.mission) {
         prep.busy = false;
@@ -66963,9 +67050,20 @@ function bind() {
       );
       if (!btn || btn.disabled) return;
       if (btn.dataset.storySortie) {
-        const craft = btn.dataset.storySortie;
-        if (!storySortieOptions(profile.snapshot()).some(option => option.id === craft)) return;
-        storyResult.sortieCraft = craft === selected ? null : craft;
+        const craft = btn.dataset.storySortie,
+          p = profile.snapshot();
+        if (storyBusy) return;
+        if (host.id === 'story-dialog') {
+          if (
+            storyPick !== 's1.3' ||
+            !storyReplayOptions(p, storySortiePrep).some(option => option.id === craft)
+          )
+            return;
+          storySortiePrep.craft = craft;
+        } else {
+          if (!storySortieOptions(p).some(option => option.id === craft)) return;
+          storyResult.sortieCraft = craft === selected ? null : craft;
+        }
         for (const option of host.querySelectorAll('[data-story-sortie]'))
           option.setAttribute('aria-pressed', String(option.dataset.storySortie === craft));
       } else if (btn.dataset.storyCos)
