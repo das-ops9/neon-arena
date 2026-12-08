@@ -14990,6 +14990,46 @@ body[data-fx='low'] .runway.is-teaching .runway-step {
   border-color: var(--terminal-steel);
 }
 
+/* The first sortie reads from the mission name to its playable objective. */
+#story-dialog .story-briefing--first-flight h3 {
+  font-size: var(--fs-lg);
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+#story-dialog .story-briefing--first-flight .story-objective {
+  align-items: baseline;
+}
+.story-objective dd {
+  color: var(--ink);
+  font-weight: var(--fw-3);
+  line-height: 1.35;
+}
+.story-briefing--first-flight .story-note.story-brief {
+  border-inline-start-color: var(--line-strong);
+  background: none;
+}
+
+/* Give the confirmed outcome the paper heading and keep the radio and ledger distinct. */
+.story-result-head--first-return h2 {
+  font-size: 1.625rem;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+.story-result-body:has(.story-settled) > .story-talk {
+  padding-inline-start: 10px;
+  border-inline-start: 2px solid var(--line-strong);
+}
+.story-talk-speaker {
+  display: block;
+  color: var(--ink-2);
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-3);
+}
+.story-receipt .story-settled {
+  margin: 4px 0 2px;
+  font-weight: var(--fw-3);
+}
+
     </style>
   </head>
   <body data-mode="title">
@@ -15028,7 +15068,7 @@ body[data-fx='low'] .runway.is-teaching .runway-step {
     </section>
     <!-- 저장소 이름 접미사(시험 경로)는 오프닝 판단이 쓰므로 여기서 먼저 정한다 -->
     <script>
-      globalThis.NEON_NS = "-test-gm"; globalThis.NEON_HEADERS = { "X-Neon-Gm": "1" }; globalThis.NEON_API = "https://neon-arena-api-test.neonarena-play.workers.dev"; globalThis.NEON_BUILD = "3a3b6df";
+      globalThis.NEON_NS = "-test-gm"; globalThis.NEON_HEADERS = { "X-Neon-Gm": "1" }; globalThis.NEON_API = "https://neon-arena-api-test.neonarena-play.workers.dev"; globalThis.NEON_BUILD = "f3544fc";
     </script>
     <script>
       // 오프닝(R-058 · R-166): 앱을 열 때마다(새로고침 포함, 편집장 피드백) 인트로 화면 위 약 2초(시간표는 ui.css).
@@ -57756,8 +57796,11 @@ globalThis.NEON_STORY_PLATES = {"s1.1":[{"data":"data:image/webp;base64,UklGRhIO
           : pol.variant === 'story-only'
             ? ST.hint(goal, {})
             : ST.firstAction[id],
+      firstFlight = id === 's1.1' && pol.kind === 'mission',
       briefing =
-        '<section class="story-briefing" aria-labelledby="story-briefing-title"><header>' +
+        '<section class="story-briefing' +
+        (firstFlight ? ' story-briefing--first-flight' : '') +
+        '" aria-labelledby="story-briefing-title"><header>' +
         '<h3 id="story-briefing-title" tabindex="-1">' +
         esc(ST.mission[id][0]) +
         '</h3><small>' +
@@ -57772,7 +57815,9 @@ globalThis.NEON_STORY_PLATES = {"s1.1":[{"data":"data:image/webp;base64,UklGRhIO
             '</dt><dd>' +
             esc(ST.lockReason(pol.reason, d.mode)) +
             '</dd></div>') +
-        '<div class="story-instruction"><dt>' +
+        '<div class="story-instruction' +
+        (firstFlight ? ' story-objective' : '') +
+        '"><dt>' +
         ST.goalLabel +
         '</dt><dd>' +
         esc(ST.goalDetail(goal, d.mode, d.target, id)) +
@@ -58056,6 +58101,7 @@ globalThis.NEON_STORY_PLATES = {"s1.1":[{"data":"data:image/webp;base64,UklGRhIO
       talk =
         !pending && (!replay || success)
           ? '<p class="story-talk">' +
+            (firstReturn ? '<span class="story-talk-speaker">' : '') +
             (!success
               ? ST.mio
               : ['s3.1', 's3.6', 's4.1', 's4.8'].includes(state.ctx.mission)
@@ -58069,7 +58115,7 @@ globalThis.NEON_STORY_PLATES = {"s1.1":[{"data":"data:image/webp;base64,UklGRhIO
                       : state.ctx.mission === 's5.4'
                         ? ST.seniorSpeaker
                         : ST.mio) +
-            '<br>' +
+            (firstReturn ? '</span>' : '<br>') +
             esc(
               success
                 ? state.ctx.mission === 's1.1' && flight?.escortArrived
@@ -58132,7 +58178,7 @@ globalThis.NEON_STORY_PLATES = {"s1.1":[{"data":"data:image/webp;base64,UklGRhIO
     }
     return (
       '<header class="story-result-head' +
-      (firstReturn ? ' story-result-head--flight' : '') +
+      (firstReturn ? ' story-result-head--flight story-result-head--first-return' : '') +
       '"><div class="eyebrow">' +
       ST.title +
       ' · ' +
@@ -58145,30 +58191,27 @@ globalThis.NEON_STORY_PLATES = {"s1.1":[{"data":"data:image/webp;base64,UklGRhIO
       esc(ST.mission[state.ctx.mission]?.[0]) +
       '</p></header>' +
       '<div class="story-result-body">' +
-      (firstReturn ? talk : '') +
-      '<p class="' +
-      (firstReturn ? 'story-settled' : 'story-state') +
-      '" role="status">' +
-      esc(
-        state.status === 'saving'
-          ? ST.saving
-          : state.error === 'story_stale'
-            ? ST.stale
-            : pending
-              ? ST.failed
-              : replay
-                ? ST.noReward
-                : borrowed
-                  ? success
-                    ? ST.introSaved
-                    : ST.introKept
-                  : last?.firstPay
-                    ? firstReturn
-                      ? ST.firstReturn.saved
-                      : ST.settled
-                    : ST.kept,
-      ) +
-      '</p>' +
+      (firstReturn
+        ? talk
+        : '<p class="story-state" role="status">' +
+          esc(
+            state.status === 'saving'
+              ? ST.saving
+              : state.error === 'story_stale'
+                ? ST.stale
+                : pending
+                  ? ST.failed
+                  : replay
+                    ? ST.noReward
+                    : borrowed
+                      ? success
+                        ? ST.introSaved
+                        : ST.introKept
+                      : last?.firstPay
+                        ? ST.settled
+                        : ST.kept,
+          ) +
+          '</p>') +
       (sortie.length && !firstReturn ? talk + storySortie(sortie, state.sortieCraft || craft) : '') +
       (!pending && success && state.ctx.mission === 's3.6'
         ? '<div class="story-return' +
@@ -58183,7 +58226,9 @@ globalThis.NEON_STORY_PLATES = {"s1.1":[{"data":"data:image/webp;base64,UklGRhIO
         : '') +
       '<section class="story-receipt" aria-label="' +
       esc(ST.receipt) +
-      '"><dl class="story-lines">' +
+      '">' +
+      (firstReturn ? '<p class="story-settled" role="status">' + esc(ST.firstReturn.saved) + '</p>' : '') +
+      '<dl class="story-lines">' +
       (borrowed
         ? row(ST.firstPay, ST.none)
         : replay
