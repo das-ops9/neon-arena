@@ -11197,21 +11197,51 @@ button,
   border-bottom: 1px solid var(--line);
 }
 .story-route > span {
+  position: relative;
   display: grid;
   justify-items: center;
-  gap: 5px;
+  gap: 4px;
   font-size: var(--fs-xs);
   color: var(--muted);
 }
+.story-route > span:not(:last-of-type)::after {
+  position: absolute;
+  inset: 8px auto auto calc(50% + 13px);
+  width: calc(100% - 26px);
+  border-top: 1px dashed var(--line-strong);
+  content: '';
+  pointer-events: none;
+}
 .story-route i {
-  width: 16px;
-  height: 16px;
-  border: 2px solid var(--line-strong);
-  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  width: 25px;
+  height: 17px;
+  border: 1px solid var(--line-strong);
+  border-radius: 4px;
+  color: var(--muted);
+}
+.story-route i svg {
+  width: 20px;
+  height: 17px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.15;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 .story-route .is-on i {
+  border-color: var(--cyan-deep);
+  color: var(--cyan);
+}
+.story-route .is-frontier {
+  color: var(--ink);
+}
+.story-route .is-frontier i {
   background: var(--cyan);
   border-color: var(--cyan);
+  border-radius: 1px 7px;
+  color: var(--bg);
 }
 .story-route p {
   grid-column: 1 / -1;
@@ -11219,6 +11249,58 @@ button,
   margin: 4px 0 0;
   font-size: var(--fs-xs);
   color: var(--ink-2);
+}
+.story-note.story-brief {
+  display: grid;
+  grid-template-columns: minmax(32px, 64px) minmax(0, 1fr);
+  align-items: center;
+  gap: 8px;
+  padding-inline: 6px 0;
+  border-inline-start: 2px solid var(--cyan);
+  background: linear-gradient(90deg, var(--surface-2), transparent 80%);
+}
+.story-brief svg {
+  display: block;
+  width: 100%;
+  max-height: 27px;
+  fill: none;
+  color: var(--muted);
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+.story-brief-signal {
+  stroke: var(--shine-core);
+}
+@media (orientation: landscape) and (max-height: 380px) {
+  /* Keep enough body room for the brief above the fixed launch controls. */
+  .story-route {
+    grid-template-columns: repeat(5, minmax(0, 1fr)) minmax(0, 1.3fr);
+    align-items: center;
+    gap: 4px;
+    padding-block: 4px;
+  }
+  .story-route > span {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    column-gap: 3px;
+  }
+  .story-route > span::after {
+    display: none;
+  }
+  .story-route p {
+    grid-column: 6;
+    margin: 0;
+    line-height: 1.25;
+    word-break: keep-all;
+  }
+  .story-note.story-brief {
+    line-height: 1.35;
+  }
 }
 .story-chapters {
   flex: none;
@@ -11765,11 +11847,14 @@ body[data-fx='low'] .story-return.is-arriving > span {
   position: absolute;
   top: 50%;
   left: 25%;
-  width: 44px;
-  height: 19px;
-  transform: translate(-50%, -50%);
-  background: linear-gradient(90deg, var(--line-strong) 15%, var(--ink-2) 15% 60%, var(--line-strong) 61%);
-  clip-path: polygon(0 18%, 13% 0, 70% 0, 100% 50%, 70% 100%, 13% 100%, 0 82%);
+  width: 29px;
+  height: 42px;
+  transform: translate(-50%, -50%) rotate(90deg);
+}
+.return-ship svg {
+  display: block;
+  width: 100%;
+  height: 100%;
 }
 .prologue-return.is-approaching .return-ship {
   left: 38%;
@@ -11862,11 +11947,21 @@ body[data-fx='low'] .story-return.is-arriving > span {
 #story-flight-action {
   color: var(--ink);
 }
-.hud.is-prologue :is(.hud-skills, #hud-coins) {
-  filter: saturate(0.4);
+/* 대여 전투에서는 생존·목표·위협을 화면 위에 남기고 성장과 득점을 접는다. */
+.hud.is-prologue .hud-top {
+  grid-template-columns: minmax(0, 1fr) auto var(--tap);
+  grid-template-areas: 'bars time pause';
+  grid-template-rows: var(--tap);
 }
-.hud.is-prologue .hud-skill {
-  border-color: var(--line-strong);
+.hud.is-prologue .hud-panel {
+  grid-row: 1;
+}
+.hud.is-prologue .hud-bars {
+  grid-template-rows: 10px 3px 5px 1px 3px;
+  align-self: center;
+}
+.hud.is-prologue :is(.hud-stage, .hud-row--2, .hud-xp-line, .hud-skills) {
+  display: none;
 }
 .is-story-first .area--load {
   opacity: 0.5;
@@ -11881,6 +11976,84 @@ body[data-fx='low'] .story-return.is-arriving > span {
 .is-story-first .runway-hint {
   grid-column: 1 / -1;
   grid-row: 2;
+}
+.home-prologue-brief {
+  display: none;
+}
+.is-home-prologue #page-play .area--rank:has(.rank-first) {
+  display: none;
+}
+.is-home-prologue .home-prologue-brief {
+  display: grid;
+  grid-template-columns: 26px minmax(0, 1fr);
+  column-gap: 9px;
+  align-items: center;
+  margin: 0 0 8px;
+  padding: 6px 10px;
+  border-inline-start: 3px solid var(--cyan);
+  background: var(--bg-raise);
+}
+#home-prologue-ship {
+  grid-row: span 2;
+  display: grid;
+  place-items: center;
+  width: 26px;
+}
+#home-prologue-ship svg {
+  display: block;
+  height: 31px;
+}
+.home-prologue-brief strong {
+  font-size: var(--fs-sm);
+}
+.home-prologue-brief span {
+  color: var(--ink-2);
+  font-size: var(--fs-xs);
+  word-break: keep-all;
+}
+@media (orientation: landscape) and (max-height: 520px) {
+  .is-home-prologue #page-play.page--home:has(.rank-first) {
+    grid-template-areas: 'stage' 'signals';
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .is-home-prologue .home-flight {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    column-gap: 8px;
+  }
+  .is-home-prologue .home-prologue-brief {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 10px;
+    margin: 0;
+    padding-block: 2px;
+  }
+  .is-home-prologue .flight-deck {
+    grid-column: 1 / -1;
+  }
+}
+.story-result-head--flight {
+  border-inline-start: 3px solid var(--cyan);
+}
+.story-result-body:has(.story-settled) {
+  gap: 8px;
+}
+.story-settled {
+  margin: 4px 0 0;
+  color: var(--ink-2);
+  font-size: var(--fs-xs);
+}
+.story-foot--first-choice > button:nth-child(-n + 2) {
+  align-content: center;
+  border-color: var(--line-strong);
+  background: var(--surface-2);
+}
+.story-foot--first-choice > .btn--ghost {
+  color: var(--ink-2);
+  border-color: transparent;
+  background: transparent;
 }
 .runway-hint.is-emphasized {
   color: var(--cyan);
@@ -14150,6 +14323,235 @@ body[data-fx='low'] .runway.is-teaching .runway-step {
   word-break: keep-all;
 }
 
+/* Hangar, growth and World Daily have different jobs, but share the flight console's active color. */
+.hg .mode-dock {
+  isolation: isolate;
+  overflow: hidden;
+  border: 1px solid var(--area-line);
+  background:
+    radial-gradient(ellipse at 74% 45%, color-mix(in srgb, var(--cyan) 9%, transparent), transparent 51%),
+    linear-gradient(174deg, color-mix(in srgb, var(--surface-2) 80%, transparent), var(--surface));
+}
+.mode-dock-grid {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  color: color-mix(in srgb, var(--ink-2) 24%, transparent);
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 0.8;
+  pointer-events: none;
+}
+.mode-dock-grid .mode-dock-register {
+  stroke: var(--cyan);
+  stroke-width: 1;
+  opacity: 0.56;
+}
+.mode-dock .st-head {
+  top: 15px;
+  right: max(42%, 145px);
+}
+.mode-dock-status {
+  color: var(--cyan);
+  font-size: var(--fs-2xs);
+  font-weight: var(--fw-3);
+  letter-spacing: 0.07em;
+}
+.mode-dock .st-type {
+  max-width: 13ch;
+  color: var(--ink-2);
+  word-break: keep-all;
+}
+.mode-dock .st-art {
+  left: 45%;
+  right: 3%;
+  height: 113px;
+}
+.mode-dock .st-art svg {
+  max-height: 110px;
+}
+.mode-dock-metrics {
+  position: absolute;
+  bottom: 10px;
+  left: 20px;
+  z-index: 2;
+  display: flex;
+  gap: 10px;
+  margin: 0;
+}
+.mode-dock-metrics > div {
+  display: grid;
+  gap: 1px;
+}
+.mode-dock-metrics dt {
+  color: var(--ink-2);
+  font-size: var(--fs-2xs);
+}
+.mode-dock-metrics dd {
+  margin: 0;
+  color: var(--ink);
+  font-size: var(--fs-sm);
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--fw-3);
+}
+.hg .mode-craft-pick {
+  grid-template-columns: 26px minmax(0, 1fr) 10px;
+  padding-inline: 4px;
+}
+.mode-craft-label {
+  display: grid;
+  gap: 1px;
+  justify-items: start;
+}
+.mode-craft-label small {
+  color: var(--ink-2);
+  font-size: 0.625rem;
+  line-height: 1.3;
+  white-space: normal;
+  word-break: keep-all;
+}
+.hg .mode-craft-pick[aria-pressed='true'] {
+  border-color: color-mix(in srgb, var(--cyan) 53%, transparent);
+  background: color-mix(in srgb, var(--cyan) 8%, var(--surface));
+}
+.mode-growth-basis {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 3px 10px;
+  margin: 0;
+  padding: 3px 1px 5px;
+  border-bottom: 1px solid var(--line);
+  font-size: var(--fs-xs);
+  color: var(--ink-2);
+}
+.mode-growth-basis b {
+  color: var(--ink);
+  font-size: var(--fs-xs);
+  letter-spacing: 0.03em;
+}
+.mode-growth-property,
+.mode-growth-delta {
+  display: block;
+}
+.mode-growth-delta {
+  font-variant-numeric: tabular-nums;
+  word-break: keep-all;
+}
+.mode-growth-delta > span[aria-hidden] {
+  color: var(--ink-2);
+  margin-inline: 0.2em;
+}
+.mode-growth-delta b {
+  color: var(--cyan);
+  font-weight: var(--fw-3);
+}
+.page--world .mode-daily {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding-inline: 8px;
+  border: 1px solid var(--area-line);
+  border-radius: var(--r-md);
+  background:
+    linear-gradient(120deg, color-mix(in srgb, var(--cyan) 5%, transparent), transparent 56%), var(--area-bg);
+}
+.mode-daily-signal {
+  position: absolute;
+  top: 0;
+  right: 0;
+  z-index: -1;
+  width: clamp(82px, 33%, 128px);
+  fill: none;
+  stroke: color-mix(in srgb, var(--ink-2) 29%, transparent);
+  stroke-width: 0.8;
+  pointer-events: none;
+}
+.mode-daily-signal .mode-signal-tick {
+  stroke: var(--cyan);
+}
+.mode-daily.is-locked .mode-daily-signal {
+  opacity: 0.45;
+}
+.mode-daily .w-week-mode {
+  grid-template-columns: clamp(108px, 39%, 144px) minmax(0, 1fr);
+  gap: 8px;
+  padding-bottom: 4px;
+}
+.page--world:has(.w-ops) .mode-daily .w-week-mode {
+  grid-template-columns: clamp(104px, 37%, 138px) minmax(0, 1fr);
+  gap: 8px;
+}
+.mode-daily .w-badge {
+  max-width: 100%;
+}
+.mode-daily-identity,
+.mode-daily-record-label {
+  margin: 0;
+  color: var(--ink-2);
+  font-size: var(--fs-2xs);
+  font-weight: var(--fw-3);
+  letter-spacing: 0.045em;
+}
+.mode-daily:not(.is-locked) .mode-daily-identity {
+  color: var(--cyan);
+}
+.mode-daily-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 3px 8px;
+}
+.mode-daily .w-left,
+.mode-daily .w-next {
+  color: var(--ink-2);
+}
+.mode-daily .w-next {
+  border-color: var(--line);
+}
+.mode-daily-record-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 6px;
+}
+.mode-daily-record-head .mode-daily-record-label {
+  justify-self: start;
+  text-align: start;
+  overflow-wrap: anywhere;
+}
+.mode-daily-record-head .home-section-link {
+  justify-self: end;
+  box-sizing: border-box;
+  padding-inline: 4px;
+}
+#world-practice {
+  --mode-practice-line: color-mix(in srgb, var(--ink-2) 31%, var(--line));
+  border-color: var(--mode-practice-line);
+}
+.mode-solo-identity {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  color: var(--ink-2);
+  font-size: inherit;
+}
+.mode-solo-identity b {
+  color: var(--cyan);
+  font-weight: var(--fw-3);
+}
+@media (max-width: 370px) {
+  .mode-dock .st-head,
+  .mode-dock-metrics {
+    left: 10px;
+  }
+  .hg .mode-craft-pick {
+    grid-template-columns: 22px minmax(0, 1fr) 9px;
+  }
+}
+
     </style>
   </head>
   <body data-mode="title">
@@ -14188,7 +14590,7 @@ body[data-fx='low'] .runway.is-teaching .runway-step {
     </section>
     <!-- 저장소 이름 접미사(시험 경로)는 오프닝 판단이 쓰므로 여기서 먼저 정한다 -->
     <script>
-      globalThis.NEON_NS = "-test-gm"; globalThis.NEON_HEADERS = { "X-Neon-Gm": "1" }; globalThis.NEON_API = "https://neon-arena-api-test.neonarena-play.workers.dev"; globalThis.NEON_BUILD = "3b8ec1b";
+      globalThis.NEON_NS = "-test-gm"; globalThis.NEON_HEADERS = { "X-Neon-Gm": "1" }; globalThis.NEON_API = "https://neon-arena-api-test.neonarena-play.workers.dev"; globalThis.NEON_BUILD = "8b9afac";
     </script>
     <script>
       // 오프닝(R-058 · R-166): 앱을 열 때마다(새로고침 포함, 편집장 피드백) 인트로 화면 위 약 2초(시간표는 ui.css).
@@ -14409,6 +14811,11 @@ body[data-fx='low'] .runway.is-teaching .runway-step {
                 <i class="tab-dot" id="story-dot" hidden aria-hidden="true"></i>
               </button>
             </h2>
+          </div>
+          <div class="home-prologue-brief">
+            <i id="home-prologue-ship" aria-hidden="true"></i>
+            <strong>마지막 귀환선 엄호</strong>
+            <span>마지막 귀환선이 관문을 지날 시간을 벌어 주세요.</span>
           </div>
           <!-- 출격 줄 칸 수(data-cells): S를 모르면 일반 하나 · S를 알면 S 출격(SS · SSS는 S 준비 ▾에서, R-240).
                S 출격 작은 줄은 준비를 못 열었을 때 안내만(4초) -->
@@ -30006,6 +30413,7 @@ fn rand(co: vec2<f32>, seed: f32) -> f32
     continueStory: '스토리 계속',
     runway: '스토리',
     runwayPrologue: '첫 출격',
+    runwayMission: '마지막 귀환선이 관문을 지날 시간을 벌어 주세요.',
     titleFlight: '첫 출격 · 대여기 STRIKER',
     runwayPrologueHint: '홈을 위로 밀어 HELIOS 출격 준비',
     runwayStoryHint: '홈을 위로 밀어 스토리 준비',
@@ -30019,7 +30427,18 @@ fn rand(co: vec2<f32>, seed: f32) -> f32
     receipt: '보상 정산',
     noIntroPay: '대여기 출격 · 지급 없음',
     radioTitle: '관문 너머에 남은 선배',
-    radioPass: '버텨 준 덕에 마지막 귀환선이 관문을 통과했어.',
+    radioUnknown: '아직 귀환선의 통과를 확인하지 못했어.',
+    radioReturn: {
+      passed: '마지막 귀환선 통과 확인',
+      approaching: '기지가 남은 귀환을 유도',
+      waiting: '마지막 귀환선 위치 확인',
+    },
+    firstReturn: {
+      escort: '귀환선과 함께 도착',
+      survive: storySeconds(B().story.missions['s1.1'].goal.time) + ' 생존 · 귀환',
+      saved: '정산 완료',
+    },
+    soloSurvive: '내 기체로 생존전',
     radioEscorted: '네가 곁을 지켜 준 덕에 마지막 귀환선이 관문을 통과했어.',
     radioPartial: '네가 이끌어 준 자리에서 귀환선을 확인했어. 남은 길은 기지가 유도할게.',
     radioWaiting: '마지막 귀환선 위치를 확인했어. 남은 길은 기지가 유도할게.',
@@ -47879,7 +48298,7 @@ fn rand(co: vec2<f32>, seed: f32) -> f32
           }
         }
       }
-      const transport = (x, y, heading, moving, freighter = false) => {
+      const transport = (x, y, heading, moving, freighter = false, firstSortie = false) => {
         const hull = root.NeonBalance.story.transport,
           dx = Math.cos(heading),
           dy = Math.sin(heading);
@@ -47893,6 +48312,96 @@ fn rand(co: vec2<f32>, seed: f32) -> f32
           if (fill) fillPanel(pts, fill);
           line(pts, col, width);
         };
+        if (firstSortie) {
+          // 첫 귀환선: 한쪽 화물 랙, 반대쪽 조종실, 노출된 두 추진구. 충돌·경로와 무관한 선체 그림.
+          const metal = 0xe5edf6,
+            rib = 0x78bbc7,
+            dark = 0x10222c;
+          frame(
+            [
+              [-0.43, 1],
+              [0.58, 1],
+              [0.98, 0.65],
+              [0.98, 0.36],
+              [1.34, 0.2],
+              [1.34, -0.48],
+              [0.97, -0.73],
+              [0.97, -0.89],
+              [0.32, -0.89],
+              [0.22, -0.73],
+              [-0.22, -0.73],
+              [-0.32, -0.89],
+              [-0.94, -0.89],
+              [-1.16, -0.55],
+              [-1.16, 0.53],
+              [-0.83, 0.86],
+              [-0.43, 1],
+            ],
+            metal,
+            3.4,
+            0x243e4c,
+          );
+          frame(
+            [
+              [0.5, 0.39],
+              [1.06, 0.18],
+              [1.06, -0.41],
+              [0.49, -0.57],
+              [0.19, -0.41],
+              [0.19, 0.24],
+              [0.5, 0.39],
+            ],
+            rib,
+            2.4,
+            0x325b66,
+          );
+          for (const fore of [-0.29, -0.04, 0.16])
+            frame(
+              [
+                [0.4, fore],
+                [0.89, fore],
+              ],
+              metal,
+              2.2,
+            );
+          frame(
+            [
+              [-0.91, 0.54],
+              [-0.37, 0.78],
+              [-0.04, 0.7],
+              [-0.26, 0.41],
+              [-0.91, 0.41],
+              [-0.91, 0.54],
+            ],
+            rib,
+            2.5,
+            0x132e3b,
+          );
+          for (const side of [-1, 1]) {
+            frame(
+              [
+                [side * 0.42, -0.61],
+                [side * 0.77, -0.61],
+                [side * 0.82, -0.89],
+                [side * 0.4, -0.89],
+                [side * 0.42, -0.61],
+              ],
+              rib,
+              2.2,
+              dark,
+            );
+            if (moving)
+              frame(
+                [
+                  [side * 0.6, -0.94],
+                  [side * 0.6, -1.08],
+                ],
+                metal,
+                2.5,
+              );
+          }
+          return;
+        }
         frame(
           [
             [0, 1],
@@ -48160,7 +48669,7 @@ fn rand(co: vec2<f32>, seed: f32) -> f32
               line(pts, col, width);
             },
             phase = this.enemyColor(boss);
-          // 넓은 현측과 중앙 포신은 사선이 출발하는 큰 위협으로, 귀환선의 밝고 좁은 선체와 구분된다.
+          // 대칭 현측과 중앙 포신은 화물 랙을 한쪽에 실은 귀환선과 구분된다.
           armor(
             [
               [0.58, -0.28],
@@ -48217,7 +48726,28 @@ fn rand(co: vec2<f32>, seed: f32) -> f32
             muzzle = boss.r * 0.9,
             amber = 0xffb44d;
           if (locked) {
-            line([boss.x + dx * muzzle, boss.y + dy * muzzle, endX, endY], amber, 3, 0.85);
+            // 고정된 방향·끝점을 두 실선과 짧은 사선으로 읽는다(새 위험 반경 아님).
+            const startX = boss.x + dx * muzzle,
+              startY = boss.y + dy * muzzle,
+              toTarget = (target.x - boss.x) * dx + (target.y - boss.y) * dy,
+              half = 6;
+            for (const side of [-half, half])
+              line(
+                [startX - dy * side, startY + dx * side, endX - dy * side, endY + dx * side],
+                amber,
+                3.1,
+                0.92,
+              );
+            for (let along = Math.max(-72, muzzle - toTarget); along <= 88; along += 20) {
+              const x = target.x + dx * along,
+                y = target.y + dy * along;
+              line(
+                [x + dy * half, y - dx * half, x + dx * 9 - dy * half, y + dy * 9 + dx * half],
+                amber,
+                1.7,
+                0.76,
+              );
+            }
           } else {
             const length = Math.hypot(target.x - boss.x, target.y - boss.y) + 120;
             for (let start = Math.max(muzzle, length - 600); start < length; start += 28) {
@@ -48442,11 +48972,18 @@ fn rand(co: vec2<f32>, seed: f32) -> f32
         const ship = s.escort,
           gate = s.markers[s.markers.length - 1],
           white = 0xe5edf6,
+          debut = s.goal.type === 'prologue',
           t = g.time - (s.escortSignal ?? -Infinity);
         // 관문의 양쪽과 배의 선체는 빛·색 없이도 서로 다른 모양으로 읽힌다.
         for (const dx of [-1, 1]) {
-          const x = gate.x + dx * 58;
-          line([x, gate.y + 22, x, gate.y - 12, x - dx * 16, gate.y - 22], white, 3, 0.8);
+          const x = gate.x + dx * 58,
+            y = gate.y;
+          line([x, y + 22, x, y - 12, x - dx * 16, y - 22], white, 3, 0.8);
+          if (debut) {
+            // 양쪽이 안으로 맞물리는 짝 표식: 귀환 관문일 때만, 경고 사선과 다른 짧은 직각.
+            line([x, y + 22, x - dx * 15, y + 22, x - dx * 15, y + 13], white, 3, 0.88);
+            line([x - dx * 10, y - 7, x - dx * 10, y + 4, x - dx * 20, y + 4], color, 3, 0.95);
+          }
         }
         if (!s.escortArrived) {
           const { x, y, outside } = screenMark(ship),
@@ -48460,7 +48997,7 @@ fn rand(co: vec2<f32>, seed: f32) -> f32
               arc(x, y, ship.r, 0, Math.PI * 2, moving ? 2 : 1, moving ? 0.7 : 0.38);
             const next = s.markers[s.escortApproaching ? 0 : s.escortSegments + 1];
             const heading = departure ? s.introConvoy.heading : Math.atan2(next.y - ship.y, next.x - ship.x);
-            transport(x, y, heading, moving || s.escortApproaching);
+            transport(x, y, heading, moving || s.escortApproaching, false, debut);
             if (
               s.firstCover &&
               !s.escortApproaching &&
@@ -50807,12 +51344,47 @@ fn rand(co: vec2<f32>, seed: f32) -> f32
   // 2차는 금색 구매 버튼 + 읽기 이름으로 표시. 막대/꼬리표 없이 모든 칸의 축을 맞춘다.
   // profile: { blue, spendableSC, perma:{}, priceOf(id), scOf(id), doorOf(id), maxOf(id), ready, gear }
   // 맨 위 안내 줄(R-249) = 옛 성장 머리 한 줄 + 색 뜻(B가 생기기 전에는 얻는 곳 한 줄)
+  const GROWTH_FIELDS = {
+    power: [['damage', '탄환 피해', '']],
+    rapid: [
+      ['fire', '발사 간격', '초'],
+      ['damage', '탄환 피해', ''],
+    ],
+    multi: [
+      ['multi', '동시 사격', '발'],
+      ['damage', '탄환 피해', ''],
+    ],
+    pierce: [['damage', '탄환 피해', '']],
+    speed: [
+      ['speed', '기동력', ''],
+      ['dashMax', '대시 재충전', '초'],
+      ['damage', '탄환 피해', ''],
+    ],
+    magnet: [['damage', '탄환 피해', '']],
+    vital: [['maxHp', '최대 체력', '']],
+    shield: [['maxShield', '최대 보호막', '']],
+  };
+  function growthDelta(id, before, after) {
+    const fmt = n => String(+n.toFixed(3));
+    for (const [key, name, unit] of GROWTH_FIELDS[id] || []) {
+      if (!Number.isFinite(before?.[key]) || !Number.isFinite(after?.[key])) continue;
+      const a = fmt(before[key]),
+        b = fmt(after[key]);
+      if (a !== b) return { name, from: a, to: b, unit };
+    }
+    return null;
+  }
   function growthList(profile) {
     return (
       '<p class="grow-legend">' +
       esc(T.ui.grow.note + (profile.blue > 0 ? ' · ' + T.ui.grow.skillsNote : '')) +
       '</p>' +
       (profile.blue > 0 ? '' : '<p class="grow-hint">' + esc(TV.permaWhere()) + '</p>') +
+      (profile.deltaCraft
+        ? '<p class="mode-growth-basis"><b>' +
+          esc(T.craftName(profile.deltaCraft)) +
+          '</b><span>다음 한 단계 · 일반 출격 기준</span></p>'
+        : '') +
       '<div class="grow-list">' +
       T.skillOrder
         .map(id => {
@@ -50821,6 +51393,7 @@ fn rand(co: vec2<f32>, seed: f32) -> f32
             max = profile.maxOf ? profile.maxOf(id) : null,
             door = profile.doorOf ? profile.doorOf(id) : null,
             full = max != null && n >= max,
+            delta = full ? null : profile.deltaOf?.(id, n),
             second = !full && door != null && door < max && n >= door,
             price = !full && profile.priceOf ? profile.priceOf(id) : null,
             sc = price != null && profile.scOf ? profile.scOf(id) : 0,
@@ -50865,7 +51438,15 @@ fn rand(co: vec2<f32>, seed: f32) -> f32
             '<strong class="grow-name">' +
             u.name +
             '</strong></p><small class="grow-effect">' +
-            esc(T.skillEffect(id)) +
+            (delta
+              ? '<span class="mode-growth-property">' +
+                esc(delta.name) +
+                '</span><span class="mode-growth-delta">' +
+                esc(delta.from + delta.unit) +
+                '<span aria-hidden="true">›</span><span class="sr-only">에서 </span><b>' +
+                esc(delta.to + delta.unit) +
+                '</b></span>'
+              : esc(T.skillEffect(id))) +
             '</small><div class="grow-action">' +
             right +
             '<span class="grow-stack"><b>' +
@@ -53062,6 +53643,39 @@ fn rand(co: vec2<f32>, seed: f32) -> f32
       '</span></p></div>'
     );
   }
+  const CRAFT_USE = {
+    striker: ['넓게 보석을 모으는 기본 기체', '보석 수집'],
+    specter: ['기동이 빠르지만 기본 보호막은 없음', '빠른 이동'],
+    bulwark: ['여러 발을 쏘는 대신 느린 기동', '넓은 사격'],
+  };
+  const hangarDockArt = () =>
+    '<svg class="mode-dock-grid" viewBox="0 0 440 180" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">' +
+    '<path d="M-25 139h165l26-26h116l26 26h158M182 52l-50 20v37l50 20h132l50-20V72l-50-20zm-5 78-23 17h192l-23-17M245 10v29m0 103v29M157 93h32m121 0h32"/>' +
+    '<path class="mode-dock-register" d="M24 29V12h26m365 17V12h-26M24 155v14h26m365-14v14h-26M213 39h16m33 0h16M213 144h16m33 0h16"/>' +
+    '</svg>';
+  function hangarCrafts(info) {
+    return Object.keys(BAL.crafts)
+      .map(
+        id =>
+          '<button class="home-craft mode-craft-pick" data-craft="' +
+          id +
+          '" aria-pressed="' +
+          (id === info.sel) +
+          '" aria-label="' +
+          esc(T.craftName(id) + ' · ' + CRAFT_USE[id][1]) +
+          '">' +
+          paintCraft(id, info.wear[id], '', info.looks?.[id] || info.look) +
+          '<span class="mode-craft-label"><strong>' +
+          esc(T.craftName(id)) +
+          '</strong><small>' +
+          esc(CRAFT_USE[id][1]) +
+          '</small></span>' +
+          '<i aria-hidden="true">' +
+          (id === info.sel ? '✓' : '') +
+          '</i></button>',
+      )
+      .join('');
+  }
   // 격납고 화면(R-241 · R-242): A-STAGE 큰 그림 → A-CRAFT 기체 셋 → A-PAINT 모음 3칸 + 도색 가로 카드 →
   // A-COS 입은 그림 네 칸 → A-STATS 맨 아래 접힘(접힌 동안 제목 줄만). 384×802 접힘 상태 스크롤 0, 펼치면 본문 스크롤.
   // info = { sel, own: { 기체: [색] }, wear, sets, gold, blue, sc, ready, look, open(도색 문), more: { stats, sets },
@@ -53093,14 +53707,22 @@ fn rand(co: vec2<f32>, seed: f32) -> f32
         '</button>';
     const cw = info.cos.wear || {};
     const stage =
-      '<div class="stage-card hg-stage" data-area="A-STAGE">' +
-      '<span class="st-head"><span class="st-name">' +
+      '<div class="stage-card hg-stage mode-dock" data-area="A-STAGE">' +
+      hangarDockArt() +
+      '<span class="st-head"><small class="mode-dock-status">선택 기체</small><span class="st-name">' +
       T.craftName(sel) +
       '</span><span class="st-type">' +
-      T.crafts[sel].role +
-      ' · <span class="hg-base">' +
-      esc(H.baseAbility(sel)) +
-      '</span></span></span>' +
+      esc(CRAFT_USE[sel][0]) +
+      '</span></span>' +
+      (Number.isFinite(info.stats.stats?.multi) && Number.isFinite(info.stats.stats?.speed)
+        ? '<dl class="mode-dock-metrics" aria-label="실제 출격 시작 능력">' +
+          '<div><dt>동시 사격</dt><dd>' +
+          num(info.stats.stats.multi) +
+          '발</dd></div>' +
+          '<div><dt>기동력</dt><dd>' +
+          num(info.stats.stats.speed) +
+          '</dd></div></dl>'
+        : '') +
       (wear
         ? '<span class="st-title st-paint paint--' + wear + '">' + PN[wear] + '</span>'
         : '<span></span>') +
@@ -53119,7 +53741,7 @@ fn rand(co: vec2<f32>, seed: f32) -> f32
     const crafts = sec(
       'A-CRAFT',
       '<h2>' + H.craftSelect + '</h2>',
-      '<div class="home-crafts">' + homeCrafts(sel, info.wear, info.look, info.looks) + '</div>',
+      '<div class="home-crafts mode-craft-roster">' + hangarCrafts(info) + '</div>',
     );
     // A-PAINT: 모음 3칸(색 이름 · 가진 기체 점 · n/3) + 도색 가로 카드(기본 · FLARE · FROST · NEBULA, 카드 전체가 누르는 칸)
     // 값은 지갑과 같은 코인 그림(R-193). 잠긴 카드는 이유가 카드에 보이므로 눌러도 아무 일 없음
@@ -54093,11 +54715,24 @@ fn rand(co: vec2<f32>, seed: f32) -> f32
     );
   }
   // 월드 쪽 잠김(R-164): 연습만 열린 때 — 매일 도전 자리에 잠김 카드 + 보라 모음 n / 3, 아래 작은 무대
+  const dailySignalArt = () =>
+    '<svg class="mode-daily-signal" viewBox="0 0 118 84" aria-hidden="true" focusable="false">' +
+    '<path d="M7 75h104M13 61h92M21 47h76M34 33h50m-25-20v64M12 68l29-31h36l29 31M27 71l19-21h26l19 21M59 7l41 61H18z"/>' +
+    '<circle cx="59" cy="41" r="11"/><path class="mode-signal-tick" d="M53 41h12m-6-6v12"/>' +
+    '</svg>';
+  function soloModeIdentity(r) {
+    if (r?.launch?.type !== 'normal' || r.world || r.story || r.shadow || r.partial || r.final) return '';
+    return (
+      '<span class="mode-solo-identity"><b>SOLO · 개인 비행</b><span>' +
+      esc(T.msg.resultKicker(r.reason === 'defeated')) +
+      '</span></span>'
+    );
+  }
   function worldLocked(st) {
     return (
-      '<section class="area area--week is-locked" data-area="W-WEEK"><h2 class="area-label">' +
-      TW.daily +
-      '</h2><p class="w-same">' +
+      '<section class="area area--week mode-daily is-locked" data-area="W-WEEK">' +
+      dailySignalArt() +
+      '<h2 class="area-label mode-daily-identity">WORLD · 공식 일일 비행</h2><p class="w-same">' +
       TW.dailyLocked +
       '</p><button class="link-btn" data-journey-open="world">' +
       esc(TJY.mission.entry) +
@@ -54106,7 +54741,7 @@ fn rand(co: vec2<f32>, seed: f32) -> f32
     );
   }
   // 월드 탭 본문(#page-world, R-248 정리). st = { day, today, todayAttempts, yesterday, sk, craft, look, power }.
-  // 매일 도전 = 오늘 모드 배지 | 남은 시간 · 내일 모드(날짜는 출격 칸, 규칙 설명은 도움말) ·
+  // 매일 도전 = 오늘 모드 배지 | 남은 시간 · 내일 모드(날짜는 출격 칸에만) ·
   // 이 기기 기록 = 월드 기록 입구 · 오늘 최고 · 오늘 시도와 어제 최고. 전체 순위는 별도 입구
   function worldPage(st) {
     const foot = [
@@ -54120,17 +54755,17 @@ fn rand(co: vec2<f32>, seed: f32) -> f32
       .filter(Boolean)
       .join(' · ');
     return (
-      // 구획 머리는 홈과 같은 가운데 머리(R-309): 매일 도전 · '순위 ›'(= 월드 기록, 홈 '순위 ›' = 전체 기록과 같은 꼴)
-      '<section class="area area--week" data-area="W-WEEK" aria-labelledby="w-week-label">' +
-      '<div class="area-head"><h2 class="area-label" id="w-week-label">' +
-      TW.daily +
-      '</h2></div><div class="w-week-mode">' +
+      // 오늘 공식 비행과 이 기기의 오늘 최고를 각 행의 머리에서 분리한다.
+      '<section class="area area--week mode-daily" data-area="W-WEEK" aria-labelledby="w-week-label">' +
+      dailySignalArt() +
+      '<h2 class="area-label mode-daily-identity" id="w-week-label">WORLD · 공식 일일 비행</h2>' +
+      '<div class="w-week-mode">' +
       badgeW(st.day.mode) +
       '<div class="w-week-txt"><span class="w-left">' +
       esc((Number.isInteger(st.day.wd) ? TW.weekday(st.day.wd) + ' · ' : '') + TW.dayLeft(...st.day.left)) +
       '</span>' +
       (st.day.mode === 'boss' ? '<span class="w-rule">' + esc(TW.bossRule) + '</span>' : '') +
-      '<span class="w-next">' +
+      '<div class="mode-daily-meta"><span class="w-next">' +
       esc(TW.nextDay(st.day.next)) +
       '</span>' +
       // 출석(R-158): 연속 · 누적(달력 없음), 아직 없으면 규칙 한 줄
@@ -54141,14 +54776,14 @@ fn rand(co: vec2<f32>, seed: f32) -> f32
           esc(st.att.total ? TW.att(st.att.run, st.att.total) : TW.attNone()) +
           '</span>'
         : '') +
-      '</div></div>' +
+      '</div></div></div>' +
       opsBand(st.ops) +
       '</section>' +
-      '<section class="area area--rank area--wrank" data-area="W-RANK" aria-labelledby="w-rank-label">' +
-      '<div class="area-head"><h2 class="area-label" id="w-rank-label">' +
+      '<section class="area area--rank area--wrank mode-daily-record" data-area="W-RANK" aria-labelledby="w-rank-label">' +
+      '<div class="mode-daily-record-head"><h2 class="area-label mode-daily-record-label" id="w-rank-label">이 기기 · 오늘 최고</h2>' +
       '<button class="home-section-link" id="world-records"><span>' +
       TW.localRecords +
-      '</span><i aria-hidden="true">›</i></button></h2></div><ol class="top3 is-world">' +
+      '</span><i aria-hidden="true">›</i></button></div><ol class="top3 is-world">' +
       (st.today ? rankRow(st.today) : '<li class="record-empty">' + TW.emptyDaily + '</li>') +
       '</ol>' +
       (foot ? '<p class="w-lastweek">' + esc(foot) + '</p>' : '') +
@@ -54952,6 +55587,7 @@ fn rand(co: vec2<f32>, seed: f32) -> f32
     // 월드(R-123)
     badgeW,
     worldPage,
+    soloModeIdentity,
     worldLocked,
     practiceCards,
     wskPage,
@@ -55014,6 +55650,7 @@ fn rand(co: vec2<f32>, seed: f32) -> f32
     modeCards,
     recordList,
     growthList,
+    growthDelta,
     shopList,
     bossLaser,
     choice,
@@ -55183,13 +55820,25 @@ fn rand(co: vec2<f32>, seed: f32) -> f32
   }
   function storyRoute(p) {
     const trace = root.NeonJourney.storyState(p);
+    const marks = [
+      '<path d="M4 13V7l6-3 6 3v6M4 10h12M8 13v-3m4 3v-3"/>',
+      '<path d="M5 14h10m-5 0V8M4 5a6 6 0 0 0 12 0M7 4a3 3 0 0 0 6 0"/><circle cx="10" cy="4" r="1" fill="currentColor" stroke="none"/>',
+      '<path d="m4 4 5 4-5 4m7-8 5 4-5 4"/>',
+      '<path d="M4 13V6l3-3h6l3 3v7M7 13V7h6v6M3 13h3m8 0h3"/>',
+      '<path d="M4 6v6h12V6M7 8h6M7 5v2m6-2v2"/>',
+    ];
+    const frontier = trace.stops.lastIndexOf(true);
     return (
       ST.routeStops
         .map(
           (name, i) =>
             '<span' +
-            (trace.stops[i] ? ' class="is-on"' : '') +
-            '><i aria-hidden="true"></i>' +
+            (trace.stops[i]
+              ? ' class="is-on' + (i === frontier ? ' is-frontier" aria-current="step"' : '"')
+              : '') +
+            '><i aria-hidden="true"><svg viewBox="0 0 20 17">' +
+            marks[i] +
+            '</svg></i>' +
             esc(name) +
             '</span>',
         )
@@ -55207,6 +55856,23 @@ fn rand(co: vec2<f32>, seed: f32) -> f32
                 : ST.routeProgress(trace.done, trace.total),
       ) +
       '</p>'
+    );
+  }
+  // Chapter vignettes identify the setting; they are not tactical or completion indicators.
+  function storyBrief(chapter, purpose) {
+    const sketches = {
+      1: '<path d="M6 27h14l10-9h21l9-8h13"/><path d="M18 31v-8m28-9v8m18-7V7"/><path class="story-brief-signal" d="m28 27 4-4m3 4 4-4"/>',
+      2: '<path d="M6 25h12l8-7h10m9 0h9l8-9h11M16 15v14m45-12V7"/><path class="story-brief-signal" d="m32 22 3-4-3-4m17 0-3 4 3 4"/>',
+      3: '<path d="M6 28h13l14-8h21l8-7h12M22 14l7-4 11 4-4 6H25zM51 20l8 3 4 5H47z"/><path class="story-brief-signal" d="M29 13v2m4-2v2m20 9v2m4-2v2"/>',
+      4: '<path d="M8 26h18l14-8h29m-43 10V14L37 5h9l11 9v13m-27 4h24"/><path class="story-brief-signal" d="m38 22 4-4-4-4m10 4h5"/>',
+      5: '<path d="M6 27h18l12-9h19l11-8h8M57 24h15m-15 4h12m-19-4v6m24-6v6"/><path class="story-brief-signal" d="M59 13v3m5-3v3"/>',
+    };
+    return (
+      '<p class="story-note story-brief"><svg viewBox="0 0 80 36" aria-hidden="true" focusable="false">' +
+      sketches[chapter] +
+      '</svg><span>' +
+      esc(purpose) +
+      '</span></p>'
     );
   }
   function storyPrepare(
@@ -55349,9 +56015,9 @@ fn rand(co: vec2<f32>, seed: f32) -> f32
         );
       };
     return (
-      '<p class="story-note">' +
-      esc(msg || ST.purpose[selected] || ST.continuity) +
-      '</p>' +
+      (msg
+        ? '<p class="story-note">' + esc(msg) + '</p>'
+        : storyBrief(chapter, ST.purpose[selected] || ST.continuity)) +
       (chapter === '1'
         ? '<details class="story-intro"' +
           (pol.kind === 'intro' ? ' open' : '') +
@@ -55474,6 +56140,13 @@ fn rand(co: vec2<f32>, seed: f32) -> f32
       '</div></section>'
     );
   }
+  function storyCargo() {
+    return (
+      '<svg viewBox="-40 -58 80 116" aria-hidden="true" focusable="false">' +
+      '<path fill="#243e4c" stroke="#e5edf6" stroke-width="3" d="M-11.6 -54H15.7L26.5 -35.1V-19.4L36.2 -10.8V25.9L26.2 39.4V48.1H8.6L5.9 39.4H-5.9L-8.6 48.1H-25.4L-31.3 29.7V-28.6L-22.4 -46.4Z"/>' +
+      '<path fill="none" stroke="#b9e6db" stroke-width="4" stroke-linecap="round" d="M-20 20V28M22 20V28"/></svg>'
+    );
+  }
   function storyResult(
     state,
     p,
@@ -55529,6 +56202,14 @@ fn rand(co: vec2<f32>, seed: f32) -> f32
       again = !pending && !borrowed && !!p.story.done[state.ctx.mission],
       flightRetry = storyFlightRetry(state, p, craft),
       flight = state.summary || state.ctx.receipt?.summary,
+      firstReturn = !pending && success && !replay && state.ctx.mission === 's1.1' && !!last?.firstPay,
+      firstReturnTitle = firstReturn
+        ? flight?.escortArrived
+          ? ST.firstReturn.escort
+          : flight?.time >= S.B.story.missions['s1.1'].goal.time
+            ? ST.firstReturn.survive
+            : title
+        : title,
       inbox = pending ? 0 : root.NeonProgress.inboxState(p).open,
       inboxLink = inbox
         ? '<button class="link-btn flight-signal story-inbox" data-story-act="inbox">' +
@@ -55567,18 +56248,27 @@ fn rand(co: vec2<f32>, seed: f32) -> f32
             ) +
             '</p>'
           : '';
-    if (!pending && success && state.ctx.mission === 'p0')
+    if (!pending && success && state.ctx.mission === 'p0') {
+      const radioOutcome = flight?.escortArrived
+        ? 'passed'
+        : flight?.escortDistance > 0
+          ? 'approaching'
+          : flight?.escortDistance === 0
+            ? 'waiting'
+            : null;
       return (
-        '<header class="story-result-head"><div class="eyebrow">' +
+        '<header class="story-result-head story-result-head--flight"><div class="eyebrow">' +
         ST.radio +
         '</div><h2 id="story-result-title">' +
-        ST.radioTitle +
-        '</h2></header>' +
+        esc(ST.radioReturn[radioOutcome] || ST.radioTitle) +
+        '</h2>' +
+        (radioOutcome ? '<p>' + esc(ST.radioTitle) + '</p>' : '') +
+        '</header>' +
         '<div class="story-result-body"><div class="prologue-return' +
         (flight?.escortArrived ? ' is-through' : flight?.escortDistance > 0 ? ' is-approaching' : '') +
         '" aria-hidden="true"><i class="return-gate"></i>' +
         (flight?.escortArrived || Number.isFinite(flight?.escortDistance)
-          ? '<i class="return-ship"></i>'
+          ? '<i class="return-ship">' + storyCargo() + '</i>'
           : '') +
         '</div>' +
         '<p class="story-talk">' +
@@ -55591,7 +56281,7 @@ fn rand(co: vec2<f32>, seed: f32) -> f32
               ? ST.radioPartial
               : flight?.escortDistance === 0
                 ? ST.radioWaiting
-                : ST.radioPass,
+                : ST.radioUnknown,
         ) +
         '</p><p class="flight-signal story-receipt-status">' +
         esc(ST.noIntroPay) +
@@ -55602,19 +56292,26 @@ fn rand(co: vec2<f32>, seed: f32) -> f32
         ST.toBase +
         '</button></footer>'
       );
+    }
     return (
-      '<header class="story-result-head"><div class="eyebrow">' +
+      '<header class="story-result-head' +
+      (firstReturn ? ' story-result-head--flight' : '') +
+      '"><div class="eyebrow">' +
       ST.title +
       ' · ' +
       ST.number(state.ctx.mission) +
       '</div><h2 id="story-result-title"' +
       (choice ? ' tabindex="-1"' : '') +
       '>' +
-      title +
+      esc(firstReturnTitle) +
       '</h2><p>' +
       esc(ST.mission[state.ctx.mission]?.[0]) +
       '</p></header>' +
-      '<div class="story-result-body"><p class="story-state" role="status">' +
+      '<div class="story-result-body">' +
+      (firstReturn ? talk : '') +
+      '<p class="' +
+      (firstReturn ? 'story-settled' : 'story-state') +
+      '" role="status">' +
       esc(
         state.status === 'saving'
           ? ST.saving
@@ -55629,11 +56326,13 @@ fn rand(co: vec2<f32>, seed: f32) -> f32
                     ? ST.introSaved
                     : ST.introKept
                   : last?.firstPay
-                    ? ST.settled
+                    ? firstReturn
+                      ? ST.firstReturn.saved
+                      : ST.settled
                     : ST.kept,
       ) +
       '</p>' +
-      (sortie.length ? talk + storySortie(sortie, state.sortieCraft || craft) : '') +
+      (sortie.length && !firstReturn ? talk + storySortie(sortie, state.sortieCraft || craft) : '') +
       (!pending && success && state.ctx.mission === 's3.6'
         ? '<div class="story-return' +
           (state.returnFx ? ' is-arriving' : '') +
@@ -55661,7 +56360,13 @@ fn rand(co: vec2<f32>, seed: f32) -> f32
       '</dl>' +
       inboxLink +
       '</section>' +
-      (sortie.length ? '' : talk) +
+      (firstReturn
+        ? sortie.length
+          ? storySortie(sortie, state.sortieCraft || craft)
+          : ''
+        : sortie.length
+          ? ''
+          : talk) +
       (!pending && last?.unlocked
         ? '<p class="story-state">' + esc(ST.unlocked(last.unlocked)) + '</p>'
         : '') +
@@ -55683,7 +56388,7 @@ fn rand(co: vec2<f32>, seed: f32) -> f32
       (state.help ? '<p class="story-state">' + ST.helpText + '</p>' : '') +
       '</div>' +
       '<footer class="story-foot' +
-      (choice ? ' story-foot--choice' : '') +
+      (choice ? ' story-foot--choice' + (firstReturn ? ' story-foot--first-choice' : '') : '') +
       '">' +
       (choice
         ? '<button class="btn" data-story-act="next" data-story-next="' +
@@ -55695,7 +56400,7 @@ fn rand(co: vec2<f32>, seed: f32) -> f32
           '</small></button><button class="btn" data-story-act="solo">' +
           esc(ST.soloEasyPrep) +
           '<small>' +
-          esc(storySoloBridge(state, p) ? ST.railChoice : T.craftName(craft)) +
+          esc(storySoloBridge(state, p) ? ST.railChoice : firstReturn ? ST.soloSurvive : T.craftName(craft)) +
           '</small></button><button class="btn btn--ghost' +
           (state.ctx.mission === 's1.1' ? '' : ' story-choice-replay') +
           '" data-story-act="prepare">' +
@@ -55817,6 +56522,7 @@ fn rand(co: vec2<f32>, seed: f32) -> f32
     storySoloBridge,
     storySoloNext,
     storyFlightRetry,
+    storyCargo,
     storyResult,
     storyStorage,
     storyRoute,
@@ -62070,6 +62776,9 @@ function renderHome(w = wallet()) {
   )
     text('runway-hint', homeRunwayHint(snapStory));
   document.body.classList.toggle('is-story-first', storyFirst);
+  document.body.classList.toggle('is-home-prologue', prologue);
+  if (prologue && !$('home-prologue-ship').firstElementChild)
+    $('home-prologue-ship').innerHTML = V.storyCargo();
   $('runway').classList.toggle('is-first-sortie', prologue);
   renderHomeSignals(snapStory);
   if (homePrep && homePrep.signature !== prepSignature()) {
@@ -65181,6 +65890,10 @@ function resultSaveState(r, state) {
     'record-status',
     state === 'failed' ? T.msg.recordSaveFail : state === 'pending' ? T.msg.recordSaving : '',
   );
+  if (state === 'saved' && !GM && !runSoloBridge) {
+    const identity = V.soloModeIdentity(r);
+    if (identity) $('result-kicker').innerHTML = identity;
+  }
 }
 // 결과 화면 월드 꼴(R-123 · R-235): 꼬리 · 기체 배경 · 기록 줄은 솔로와 같고, 흑백 배지 · 보상 칩 대신 기록 줄 아래
 // 도전 결과 칸 · 한 줄 남기기 있음 · 버튼 [다시 도전] [월드로]. 솔로 판이면 솔로 꼴로 되돌린다
@@ -68580,9 +69293,24 @@ function refreshProfileUI() {
     $('gear-dot').hidden = !gear.can || prefs.gearSeen === gearKey;
     // 승무원 칸: 고양이 깨기 전엔 글자 옆 🔒(눌림 = 잠든 화면)
     $('crew-panel-lock').hidden = !!w.hidden;
+    const growthLaunch =
+        growPanel === 'skills' ? NeonPower.snapshot(profile.snapshot(), selected).launch : null,
+      growthStats = growthLaunch ? Neon.startStats(selected, growthLaunch) : null;
     $('growth-list').innerHTML = V.growthList({
       ...w,
       ready: !buyBusy,
+      deltaCraft: growthLaunch ? selected : null,
+      deltaOf: growthLaunch
+        ? (id, n) =>
+            V.growthDelta(
+              id,
+              growthStats,
+              Neon.startStats(selected, {
+                ...growthLaunch,
+                perma: { ...growthLaunch.perma, [id]: n + 1 },
+              }),
+            )
+        : null,
       priceOf: id => NeonProgress.permaPrice(id, w.perma[id] || 0),
       scOf: id => NeonProgress.permaSc(id, w.perma[id] || 0),
       doorOf: NeonProgress.permaDoor,
