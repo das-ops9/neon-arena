@@ -14564,6 +14564,51 @@ body[data-fx='low'] .runway.is-teaching .runway-step {
   background: var(--terminal-night);
 }
 
+/* The same cut used on flight hardware organizes the runway and instruments.
+   Ink and matte faces carry the structure. Color stays on state and controls. */
+.runway-path,
+.is-home-prologue .runway-path {
+  border-inline-color: #34434b;
+  background:
+    linear-gradient(150deg, #26353e 0 25%, transparent 25% 75%, #26353e 75%) center / 100% 76px repeat-y,
+    linear-gradient(90deg, #19252d 0 26%, #0b1119 26% 74%, #19252d 74%);
+}
+.runway :is(.runway-target, .home-orb) {
+  border-radius: 2px 12px 2px 2px;
+  box-shadow: none;
+}
+:is(.hud .hud-panel, .hud.is-prologue .hud-panel) {
+  border-radius: 2px 14px 2px 2px;
+  background:
+    linear-gradient(150deg, #32414a 0 56%, transparent 56%) 0 0 / 34px 3px no-repeat,
+    linear-gradient(#24313c, #24313c) bottom / 100% 1px no-repeat,
+    rgb(11 17 25 / 96%);
+  box-shadow: none;
+}
+.hud .hud-time {
+  color: #e9e4d8;
+  font-variant-numeric: tabular-nums;
+}
+.hud .hud-story:not([hidden]) {
+  border-inline-start: 0;
+  border-block-start: 1px solid #45525a;
+  border-radius: 0 9px 0 0;
+  background: rgb(13 21 29 / 96%);
+}
+.hud .hud-story strong {
+  color: #ebe5d9;
+}
+.hud .action-row .action {
+  border-radius: 2px 13px 2px 2px;
+  background: #111b23;
+  border-color: color-mix(in srgb, currentColor 58%, #34434b);
+  box-shadow: none;
+}
+.hud .action-row .action .cd {
+  inset-inline-end: calc(100% - 5px);
+  opacity: 0.7;
+}
+
 /* Hangar, growth and World Daily have different jobs, but share the flight console's active color. */
 .hg .mode-dock {
   isolation: isolate;
@@ -14983,7 +15028,7 @@ body[data-fx='low'] .runway.is-teaching .runway-step {
     </section>
     <!-- 저장소 이름 접미사(시험 경로)는 오프닝 판단이 쓰므로 여기서 먼저 정한다 -->
     <script>
-      globalThis.NEON_NS = "-test-gm"; globalThis.NEON_HEADERS = { "X-Neon-Gm": "1" }; globalThis.NEON_API = "https://neon-arena-api-test.neonarena-play.workers.dev"; globalThis.NEON_BUILD = "2babdcd";
+      globalThis.NEON_NS = "-test-gm"; globalThis.NEON_HEADERS = { "X-Neon-Gm": "1" }; globalThis.NEON_API = "https://neon-arena-api-test.neonarena-play.workers.dev"; globalThis.NEON_BUILD = "3a3b6df";
     </script>
     <script>
       // 오프닝(R-058 · R-166): 앱을 열 때마다(새로고침 포함, 편집장 피드백) 인트로 화면 위 약 2초(시간표는 ui.css).
@@ -45864,259 +45909,6 @@ globalThis.NEON_STORY_PLATES = {"s1.1":[{"data":"data:image/webp;base64,UklGRhIO
 
 (function (root) {
   'use strict';
-  // Peripheral environment art only. No collision, placement, objectives, or simulation dependencies.
-  // Art coordinates describe an off-screen-connected silhouette, not a world-space landmark.
-  // Each station is [side, y anchor, y scale, panel, inset panel, seam]. Negative x stays off-screen.
-  const atlas = {
-    prologue: {
-      ink: [0x3c333c, 0x634b43, 0x92725f],
-      stations: [
-        [
-          1,
-          0.17,
-          1.03,
-          [-12, 0, 89, 0, 99, 10, 99, 27, 38, 27, 38, 75, 68, 75, 68, 88, 52, 100, -12, 100],
-          [-9, 8, 85, 8, 90, 13, 90, 17, 21, 17, 21, 74, 17, 86, -9, 86],
-          [0, 30, 21, 30, 21, 52, 28, 52, 28, 71, 18, 81, 0, 81],
-        ],
-        [
-          1,
-          0.73,
-          0.26,
-          [-9, 0, 60, 0, 69, 15, 69, 42, 28, 42, 28, 71, 5, 100, -9, 100],
-          [-7, 14, 51, 14, 51, 25, 14, 25, 14, 62, -7, 73],
-          [0, 50, 16, 50, 16, 62, 3, 75],
-        ],
-      ],
-    },
-    bay: {
-      ink: [0x48372e, 0x825a41, 0xb78b64],
-      stations: [
-        [
-          1,
-          0.22,
-          0.67,
-          [
-            -13, 0, 94, 0, 99, 10, 88, 18, 28, 18, 25, 32, 95, 32, 98, 45, 89, 53, 20, 53, 18, 66, 81, 66, 86,
-            74, 80, 83, 30, 83, 23, 100, -13, 100,
-          ],
-          [
-            -10, 7, 70, 7, 63, 13, 11, 13, 10, 39, 67, 39, 61, 47, 9, 47, 9, 77, 63, 77, 61, 79, 14, 79, 12,
-            94, -10, 94,
-          ],
-          [0, 54, 15, 54, 15, 62, 48, 62, 48, 65],
-        ],
-        [
-          -1,
-          0.5,
-          0.58,
-          [
-            -10, 0, 70, 0, 79, 8, 72, 18, 23, 18, 23, 38, 96, 38, 99, 47, 94, 58, 28, 58, 20, 75, 76, 75, 78,
-            86, 67, 95, -10, 100,
-          ],
-          [-9, 8, 59, 8, 55, 13, 14, 13, 14, 45, 79, 45, 74, 50, 13, 50, 9, 85, 58, 85, 55, 89, -9, 89],
-          [0, 64, 13, 64, 14, 73, 28, 73],
-        ],
-      ],
-    },
-    rupture: {
-      ink: [0x383852, 0x575272, 0x756f91],
-      stations: [
-        [
-          1,
-          0.15,
-          1.0,
-          [-11, 0, 96, 0, 82, 20, 62, 28, 72, 45, 32, 59, 39, 74, 9, 100, -11, 100],
-          [-9, 11, 71, 11, 50, 23, 45, 42, 14, 49, 19, 65, -9, 84],
-          [0, 33, 20, 33, 23, 25, 42, 25, 50, 15],
-        ],
-        [
-          -1,
-          0.38,
-          0.91,
-          [-10, 0, 20, 9, 24, 28, 51, 37, 49, 48, 87, 70, 73, 84, 50, 87, 41, 100, -10, 100],
-          [-9, 42, 28, 46, 38, 61, 56, 74, 48, 78, 22, 79, 10, 89, -9, 87],
-          [0, 18, 12, 20, 13, 38, 35, 47, 44, 69],
-        ],
-      ],
-    },
-    drift: {
-      ink: [0x2b4550, 0x416577, 0x7498a4],
-      stations: [
-        [
-          1,
-          0.2,
-          1.0,
-          [-10, 0, 48, 4, 70, 15, 87, 37, 95, 55, 82, 67, 55, 61, 58, 49, 43, 33, 24, 27, -10, 24],
-          [-9, 5, 42, 8, 59, 18, 73, 34, 79, 43, 64, 39, 44, 23, 26, 18, -9, 14],
-          [0, 15, 26, 17, 46, 24, 61, 35, 67, 44],
-        ],
-        [
-          -1,
-          0.6,
-          0.76,
-          [-10, 0, 43, 2, 70, 21, 73, 37, 52, 45, 21, 40, 11, 61, 17, 87, 31, 100, -10, 100],
-          [-9, 7, 42, 12, 52, 21, 59, 31, 46, 33, 19, 29, 4, 46, -9, 59],
-          [0, 89, 5, 72, 1, 58],
-        ],
-      ],
-    },
-    threshold: {
-      ink: [0x443956, 0x655174, 0x947ca4],
-      stations: [
-        [
-          1,
-          0.22,
-          0.78,
-          [-10, 0, 99, 0, 80, 16, 57, 17, 57, 29, 41, 41, 41, 83, 54, 100, -10, 100],
-          [-9, 9, 56, 9, 40, 25, 25, 32, 25, 84, 31, 95, -9, 95],
-          [0, 18, 29, 18, 19, 29, 19, 73, 10, 82, 0, 82],
-        ],
-        [
-          -1,
-          0.28,
-          1.0,
-          [-10, 0, 64, 0, 76, 15, 50, 37, 42, 41, 42, 55, 56, 63, 67, 87, 50, 100, -10, 100],
-          [-9, 7, 44, 7, 48, 15, 31, 32, 22, 39, 22, 60, 40, 78, 40, 88, -9, 88],
-          [0, 18, 29, 18, 13, 36, 13, 53, 26, 64, 0, 64],
-        ],
-      ],
-    },
-    mooring: {
-      ink: [0x423743, 0x73535a, 0x9e7780],
-      stations: [
-        [
-          1,
-          0.54,
-          0.79,
-          [-10, 0, 65, 0, 93, 16, 76, 28, 55, 30, 55, 44, 75, 58, 55, 73, 39, 74, 39, 91, 24, 100, -10, 100],
-          [-9, 9, 55, 9, 65, 17, 46, 21, 32, 37, 32, 62, 17, 71, 17, 90, -9, 90],
-          [0, 48, 24, 48, 24, 74, 8, 87, 0, 87],
-        ],
-        [
-          -1,
-          0.18,
-          0.72,
-          [-10, 0, 61, 0, 81, 17, 63, 38, 43, 41, 43, 57, 54, 65, 42, 88, 30, 100, -10, 100],
-          [-9, 10, 48, 10, 61, 19, 49, 28, 29, 29, 17, 42, 17, 78, -9, 87],
-          [0, 13, 35, 13, 25, 20, 13, 20, 0, 32],
-        ],
-      ],
-    },
-    solo: {
-      ink: [0x283944, 0x48606c, 0x718990],
-      stations: [
-        [
-          1,
-          0.32,
-          1.02,
-          [-10, 0, 55, 0, 91, 12, 91, 27, 29, 27, 29, 64, 91, 64, 91, 75, 54, 100, -10, 100],
-          [-9, 8, 49, 8, 68, 13, 68, 19, 19, 19, 19, 73, 70, 73, 59, 81, 41, 88, -9, 88],
-          [0, 34, 15, 34, 15, 57, 0, 57],
-        ],
-        [
-          -1,
-          0.62,
-          0.39,
-          [-10, 0, 73, 0, 84, 12, 84, 25, 41, 25, 41, 58, 23, 100, -10, 100],
-          [-9, 8, 57, 8, 60, 15, 25, 15, 25, 48, 8, 70, -9, 70],
-          [0, 31, 18, 31, 18, 61, 5, 82],
-        ],
-      ],
-    },
-    world: {
-      ink: [0x3e4a53, 0x5d6d78, 0x8e9fa6],
-      stations: [
-        [
-          1,
-          0.12,
-          0.82,
-          [-10, 0, 57, 0, 96, 19, 72, 26, 44, 38, 83, 54, 68, 60, 87, 69, 57, 75, 44, 100, -10, 100],
-          [-9, 7, 41, 10, 70, 20, 32, 31, 22, 43, 48, 53, 36, 60, 48, 69, 28, 78, 14, 88, -9, 87],
-          [0, 18, 15, 24, 16, 39, 29, 50, 20, 59, 33, 72, 22, 84],
-        ],
-        [
-          -1,
-          0.53,
-          0.84,
-          [-10, 0, 44, 0, 84, 14, 98, 29, 63, 34, 44, 51, 80, 66, 94, 82, 42, 85, 25, 100, -10, 100],
-          [-9, 8, 37, 8, 50, 16, 65, 26, 41, 32, 23, 54, 47, 66, 46, 78, 23, 83, -9, 88],
-          [0, 42, 15, 41, 16, 54, 28, 64, 24, 75, 10, 85, 0, 86],
-        ],
-      ],
-    },
-    boss: {
-      ink: [0x4b3947, 0x70505d, 0x9b7481],
-      stations: [
-        [
-          1,
-          0.27,
-          0.91,
-          [-10, 0, 26, 0, 93, 24, 72, 56, 40, 74, 53, 91, 38, 100, -10, 100],
-          [-9, 9, 25, 9, 72, 25, 55, 46, 32, 60, 21, 71, 26, 86, -9, 93],
-          [0, 59, 16, 59, 40, 42, 54, 26, 32, 20],
-        ],
-        [
-          -1,
-          0.25,
-          0.91,
-          [-10, 0, 27, 0, 98, 25, 79, 53, 43, 74, 58, 90, 37, 100, -10, 100],
-          [-9, 10, 24, 10, 76, 25, 62, 45, 39, 58, 22, 71, 29, 85, -9, 94],
-          [0, 58, 14, 58, 43, 39, 58, 26, 34, 20],
-        ],
-      ],
-    },
-  };
-  // One low-frequency bevel plane per built plate, not a new silhouette. These
-  // keyed cuts describe material thickness; the existing seam reads as a recessed
-  // joint instead of a light strip. Keep shape out of the tactical palette.
-  const finish = {
-    threshold: {
-      tint: 0x665973,
-      shadow: 0x20192b,
-      strength: 0.32,
-      faces: [
-        [5, 12, 51, 12, 31, 28, 28, 39, 8, 54],
-        [5, 14, 53, 14, 41, 27, 28, 32, 18, 49, 5, 55],
-      ],
-    },
-    mooring: {
-      tint: 0x745b61,
-      shadow: 0x251d25,
-      strength: 0.33,
-      faces: [
-        [5, 19, 66, 20, 48, 33, 34, 54, 27, 68, 6, 74],
-        [5, 25, 55, 24, 43, 39, 23, 56, 6, 64],
-      ],
-    },
-    solo: {
-      tint: 0x566a76,
-      shadow: 0x182530,
-      strength: 0.32,
-      faces: [
-        [5, 13, 51, 13, 59, 17, 22, 23, 17, 33, 5, 36],
-        [4, 13, 52, 13, 54, 19, 33, 24, 22, 55, 5, 65],
-      ],
-    },
-    world: {
-      tint: 0x67747d,
-      shadow: 0x1d2933,
-      strength: 0.3,
-      faces: [
-        [4, 9, 44, 12, 70, 19, 39, 30, 28, 48, 5, 53],
-        [4, 12, 38, 15, 66, 29, 42, 37, 29, 54, 5, 59],
-      ],
-    },
-    boss: {
-      tint: 0x6a555f,
-      shadow: 0x251e27,
-      strength: 0.34,
-      faces: [
-        [4, 13, 22, 14, 69, 29, 48, 38, 39, 53, 5, 66],
-        [4, 13, 22, 14, 72, 30, 52, 39, 42, 54, 5, 65],
-      ],
-    },
-  };
   const chapter = ['bay', 'rupture', 'drift', 'threshold', 'mooring'];
   function sceneFor(g) {
     if (!g || g.mode === 'menu' || g.mode === 'title') return null;
@@ -46132,41 +45924,54 @@ globalThis.NEON_STORY_PLATES = {"s1.1":[{"data":"data:image/webp;base64,UklGRhIO
     return g.world ? 'world' : 'solo';
   }
 
-  const clamp = (x, cap) => Math.max(-cap, Math.min(cap, x));
-  function draw(g, { cam, zoom, width, height, motion, line, fillPanel }) {
+  /* Native projection of new directional arena masses. x points inward from an edge. */
+  const MASS = {
+    prologue: [1, 0.08, 0.63, [100, 0, 100, 7, 82, 24, 58, 35, 35, 52, 25, 75, 29, 100]],
+    bay: [-1, 0.16, 0.71, [95, 0, 95, 18, 53, 18, 34, 31, 34, 44, 53, 55, 53, 67, 89, 67, 89, 83, 70, 100]],
+    rupture: [1, 0.13, 0.68, [95, 0, 60, 12, 54, 32, 36, 43, 46, 58, 29, 71, 34, 84, 13, 100]],
+    drift: [-1, 0.36, 0.66, [8, 0, 34, 13, 31, 24, 73, 37, 69, 50, 98, 63, 73, 75, 80, 85, 53, 100]],
+    threshold: [1, 0.11, 0.76, [96, 0, 96, 20, 42, 41, 42, 65, 69, 78, 69, 100]],
+    mooring: [-1, 0.31, 0.59, [20, 0, 58, 15, 58, 37, 100, 48, 100, 63, 58, 74, 47, 100]],
+    solo: [1, 0.44, 0.47, [98, 0, 98, 21, 67, 38, 67, 70, 42, 95, 42, 100]],
+    world: [-1, 0.17, 0.66, [90, 0, 86, 14, 59, 38, 59, 61, 86, 85, 90, 100]],
+    boss: [1, 0.11, 0.68, [94, 0, 80, 18, 46, 34, 32, 56, 42, 72, 22, 100]],
+  };
+  const INKS = {
+    prologue: [0x211a20, 0x32252b, 0x594143],
+    bay: [0x151f27, 0x24323b, 0x455158],
+    rupture: [0x1a1b27, 0x262936, 0x484659],
+    drift: [0x172228, 0x22353b, 0x3e545b],
+    threshold: [0x1e1d28, 0x2f2d3a, 0x484356],
+    mooring: [0x221d26, 0x362e38, 0x554753],
+    solo: [0x151e28, 0x202e39, 0x364855],
+    world: [0x1a2026, 0x292f36, 0x444d55],
+    boss: [0x201920, 0x302331, 0x594054],
+  };
+  function draw(g, scene) {
     const id = sceneFor(g);
-    if (!id || !cam || !(zoom > 0) || !(width > 0) || !(height > 0)) return;
-    const { stations, ink } = atlas[id],
-      surface = finish[id],
-      // At most 23% width on either side, or roughly the width of one moderate structure on desktop.
-      // The extra max-width keeps landscape peripheral, rather than becoming an artificial corridor.
-      spread = Math.min(width * 0.232, height * 0.34, 186),
-      tall = Math.min(height * 0.55, 340),
-      drift = motion ? clamp((cam.y - 1500) * 0.027, 28) : 0,
-      sx = spread / 100 / zoom,
-      sy = tall / 100 / zoom,
-      left = cam.x - width / 2 / zoom,
-      top = cam.y - height / 2 / zoom;
-    for (let index = 0; index < stations.length; index++) {
-      const [side, anchor, yScale, frame, panel, seam] = stations[index];
-      const ox = side === 1 ? left : left + width / zoom,
-        oy = top + (height * anchor - drift * side) / zoom,
-        project = source => {
-          const points = new Array(source.length);
-          for (let i = 0; i < source.length; i += 2) {
-            points[i] = ox + source[i] * side * sx;
-            points[i + 1] = oy + source[i + 1] * yScale * sy;
-          }
-          return points;
-        };
-      fillPanel(project(frame), ink[0], 0.64);
-      fillPanel(project(panel), ink[1], 0.46);
-      // No outer stroke: backdrop silhouettes should not impersonate the actual projectile boundary.
-      if (surface) {
-        fillPanel(project(surface.faces[index]), surface.tint, surface.strength);
-        line(project(seam), surface.shadow, 1 / zoom, 0.45);
-      } else line(project(seam), ink[2], 1 / zoom, 0.28);
-    }
+    if (!id) return;
+    const { cam, zoom, width, height, motion, fillPanel } = scene;
+    if (!cam || !(zoom > 0) || !(width > 0) || !(height > 0)) return;
+    const [face, bevel, cuts] = INKS[id];
+    const left = cam.x - width / (2 * zoom),
+      top = cam.y - height / (2 * zoom);
+    const span = Math.min(width * 0.21, height * 0.31, 190);
+    const drift = motion ? Math.max(-20, Math.min(20, (cam.y - 1500) * 0.02)) : 0;
+    const [side, anchor, tall, edge] = MASS[id];
+    const pivot = side > 0 ? left : left + width / zoom;
+    const x = value => pivot + (value * side * span) / (zoom * 100);
+    const y = value => top + (height * (anchor + (value * tall) / 100) + drift * side) / zoom;
+    const path = points => points.map((value, i) => (i % 2 ? y(value) : x(value)));
+    const back = [-3, 0],
+      end = [-3, 100];
+    fillPanel(path([...back, ...edge, ...end]), face, 0.94);
+    const lip = 13;
+    const inner = edge.map((value, i) => (i % 2 ? value : Math.max(0, value - lip)));
+    const reversePairs = [];
+    for (let i = inner.length - 2; i >= 0; i -= 2) reversePairs.push(inner[i], inner[i + 1]);
+    fillPanel(path([...edge, ...reversePairs]), bevel, 0.73);
+    // Blunt incisions are molded faces. They have no luminous rims or separate pips.
+    fillPanel(path([0, 6, Math.min(inner[0], 48), 6, Math.min(inner[0], 32), 9, 0, 9]), cuts, 0.42);
   }
   const api = { sceneFor, draw };
   if (typeof module === 'object' && module.exports) module.exports = api;
@@ -46936,6 +46741,62 @@ globalThis.NEON_STORY_PLATES = {"s1.1":[{"data":"data:image/webp;base64,UklGRhIO
     for (let i = 0; i < items.length; i++) if (items[i].life > 0) items[write++] = items[i];
     items.length = write;
   }
+  // Broken registration marks give optic flow without drawing a continuous net across play.
+  function traceArenaRegistration(path) {
+    for (let y = 0; y <= MAP.height; y += 96)
+      for (let x = 0; x <= MAP.width; x += 96) {
+        path.moveTo(x - 6, y);
+        path.lineTo(x + 6, y);
+        path.moveTo(x, y - 4);
+        path.lineTo(x, y + 4);
+      }
+  }
+  // The visible disk is segmented by three broad occluders. The mouth at +X stays dark until
+  // the existing lock cue. This illustration does not define the collision or beam geometry.
+  const SOLAR_HULL = [
+    [
+      0x211d27,
+      [
+        -0.91, -0.29, -0.77, -0.64, -0.35, -0.91, 0.12, -0.91, 0.52, -0.72, 0.72, -0.38, 0.94, -0.22, 0.94,
+        0.22, 0.72, 0.38, 0.52, 0.72, 0.12, 0.91, -0.35, 0.91, -0.77, 0.64, -0.91, 0.29,
+      ],
+    ],
+    [
+      0x91564b,
+      [
+        -0.78, -0.27, -0.69, -0.57, -0.32, -0.81, 0.12, -0.81, 0.47, -0.63, 0.62, -0.39, 0.24, -0.48, -0.12,
+        -0.57, -0.42, -0.46, -0.57, -0.19,
+      ],
+    ],
+    [
+      0x534251,
+      [
+        -0.7, 0.06, -0.58, 0.38, -0.3, 0.61, 0.09, 0.65, 0.42, 0.5, 0.69, 0.44, 0.48, 0.68, 0.08, 0.8, -0.34,
+        0.79, -0.66, 0.58, -0.82, 0.28,
+      ],
+    ],
+    [
+      0xde7946,
+      [
+        -0.56, -0.1, -0.49, -0.34, -0.21, -0.53, 0.1, -0.52, 0.36, -0.39, 0.51, -0.21, 0.37, -0.05, 0.36,
+        0.16, 0.5, 0.31, 0.25, 0.49, -0.09, 0.55, -0.4, 0.41, -0.55, 0.23,
+      ],
+    ],
+    [
+      0xffb762,
+      [
+        -0.47, -0.08, -0.29, -0.33, 0.04, -0.42, 0.35, -0.26, 0.25, -0.09, 0.29, 0.23, 0.08, 0.4, -0.23, 0.36,
+        -0.42, 0.18,
+      ],
+    ],
+    [
+      0xffe5a6,
+      [-0.31, -0.07, -0.1, -0.31, 0.13, -0.26, 0.04, -0.06, 0.21, 0.1, 0.09, 0.25, -0.19, 0.23, -0.09, 0.04],
+    ],
+    [0x453441, [0.24, -0.5, 0.51, -0.38, 0.73, -0.27, 0.91, -0.19, 0.91, -0.06, 0.46, -0.06, 0.22, -0.17]],
+    [0x382a37, [0.25, 0.19, 0.49, 0.07, 0.91, 0.07, 0.91, 0.19, 0.73, 0.28, 0.52, 0.4, 0.26, 0.51]],
+  ];
+
   const SHIELD_CUE_FONT = 13,
     SHIELD_CUE_GAP = 5,
     FINAL_HELIOS_R = root.NeonBalance.final?.r || 70;
@@ -47219,8 +47080,7 @@ globalThis.NEON_STORY_PLATES = {"s1.1":[{"data":"data:image/webp;base64,UklGRhIO
       if (this.mode === 'webgl' && this.bg) {
         this.app.renderer.background.color = this.theme.bg;
         this.bg.clear();
-        for (let x = 0; x <= MAP.width; x += 80) this.bg.moveTo(x, 0).lineTo(x, MAP.height);
-        for (let y = 0; y <= MAP.height; y += 80) this.bg.moveTo(0, y).lineTo(MAP.width, y);
+        traceArenaRegistration(this.bg);
         this.bg.stroke({ color: this.theme.grid, width: 0.65 });
         // 테두리 선 = 탄환이 사라지는 선(balance map.edge, 엔진과 같은 값 R-311)
         this.boundary
@@ -48474,8 +48334,7 @@ globalThis.NEON_STORY_PLATES = {"s1.1":[{"data":"data:image/webp;base64,UklGRhIO
         if (this.arenaPlateLayer) this.arenaPlateLayer.visible = false;
         this.arenaScenery?.clear();
         this.arenaSceneCache = null;
-        if (this.prologueHeliosSprite) this.prologueHeliosSprite.visible = false;
-        if (this.prologueHeliosCoreSprite) this.prologueHeliosCoreSprite.visible = false;
+        if (this.solarHullSprite) this.solarHullSprite.visible = false;
         if (this.solarLockAuraSprite) this.solarLockAuraSprite.visible = false;
         this.fx.clear();
         this.shield.clear();
@@ -49064,8 +48923,8 @@ globalThis.NEON_STORY_PLATES = {"s1.1":[{"data":"data:image/webp;base64,UklGRhIO
         const sprite = new PIXI.Sprite(PIXI.Texture.from(this.solarLockAuraRaster));
         sprite.anchor.set(0.5);
         sprite.alpha = 0.44;
-        const before = this.prologueHeliosSprite || this.floor;
-        this.world.addChildAt(sprite, this.world.getChildIndex(before));
+        // Above the HELIOS body, below the story cue and foreground projectiles.
+        this.world.addChildAt(sprite, this.world.getChildIndex(this.floor));
         this.solarLockAuraSprite = sprite;
       }
       const sprite = this.solarLockAuraSprite;
@@ -49077,15 +48936,13 @@ globalThis.NEON_STORY_PLATES = {"s1.1":[{"data":"data:image/webp;base64,UklGRhIO
     }
     arenaSceneFloor(g, c, motion, level) {
       this.arenaGridAlpha = undefined;
-      if (this.arenaPlateFloor(g, c, level)) {
-        if (!c && this.arenaScenery) this.arenaScenery.visible = false;
-        return;
-      }
       const scenes = root.NeonArenaScenes;
-      if (!scenes) {
+      if (!scenes || (scenes.sceneFor && !scenes.sceneFor(g))) {
         if (!c && this.arenaScenery) this.arenaScenery.visible = false;
+        this.arenaPlateFloor(g, c, level);
         return;
       }
+      if (!c && this.arenaPlateLayer) this.arenaPlateLayer.visible = false;
       let { cam, zoom, width, height } = this;
       if (!c) {
         // The visible grid and functional collision boundary both stay in front of scenery.
@@ -49454,25 +49311,22 @@ globalThis.NEON_STORY_PLATES = {"s1.1":[{"data":"data:image/webp;base64,UklGRhIO
         }
       }
       const textures = (this.finalHeliosTextures ??= {});
-      const layerTexture = (key, art, shared) => {
+      const layerTexture = (key, art) => {
         if (!art) return null;
         if (textures[key] === undefined) {
           textures[key] = null;
           try {
-            if (shared) textures[key] = shared;
-            else {
-              const cv = document.createElement('canvas');
-              cv.width = cv.height = art.naturalWidth;
-              cv.getContext('2d').drawImage(art, 0, 0);
-              textures[key] = this.canvasTexture(cv, 1);
-            }
+            const cv = document.createElement('canvas');
+            cv.width = cv.height = art.naturalWidth;
+            cv.getContext('2d').drawImage(art, 0, 0);
+            textures[key] = this.canvasTexture(cv, 1);
           } catch {
             // A failed texture must not switch renderer or disrupt the tactical overlays.
           }
         }
         return textures[key];
       };
-      const hullTexture = layerTexture('hull', image, this.prologueHeliosSprite?.texture);
+      const hullTexture = layerTexture('hull', image);
       if (!hullTexture) return false;
       let corona;
       try {
@@ -49481,7 +49335,7 @@ globalThis.NEON_STORY_PLATES = {"s1.1":[{"data":"data:image/webp;base64,UklGRhIO
         return false;
       }
       if (!corona) return false;
-      const coreTexture = layerTexture('core', matchedCore, this.prologueHeliosCoreSprite?.texture);
+      const coreTexture = layerTexture('core', matchedCore);
       const pool = (this.pools.finalHelios ??= []);
       const group = (pool[slot] ??= new PIXI.Container());
       if (!group.parent) {
@@ -49701,88 +49555,57 @@ globalThis.NEON_STORY_PLATES = {"s1.1":[{"data":"data:image/webp;base64,UklGRhIO
       if (c) c.lineWidth = 0.6;
     }
     storyHeliosHull(boss, angle, c) {
-      const image = prologueHeliosAsset?.();
-      if (!image) return false;
-      const core = prologueHeliosCore?.();
-      const matchedCore = core?.naturalWidth === image.naturalWidth ? core : null;
-      // Material response only. The authoritative cue geometry is drawn above this layer.
-      const coreAlpha = boss.tell?.k === 'snapshot' ? 0.58 : boss.tell?.k === 'tracking' ? 0.32 : 0.14;
+      if (!this.canvas) return false;
+      if (!this.solarHullTile) {
+        const canvas = document.createElement('canvas');
+        canvas.width = canvas.height = 256;
+        const tile = canvas.getContext('2d');
+        if (!tile) return false;
+        tile.translate(128, 128);
+        tile.scale(128, 128);
+        for (const [color, points] of SOLAR_HULL) {
+          tile.fillStyle = hex(color);
+          tile.beginPath();
+          tile.moveTo(points[0], points[1]);
+          for (let i = 2; i < points.length; i += 2) tile.lineTo(points[i], points[i + 1]);
+          tile.closePath();
+          tile.fill();
+        }
+        this.solarHullTile = canvas;
+      }
       const { x, y, r } = boss;
       if (c) {
         c.save();
-        try {
-          c.translate(x, y);
-          c.rotate(angle);
-          c.drawImage(image, -r, -r, r * 2, r * 2);
-          if (matchedCore) {
-            try {
-              const tintedCore = tintPrologueHeliosCore(matchedCore);
-              if (tintedCore) {
-                c.globalAlpha *= coreAlpha;
-                c.drawImage(tintedCore, -r, -r, r * 2, r * 2);
-              }
-            } catch {
-              // A failed optional material layer must not replace the accepted base hull.
-            }
-          }
-          return true;
-        } catch {
-          return false;
-        } finally {
-          c.restore();
-        }
+        c.translate(x, y);
+        c.rotate(angle);
+        c.drawImage(this.solarHullTile, -r, -r, r * 2, r * 2);
+        c.restore();
+        return true;
       }
-      if (this.prologueHeliosSprite === undefined) {
-        this.prologueHeliosSprite = null;
+      if (this.solarHullSprite === undefined) {
+        this.solarHullSprite = null;
         try {
-          const cv = document.createElement('canvas');
-          cv.width = cv.height = image.naturalWidth;
-          cv.getContext('2d').drawImage(image, 0, 0);
-          const sprite = new PIXI.Sprite(this.canvasTexture(cv, 1));
+          const sprite = new PIXI.Sprite(PIXI.Texture.from(this.solarHullTile));
           sprite.anchor.set(0.5);
-          // Story tracking/lock, actual map marks and foreground danger retain their own layers.
-          this.world.addChildAt(sprite, this.world.getChildIndex(this.floor));
-          this.prologueHeliosSprite = sprite;
+          const before = this.solarLockAuraSprite || this.floor;
+          this.world.addChildAt(sprite, this.world.getChildIndex(before));
+          this.solarHullSprite = sprite;
         } catch {
-          // Texture upload support is not required to draw the original vector or the cue.
+          // Keep the vector fallback and the same aim geometry if texture upload fails.
         }
       }
-      const sprite = this.prologueHeliosSprite;
+      const sprite = this.solarHullSprite;
       if (!sprite) return false;
       sprite.position.set(x, y);
       sprite.rotation = angle;
       sprite.width = sprite.height = r * 2;
       sprite.visible = true;
-      if (matchedCore && this.prologueHeliosCoreSprite === undefined) {
-        this.prologueHeliosCoreSprite = null;
-        try {
-          const cv = document.createElement('canvas');
-          cv.width = cv.height = matchedCore.naturalWidth;
-          cv.getContext('2d').drawImage(matchedCore, 0, 0);
-          const layer = new PIXI.Sprite(this.canvasTexture(cv, 1));
-          layer.anchor.set(0.5);
-          layer.tint = HELIOS_CORE_TINT;
-          this.world.addChildAt(layer, this.world.getChildIndex(this.floor));
-          this.prologueHeliosCoreSprite = layer;
-        } catch {
-          // The supported base hull remains sufficient on its own.
-        }
-      }
-      const layer = this.prologueHeliosCoreSprite;
-      if (layer) {
-        layer.position.set(x, y);
-        layer.rotation = angle;
-        layer.width = layer.height = r * 2;
-        layer.alpha = coreAlpha;
-        layer.visible = true;
-      }
       return true;
     }
-    storyMarks(g, c = null, motion = true) {
+    storyMarks(g, c = null, motion = true, level) {
       const s = g.story;
       if (this.storyLabel) this.storyLabel.visible = false;
-      if (this.prologueHeliosSprite) this.prologueHeliosSprite.visible = false;
-      if (this.prologueHeliosCoreSprite) this.prologueHeliosCoreSprite.visible = false;
+      if (this.solarHullSprite) this.solarHullSprite.visible = false;
       if (!s) return;
       const color = this.pal.dash,
         f = this.floor,
@@ -50225,14 +50048,14 @@ globalThis.NEON_STORY_PLATES = {"s1.1":[{"data":"data:image/webp;base64,UklGRhIO
                 ],
               ],
               [
-                0x838784,
+                0xa6a497,
                 [
                   -46, -11, -37, -18, -3, -20, 29, -17, 44, -11, 48, -6, 13, -7, -8, -5, -29, -4, -36, -1,
                   -46, -2,
                 ],
               ],
               [
-                0x506e73,
+                0x39525b,
                 [
                   49, 4, 44, 11, 20, 16, 7, 16, 7, 10, -3, 10, -3, 21, -29, 21, -41, 15, -44, 8, -24, 6, -8,
                   2, 18, 0,
@@ -50255,14 +50078,14 @@ globalThis.NEON_STORY_PLATES = {"s1.1":[{"data":"data:image/webp;base64,UklGRhIO
                 ],
               ],
               [
-                0x838682,
+                0xaba697,
                 [
                   -48, -15, -42, -22, -16, -28, 6, -28, 27, -23, 44, -15, 49, -9, 14, -10, -7, -7, -21, -5,
                   -38, -6, -48, -5,
                 ],
               ],
               [
-                0x5b7778,
+                0x3d5962,
                 [
                   50, 5, 49, 11, 40, 18, 24, 23, 20, 23, 20, 16, 0, 16, 0, 28, -19, 31, -34, 28, -35, 22, -47,
                   19, -49, 14, -27, 10, -8, 4, 19, 0,
@@ -50708,6 +50531,7 @@ globalThis.NEON_STORY_PLATES = {"s1.1":[{"data":"data:image/webp;base64,UklGRhIO
             0x181a23,
           );
         }
+        if (c) this.drawSolarLockAura(g, c, motion, level);
         if (target?.k === 'snapshot' || target?.k === 'tracking') {
           // 실제 탄로와 조준 당시 위치. 보스가 화면 밖이어도 기체 아래에 남는다.
           const locked = target.k === 'snapshot',
@@ -51277,19 +51101,11 @@ globalThis.NEON_STORY_PLATES = {"s1.1":[{"data":"data:image/webp;base64,UklGRhIO
       c.lineWidth = 0.6;
       if (!this.gridPath) {
         this.gridPath = new Path2D();
-        for (let x = 0; x <= MAP.width; x += 80) {
-          this.gridPath.moveTo(x, 0);
-          this.gridPath.lineTo(x, MAP.height);
-        }
-        for (let y = 0; y <= MAP.height; y += 80) {
-          this.gridPath.moveTo(0, y);
-          this.gridPath.lineTo(MAP.width, y);
-        }
+        traceArenaRegistration(this.gridPath);
       }
       c.globalAlpha = this.arenaGridAlpha ?? (g.story?.goal.type === 'prologue' ? 0.55 : 1);
       c.stroke(this.gridPath);
       c.globalAlpha = 1;
-      this.drawSolarLockAura(g, c, motion, level);
       // 회복 구역(R-061, 기본 그래픽): 같은 원(채움 · 테두리)만
       if (g.zone) {
         c.fillStyle = c.strokeStyle = S.heal;
@@ -51303,7 +51119,7 @@ globalThis.NEON_STORY_PLATES = {"s1.1":[{"data":"data:image/webp;base64,UklGRhIO
         c.globalAlpha = 1;
         c.lineWidth = 0.6;
       }
-      this.storyMarks(g, c, motion);
+      this.storyMarks(g, c, motion, level);
       this.soloRailMarks(g, c);
       if (soloGrowth) this.soloNovaMarks(g, c);
       this.hazardMarks(g, c);
