@@ -10078,6 +10078,7 @@ thead th {
     escortRule: '배는 공격받지 않아요. 원 안에서 함께 이동하면 전진하고, 밖에서는 기다려요.',
     escortDiagram: '원 안 전진 → 원 밖 대기 · 다시 원 안으로',
     reverseDiagram: '↑ 열린 관문 길 · ↓ 뒤에 남은 루나',
+    supplyDetails: '보급 내역',
     fleet: '선단',
     luna: '루나',
     toto: '토토 · 기지 보급',
@@ -10176,7 +10177,7 @@ thead th {
       's3.1': '신호가 겹친 곳의 표식 무리 쪽으로 이동 · 사격은 자동',
       's3.2': '선단 옆에서 전진 · 떨어지면 정선',
       's3.3': 'STAGE를 눌러 보스 호출 · 1 → 2 → 3',
-      's3.4': '선체 너머 짝날개등 · 루나에게 돌아가기',
+      's3.4': '선체 왼쪽의 짧은 길이나 오른쪽의 넓은 길로 돌아가세요.',
       's3.5': '루나의 짝날개등 원 안에서 함께 이동',
       's3.6': '통과선 원 안으로 이동 · 밖으로 피하면 배는 기다립니다',
       's3.7': '첫 경유점으로 이동',
@@ -10332,7 +10333,7 @@ thead th {
       if (goal.type === 'pass') return clock(s.time, goal.time) + ' · 통과 ' + (s.passed ? '✓' : '대기');
       return clock(s.time, goal.time);
     },
-    goalDetail: (goal, mode = 'hard', target = 'extream') =>
+    goalDetail: (goal, mode = 'hard', target = 'extream', mission) =>
       ({
         prologue:
           '선배 기체로 HELIOS와 맞서 마지막 배를 엄호합니다. 체험용 장비와 아이템을 사용할 수 있어요.',
@@ -10345,9 +10346,11 @@ thead th {
         escort:
           '날개등 원 안에서 함께 이동하세요. 밖·대시 중에는 기다리며, 위험이 지나면 다시 이동해요. 배의 체력은 없어요.',
         move:
-          '번호가 붙은 경유점 ' +
-          goal.points +
-          '개에 순서대로 도달하세요. 대시로 통과할 수 있어요. 실전 피해를 받으며, 시간만 지나서는 완료되지 않습니다.',
+          mission === 's3.4' && goal.points === 1
+            ? '루나의 짝날개등에 닿으세요.'
+            : '번호가 붙은 경유점 ' +
+              goal.points +
+              '개에 순서대로 도달하세요. 대시로 통과할 수 있어요. 실전 피해를 받으며, 시간만 지나서는 완료되지 않습니다.',
         relay: goal.handoff
           ? '서쪽 신호는 한 방향에서, 동쪽 신호는 양쪽에서 적이 오는 귀환 항로를 엽니다. 한 곳에서 ' +
             storySeconds(goal.time) +
