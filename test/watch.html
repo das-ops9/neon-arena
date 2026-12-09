@@ -20999,6 +20999,7 @@ globalThis.NEON_STORY_PLATES = {"s1.1":[{"data":"data:image/webp;base64,UklGRhIO
       if (!s) return;
       const color = this.pal.dash,
         f = this.floor,
+        towHalfSpacing = 13,
         line = (pts, col = color, width = 2, alpha = 0.9) => {
           if (c) {
             c.strokeStyle = hex(col);
@@ -21426,7 +21427,7 @@ globalThis.NEON_STORY_PLATES = {"s1.1":[{"data":"data:image/webp;base64,UklGRhIO
           dy = Math.sin(heading);
         // The commissioned transport study changes only the painted planes on the existing escort anchor.
         // The original shapes remain available for controlled comparisons, not as an account preference.
-        if (art && root.NEON_TRANSPORT_ART !== false) {
+        if ((art === 'escort' || art === 'hauler') && root.NEON_TRANSPORT_ART !== false) {
           const bank = (this.transportHullArt ||= {
             escort: [
               [
@@ -21516,8 +21517,93 @@ globalThis.NEON_STORY_PLATES = {"s1.1":[{"data":"data:image/webp;base64,UklGRhIO
             pts.push(x + dx * l - dy * w, y + dy * l + dx * w);
           }
           if (fill) fillPanel(pts, fill);
-          line(pts, col, width);
+          if (width) line(pts, col, width);
         };
+        if (art === 'returnShip') {
+          // 연결 위치는 기존 선미 좌표를 그대로 쓰고, 선수와 두 견인구만 외곽으로 읽힌다.
+          frame(
+            [
+              [0, 1],
+              [0.78, 0.72],
+              [1, 0.3],
+              [1, -0.6],
+              [0.69, -0.9],
+              [0.34, -0.9],
+              [0.26, -0.75],
+              [-0.26, -0.75],
+              [-0.34, -0.9],
+              [-0.65, -0.9],
+              [-1, -0.65],
+              [-1, 0.3],
+              [-0.64, 0.74],
+              [0, 1],
+            ],
+            0x516575,
+            2.4,
+            0x20303b,
+          );
+          frame(
+            [
+              [-0.06, 0.88],
+              [-0.55, 0.65],
+              [-0.84, 0.26],
+              [-0.84, -0.55],
+              [-0.56, -0.74],
+              [-0.38, -0.64],
+              [-0.45, -0.07],
+              [-0.06, 0.39],
+              [0.42, 0.63],
+            ],
+            0,
+            0,
+            0x36454c,
+          );
+          frame(
+            [
+              [0.68, 0.62],
+              [0.88, 0.28],
+              [0.88, -0.49],
+              [0.59, -0.73],
+              [0.39, -0.61],
+              [0.35, -0.1],
+              [0.12, 0.26],
+            ],
+            0,
+            0,
+            0x2b424b,
+          );
+          frame(
+            [
+              [-0.54, 0.63],
+              [-0.12, 0.85],
+              [0.34, 0.7],
+            ],
+            0x8b9b9e,
+            2.6,
+          );
+          const socket = towHalfSpacing / (hull.halfBeam * (freighter ? 1.3 : 1));
+          for (const side of [-1, 1]) {
+            frame(
+              [
+                [side * (socket - 0.09), -0.81],
+                [side * (socket + 0.09), -0.81],
+              ],
+              0x708387,
+              2.4,
+            );
+            if (moving)
+              frame(
+                [
+                  [side * 0.64, -0.84],
+                  [side * 0.53, -1.13],
+                  [side * 0.42, -0.89],
+                ],
+                color,
+                2,
+              );
+          }
+          return;
+        }
         if (art === 'escort') {
           // 첫 귀환선: 한쪽 화물 랙, 반대쪽 조종실, 노출된 두 추진구. 충돌·경로와 무관한 선체 그림.
           const metal = 0xe5edf6,
@@ -22012,12 +22098,21 @@ globalThis.NEON_STORY_PLATES = {"s1.1":[{"data":"data:image/webp;base64,UklGRhIO
             ...cargo(halfLength - 8, -halfBeam),
             ...cargo(halfLength, -halfBeam + 8),
           ];
-        fillPanel(frame, 0x263747);
-        line(frame, 0xd3e1e8, 3);
-        for (const fore of [-15, 0, 15])
-          line([...cargo(fore, -halfBeam + 9), ...cargo(fore, halfBeam - 9)], 0x8da5b6, 2);
+        fillPanel(frame, 0x20303b);
+        line(frame, 0x647985, 3);
+        fillPanel(
+          [
+            ...cargo(halfLength - 7, -halfBeam + 9),
+            ...cargo(-halfLength + 6, -halfBeam + 9),
+            ...cargo(-halfLength + 6, halfBeam - 11),
+            ...cargo(halfLength - 7, halfBeam - 11),
+          ],
+          0x36454c,
+        );
+        for (const fore of [-11, 11])
+          line([...cargo(fore, -halfBeam + 6), ...cargo(fore, halfBeam - 6)], 0x698086, 3);
         for (const side of [-1, 1]) {
-          const w = side * 13,
+          const w = side * towHalfSpacing,
             sx = s.gunship.x - alongX * 44 - alongY * w,
             sy = s.gunship.y - alongY * 44 + alongX * w,
             end = cargo(halfLength, w);
@@ -22145,6 +22240,7 @@ globalThis.NEON_STORY_PLATES = {"s1.1":[{"data":"data:image/webp;base64,UklGRhIO
                       s.packs === s.goal.packs.length)
                 : ship.y > ship.startY - s.packs * cover.link,
               Boolean(s.passage),
+              s.passage ? 'returnShip' : '',
             );
           if (!s.firstCover)
             arc(x, y, cover.link, 0, Math.PI * 2, ship.linked ? 3 : 1, ship.reload ? 0.22 : 0.75);
@@ -22334,6 +22430,8 @@ globalThis.NEON_STORY_PLATES = {"s1.1":[{"data":"data:image/webp;base64,UklGRhIO
               y,
               -Math.PI / 2 + (turnSide * turn * Math.PI) / 2,
               turn >= 1 && s.departureX !== m.x,
+              false,
+              'returnShip',
             );
           } else if (s.goal.handoff) relayPreview(m, index);
           else if (m === receiver) wings(x, y, m.active || m.linked ? 1 : 0.38);
