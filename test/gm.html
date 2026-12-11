@@ -15068,7 +15068,7 @@ body[data-fx='low'] .runway.is-teaching .runway-step {
     </section>
     <!-- 저장소 이름 접미사(시험 경로)는 오프닝 판단이 쓰므로 여기서 먼저 정한다 -->
     <script>
-      globalThis.NEON_NS = "-test-gm"; globalThis.NEON_HEADERS = { "X-Neon-Gm": "1" }; globalThis.NEON_API = "https://neon-arena-api-test.neonarena-play.workers.dev"; globalThis.NEON_BUILD = "82dab75";
+      globalThis.NEON_NS = "-test-gm"; globalThis.NEON_HEADERS = { "X-Neon-Gm": "1" }; globalThis.NEON_API = "https://neon-arena-api-test.neonarena-play.workers.dev"; globalThis.NEON_BUILD = "286ce09";
     </script>
     <script>
       // 오프닝(R-058 · R-166): 앱을 열 때마다(새로고침 포함, 편집장 피드백) 인트로 화면 위 약 2초(시간표는 ui.css).
@@ -58518,7 +58518,7 @@ globalThis.NEON_STORY_PLATES = {"s1.1":[{"data":"data:image/webp;base64,UklGRhIO
     <script>
       (function (root) {
   'use strict';
-  // R-167 대표 곡. 되돌리기: 다음 한 줄을 { intro: 'intro', lobby: 'lobby', battle: 'battle' }로 바꾼다.
+  // 기본 곡 ID는 미리 듣기와 장착에서도 공유한다.
   const MAIN = { intro: 'intro-v2', lobby: 'lobby-v2', battle: 'battle-v2' };
   // 배경음악(R-051): 인트로 · 대기실 · 전투 세 곡을 코드로 작곡 · 합성한다(파일 없음).
   // 곡 = TRACKS 표 한 줄(빠르기 · 마디 · 마디별 화음 · 파트별 패턴 · 음량 · 효과). 소리 만드는 함수는 표만 읽으므로
@@ -58558,7 +58558,7 @@ globalThis.NEON_STORY_PLATES = {"s1.1":[{"data":"data:image/webp;base64,UklGRhIO
   //     북: X 강 · x 약(×0.55) · O/o 열린 하이햇. 베이스: R/r 근음 · O/o 한 옥타브 위. 아르페지오: 숫자 = 음 번호.
   //   lead.bars: 마디마다 8분 8칸('-' 늘임 · '.' 쉼). 멜로디는 그 마디 화음 음으로 끝내고 C6 위는 쓰지 않는다.
   const TRACKS = {
-    // R-167 인트로 · 코스믹 신스팝: 첫 마디부터 짧은 상승 테마, 후반은 응답. D장조 · 마지막 A → 처음 D.
+    // 궤도 귀환 · 인트로: 첫 마디부터 짧은 상승 테마, 후반은 응답. D장조 · 마지막 A → 처음 D.
     // 연속 아르페지오 대신 선율 사이를 비워 첫인상을 남기고, 큰 상승음 없이 8마디를 순환한다.
     'intro-v2': {
       bpm: 96,
@@ -58619,14 +58619,14 @@ globalThis.NEON_STORY_PLATES = {"s1.1":[{"data":"data:image/webp;base64,UklGRhIO
           rev: 0.35,
           dly: 0.32,
           bars: {
-            1: 'F#4 A4 D5 - - - A4 -',
-            2: 'F#4 - E4 - D4 - . .',
-            3: '. . B4 - A4 - G4 -',
-            4: 'E4 - - - C#4 - . .',
-            5: 'F#4 A4 D5 - - - F#5 -',
-            6: 'E5 - D5 - B4 - . .',
-            7: 'G4 - B4 - D5 - B4 -',
-            8: 'A4 - - - C#5 - E4 -',
+            1: 'D4 - A4 E5 - - . C#5',
+            2: 'B4 - F#4 - . . . .',
+            3: 'G4 - D5 A4 - . B4 -',
+            4: 'E4 - - . . . C#4 -',
+            5: 'D4 - A4 E5 - F#5 E5 -',
+            6: 'B4 - - A4 . G4 - .',
+            7: 'E4 B4 D5 - . A4 G4 -',
+            8: 'E4 - . . C#4 - . .',
           },
         },
         kick: { kind: 'drum', inst: 'kick3', v: 0.28, lines: [['1-8', 'X.......x.......']] },
@@ -58640,7 +58640,7 @@ globalThis.NEON_STORY_PLATES = {"s1.1":[{"data":"data:image/webp;base64,UklGRhIO
         },
       },
     },
-    // R-167 대기실 · 앰비언트 다운템포: 넓은 장9도 화음과 드문 응답음, 격납고의 조용한 전자 맥박.
+    // 궤도 귀환 · 기지: 넓은 장9도 화음과 드문 응답음, 격납고의 조용한 전자 맥박.
     // 2마디씩 머무는 화성 · 얕은 타악기 · 레코드 잡음 없음. 마지막 A6의 공통음이 처음 Bm9로 이어진다.
     'lobby-v2': {
       bpm: 80,
@@ -58713,10 +58713,14 @@ globalThis.NEON_STORY_PLATES = {"s1.1":[{"data":"data:image/webp;base64,UklGRhIO
           rev: 0.5,
           dly: 0.4,
           bars: {
-            5: '. . F#4 - A4 - E4 -',
-            7: '. . E4 - C#4 - - -',
-            13: '. . G4 - B4 - E4 -',
-            15: '. . F#4 - E4 - C#4 -',
+            1: '. . D4 - A4 E5 - -',
+            2: 'C#5 - B4 - . . . .',
+            5: '. A3 E4 - B4 - . .',
+            6: 'A4 - - . F#4 - E4 -',
+            9: 'D4 - A4 E5 - - . .',
+            10: 'F#5 - C#5 - B4 - . .',
+            13: '. . G4 - D5 - B4 -',
+            15: 'E4 - . C#4 - . . .',
           },
         },
         kick: { kind: 'drum', inst: 'kick3', v: 0.22, lines: [['1-16', 'X.........x.....']] },
@@ -58730,8 +58734,8 @@ globalThis.NEON_STORY_PLATES = {"s1.1":[{"data":"data:image/webp;base64,UklGRhIO
         },
       },
     },
-    // R-167 전투 · 멜로딕 브레이크비트: 128 BPM의 엇박 킥과 짧은 저역 펄스, D단조의 절제된 추진력.
-    // 리드는 A4 이하 · 4마디씩 쉼, 밝은 연타/라이저/크래시 없음. 마지막 A7 → 처음 Dm9로 순환한다.
+    // 궤도 귀환. 타이틀과 기지의 D–A–E를 단조의 엇박으로 옮긴다.
+    // 5~8마디는 베이스 응답, 9마디는 높은 변주, 13~14마디는 하프타임으로 숨을 둔다.
     'battle-v2': {
       bpm: 128,
       bars: 16,
@@ -58768,17 +58772,33 @@ globalThis.NEON_STORY_PLATES = {"s1.1":[{"data":"data:image/webp;base64,UklGRhIO
           inst: 'kick2',
           v: 0.5,
           lines: [
-            ['1-15/2', 'X.....X...X.....'],
-            ['2-16/2', 'X.....X...X..x..'],
+            ['1-11/2', 'X.....X...X.....'],
+            ['13-14', 'X.........x.....'],
+            ['15', 'X.....X...X.....'],
+            ['2-12/2', 'X..x......X..x..'],
+            ['16', 'X.....X.........'],
           ],
         },
-        snare: { kind: 'drum', inst: 'snare3', v: 0.28, lines: [['1-16', '....X.......X...']] },
+        snare: {
+          kind: 'drum',
+          inst: 'snare3',
+          v: 0.28,
+          lines: [
+            ['1-12', '....X.......X...'],
+            ['13-14', '........X.......'],
+            ['15-16', '....X.......x...'],
+          ],
+        },
         hat: {
           kind: 'drum',
           inst: 'hat2',
           v: 0.035,
           pan: 0.15,
-          lines: [['1-16', 'x.x.x.x.x.x.x.x.']],
+          lines: [
+            ['1-4,9-12', '..x...x...x...x.'],
+            ['5-8,15', 'x.x.x.x.x.x.x.x.'],
+            ['13-14,16', '......x.......x.'],
+          ],
         },
         bass: {
           kind: 'bass',
@@ -58788,7 +58808,11 @@ globalThis.NEON_STORY_PLATES = {"s1.1":[{"data":"data:image/webp;base64,UklGRhIO
           peak: 800,
           cut: 250,
           q: 0.7,
-          lines: [['1-16', 'R..r..R,..R.r..,']],
+          lines: [
+            ['1-4,9-12', 'R..r..O...R...o.'],
+            ['5-8,15', 'R..O.r..R..o..r.'],
+            ['13-14,16', 'R.......r..O....'],
+          ],
         },
         pad: { kind: 'pad', inst: 'pad2', v: 0.085, cut: 850, atk: 0.3, rel: 0.5, rev: 0.3 },
         keys: {
@@ -58814,27 +58838,35 @@ globalThis.NEON_STORY_PLATES = {"s1.1":[{"data":"data:image/webp;base64,UklGRhIO
           base: 'D3',
           pan: -0.15,
           dly: 0.25,
-          lines: [['1-16', '0.1...2...1.3...']],
+          lines: [
+            ['5-8', '0.1...2...1.3...'],
+            ['13-14', '3...2.1...0.....'],
+            ['16', '0.1...2.........'],
+          ],
         },
         lead: {
           kind: 'melody',
           inst: 'soft',
-          v: 0.075,
-          cut: 1200,
+          v: 0.094,
+          cut: 1750,
           air: 0.03,
           vib: 2,
           gate: 0.65,
           rev: 0.2,
           dly: 0.25,
           bars: {
-            5: 'D4 F4 A4 - . . F4 -',
-            6: 'E4 - . . D4 - . .',
-            7: 'D4 F4 A4 - . . F4 -',
-            8: 'E4 - . . C#4 - . .',
-            13: 'D4 F4 A4 - . . G4 -',
-            14: 'F4 - . . D4 - . .',
-            15: 'E4 - G4 - . . D4 -',
-            16: 'E4 - . . C#4 - . .',
+            1: 'D4 - A4 E5 - . D5 A4',
+            2: '. F4 - . G4 A4 - .',
+            3: 'C4 - G4 D5 - C5 A4 -',
+            4: '. . G4 - E4 - . .',
+            7: '. . F4 G4 A4 - . .',
+            8: 'E4 - C#4 - . . . .',
+            9: 'A4 - D5 E5 - . F5 E5',
+            10: 'D5 - . A4 . F4 G4 -',
+            11: 'C5 - A4 . G4 F4 - .',
+            12: 'E4 - . . . . . .',
+            15: '. . D4 A4 E5 - D5 -',
+            16: 'C#5 - A4 - . . . .',
           },
         },
       },
@@ -60945,7 +60977,7 @@ globalThis.NEON_STORY_PLATES = {"s1.1":[{"data":"data:image/webp;base64,UklGRhIO
       (function (root) {
   'use strict';
   // 효과음(R-055, I-26 · Q114 B '네온 신스'): 소리마다 층(o 발진기 · n 잡음)을 겹쳐 그 자리에서 만든다(파일 없음).
-  // 소리 표 BANK는 샘플 B(design/v5-sfx/sfx-sample.html) 값 그대로다. 크기 · 겹침 막기는 MIX 한 곳(임시값).
+  // 발진과 귀환은 기본 곡의 D–A–E를 공유한다. 크기 · 겹침 막기는 MIX 한 곳(임시값).
   // 소리 장치는 배경음악과 같이 쓴다(NeonMusic.ctx(), 손짓 깨우기 · 뒤로 가기 멈춤도 music.js).
   // 길: 층 → 층 크기 → 효과음 버스(MIX.bus) → 압축기 → 출력. 층마다 반향(짧은 딜레이)으로도 보내고 반향 출력은 버스로.
   // 장치가 없거나 깨어 있지 않으면 조용히 건너뛴다.
@@ -60987,8 +61019,19 @@ globalThis.NEON_STORY_PLATES = {"s1.1":[{"data":"data:image/webp;base64,UklGRhIO
   });
   const arp = (w, fs, step, d, v, x = {}) => fs.map((f, i) => o(w, f, f, d, v, i * step, x));
   const BANK = {
-    shoot: [o('square', 1500, 600, 0.06, 0.05, 0, { lp: [6000, 1500] }), n(0.025, 0.05, 0, 'highpass', 4000)],
-    kill: [n(0.14, 0.16, 0, 'bandpass', 2400, 300, 1.4), o('triangle', 320, 70, 0.12, 0.16)],
+    // 연속 사격과 격추는 잔향 없이 짧게. 조준 고정의 두 번째 불꽃까지 고역을 비운다.
+    shoot: [o('triangle', 970, 360, 0.056, 0.055), n(0.021, 0.028, 0, 'bandpass', 2800, 1200)],
+    kill: [n(0.105, 0.115, 0, 'bandpass', 1650, 300, 1.4), o('triangle', 270, 72, 0.117, 0.14)],
+    solarLock: [
+      n(0.34, 0.18, 0, 'bandpass', 580, 3100, 1.3),
+      o('triangle', 330, 660, 0.22, 0.16),
+      o('sine', 988, 1318, 0.24, 0.125, 0.145),
+      n(0.39, 0.12, 0.14, 'bandpass', 2200, 420, 1.1),
+    ],
+    returnSignal: [
+      ...arp('sine', [587.33, 440, 329.63], 0.11, 0.42, 0.11),
+      o('triangle', 293.66, 293.66, 0.58, 0.11, 0.37),
+    ],
     hurt: [
       o('sawtooth', 200, 55, 0.22, 0.16, 0, { lp: [1400, 300] }),
       n(0.16, 0.14, 0, 'lowpass', 2500, 300),
@@ -61045,8 +61088,8 @@ globalThis.NEON_STORY_PLATES = {"s1.1":[{"data":"data:image/webp;base64,UklGRhIO
     ],
     tap: [o('sine', 1250, 1000, 0.035, 0.08), n(0.012, 0.03, 0, 'highpass', 6000)],
     start: [
-      o('sawtooth', 110, 880, 0.7, 0.12, 0, { lp: [300, 7000] }),
-      ...arp('triangle', [440, 554, 659], 0, 0.6, 0.06, { t0: 0.55 }),
+      n(0.48, 0.11, 0, 'bandpass', 210, 1700),
+      ...arp('triangle', [293.66, 440, 659.25], 0.083, 0.33, 0.1),
     ],
     end: arp('triangle', [659, 523, 392, 262], 0.13, 0.35, 0.12, { lp: [3000, 600] }),
   };
@@ -61095,7 +61138,7 @@ globalThis.NEON_STORY_PLATES = {"s1.1":[{"data":"data:image/webp;base64,UklGRhIO
     return ac;
   }
   // 층 하나: 4ms에 크기 v → 끝에 0.0008까지 지수로 줄어든다. 필터도 시작 → 끝 지수. 끝나면 연결을 끊는다
-  function layer(L, t0) {
+  function layer(L, t0, dry) {
     const t = t0 + L.t,
       end = t + L.d,
       g = ac.createGain(),
@@ -61132,7 +61175,7 @@ globalThis.NEON_STORY_PLATES = {"s1.1":[{"data":"data:image/webp;base64,UklGRhIO
     nodes.push(g);
     head.connect(g);
     g.connect(bus);
-    g.connect(echo);
+    if (!dry) g.connect(echo);
     src.onended = () => {
       for (const node of nodes) node.disconnect();
     };
@@ -61161,10 +61204,12 @@ globalThis.NEON_STORY_PLATES = {"s1.1":[{"data":"data:image/webp;base64,UklGRhIO
       if (gap && last[id] !== undefined && now - last[id] < gap) return false;
       for (let i = active.length - 1; i >= 0; i--) if (active[i] <= now) active.splice(i, 1);
       if (active.length >= MIX.voices && MIX.skippable.includes(id)) return false;
+      const repeated = id === 'shoot' || id === 'kill';
+      if (repeated && now - last.solarLock < 0.32) return false;
       last[id] = now;
       const t0 = now + 0.01;
       let end = t0;
-      for (const L of list) end = Math.max(end, layer(L, t0));
+      for (const L of list) end = Math.max(end, layer(L, t0, repeated || id === 'solarLock'));
       active.push(end);
       return true;
     } catch {
@@ -61172,7 +61217,17 @@ globalThis.NEON_STORY_PLATES = {"s1.1":[{"data":"data:image/webp;base64,UklGRhIO
     }
   }
 
-  const api = { MIX, BANK, play, setVolume };
+  // 같은 조준 객체는 여러 프레임에 남으므로 처음 보일 때 한 번만 알린다.
+  let lastLock;
+  function newSolarLock(g) {
+    if (g.mode !== 'playing' || g.story?.goal.type !== 'prologue') return false;
+    const boss = g.enemies.find(e => e.id === g.story.bossId && e.storyPrologue && !e.dead);
+    if (boss?.tell?.k !== 'snapshot' || boss.tell === lastLock) return false;
+    lastLock = boss.tell;
+    return true;
+  }
+
+  const api = { MIX, BANK, play, setVolume, newSolarLock };
   root.NeonSfx = api;
   if (typeof module !== 'undefined') module.exports = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
@@ -69826,6 +69881,7 @@ const fxLevel = () =>
 function events() {
   const list = g.drain();
   renderer.events(list, fxLevel());
+  if (NeonSfx.newSolarLock(g)) sfx('solarLock');
   for (const e of list) {
     // 월드 판은 레벨업 창이 없다(필드 스킬, R-120)
     const manualLevel = e.type === 'level' && !autoEnabled() && !g.world;
@@ -69843,7 +69899,7 @@ function events() {
       ['dash', 'nova', 'hurt', 'kill', 'end', 'shoot', 'stage', 'bossdown', 'hazard'].includes(e.type) ||
       manualLevel
     )
-      sfx(e.type);
+      sfx(e.type === 'end' && g.story?.outcome === 'success' ? 'returnSignal' : e.type);
     // 진동(R-055): 피격(보호막이 다 막아도) · 레벨업 창(AUTO가 아닐 때)
     if (e.type === 'hurt') vibrate(T.ui.vibe.hurt);
     if (manualLevel) vibrate(T.ui.vibe.level);
