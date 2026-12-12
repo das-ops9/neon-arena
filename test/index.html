@@ -14437,28 +14437,30 @@ body[data-fx='low'] .runway.is-teaching .runway-step {
 .is-home-prologue #home-stage .st-frame[data-frame='base'] {
   visibility: hidden;
 }
-.is-home-prologue #home-stage::before,
-.is-home-prologue #home-stage::after {
+.launch-dock {
   position: absolute;
-  z-index: -1;
-  content: '';
   pointer-events: none;
+  inset: 4% 0 auto;
+  width: 100%;
+  height: 88%;
+  z-index: -1;
 }
-.is-home-prologue #home-stage::before {
-  inset: 10px 8px 22px 26%;
-  background:
-    linear-gradient(var(--terminal-seam), var(--terminal-seam)) 100% 0 / 44% 1px no-repeat,
-    linear-gradient(var(--terminal-seam), var(--terminal-seam)) 0 100% / 28% 1px no-repeat,
-    linear-gradient(140deg, var(--terminal-steel), var(--terminal-night) 62%);
-  clip-path: polygon(0 18%, 15% 0, 100% 0, 100% 58%, 74% 100%, 0 100%);
+.dock-jaw {
+  transition: transform 140ms var(--ease);
 }
-.is-home-prologue #home-stage::after {
-  inset: 25px 11% 34px 33%;
-  border: 1px solid var(--terminal-seam);
-  border-top-width: 0;
-  border-right-width: 0;
-  border-radius: 0 0 48% 24%;
-  transform: skewX(-14deg);
+.is-home-prologue:has(#runway.is-ready) .dock-jaw {
+  transform: translateY(-15px);
+}
+.is-home-prologue:has(#runway.is-ready) .dock-jaw:last-child {
+  transform: translateY(15px);
+}
+@media (prefers-reduced-motion: reduce) {
+  .dock-jaw {
+    transition: none;
+  }
+}
+body[data-fx='low'] .dock-jaw {
+  transition: none;
 }
 .is-home-prologue #home-stage .st-head {
   inset-inline-start: 0;
@@ -15030,6 +15032,41 @@ body[data-fx='low'] .runway.is-teaching .runway-step {
   font-weight: var(--fw-3);
 }
 
+/* 귀환을 확인한 무전만 두 등으로 서명한다. */
+.escort-reply {
+  display: inline-block;
+  width: 12px;
+  height: 0.7em;
+  border-inline: 3px solid var(--cyan);
+  margin-inline-end: 7px;
+  transform: skew(-14deg);
+}
+/* 점수와 기체를 겹치지 않는다. 전투 등급과 같은 행에 그 판의 기체를 붙인다. */
+#result .result-hero:not(:has(.shadow-chip:not([hidden]), .sc-chip:not([hidden]))) .result-craft {
+  grid-row: 1;
+  width: min(29%, 119px);
+  margin: 0;
+}
+#result .result-hero:not(:has(.shadow-chip:not([hidden]), .sc-chip:not([hidden]))) .cos-stage-art {
+  opacity: 0.8;
+}
+#result .result-hero:not(:has(.shadow-chip:not([hidden]), .sc-chip:not([hidden]))) .result-craft-name {
+  width: auto;
+  margin: 0;
+  justify-self: center;
+}
+#result-world .w-res-l1 {
+  flex-wrap: wrap;
+  border-inline-start: 4px double var(--world);
+  padding-inline-start: 7px;
+}
+#result-world .w-res-l1.is-practice {
+  border-inline-start: 4px dotted var(--muted);
+}
+#result-world .w-res-l1.is-practice span {
+  color: var(--ink-2);
+}
+
     </style>
   </head>
   <body data-mode="title">
@@ -15068,7 +15105,7 @@ body[data-fx='low'] .runway.is-teaching .runway-step {
     </section>
     <!-- 저장소 이름 접미사(시험 경로)는 오프닝 판단이 쓰므로 여기서 먼저 정한다 -->
     <script>
-      globalThis.NEON_NS = "-test"; globalThis.NEON_API = "https://neon-arena-api-test.neonarena-play.workers.dev"; globalThis.NEON_BUILD = "286ce09";
+      globalThis.NEON_NS = "-test"; globalThis.NEON_API = "https://neon-arena-api-test.neonarena-play.workers.dev"; globalThis.NEON_BUILD = "2e87eb5";
     </script>
     <script>
       // 오프닝(R-058 · R-166): 앱을 열 때마다(새로고침 포함, 편집장 피드백) 인트로 화면 위 약 2초(시간표는 ui.css).
@@ -50912,13 +50949,20 @@ globalThis.NEON_STORY_PLATES = {"s1.1":[{"data":"data:image/webp;base64,UklGRhIO
               ship.tell ? 1 : 0.48,
             );
           }
-          if (ship.flash)
-            line(
-              [ship.x, ship.y, ship.x + dx * cover.reach, ship.y + dy * cover.reach],
-              0xffffff,
-              cover.width,
-              ship.flash / cover.flash,
-            );
+          if (ship.flash) {
+            // 두 포신의 바깥선이 실제 폭과 끝을 표시한다. 중앙은 적탄이 비치도록 비운다.
+            const power = ship.flash / cover.flash;
+            const point = (distance, offset) => [
+              ship.x + dx * distance - dy * offset,
+              ship.y + dy * distance + dx * offset,
+            ];
+            line([...point(0, 0), ...point(cover.reach, 0)], color, cover.width, 0.16 * power);
+            for (const side of [-1, 1]) {
+              const edge = side * (cover.width / 2 - 1.5);
+              line([...point(0, edge), ...point(cover.reach, edge)], 0xe7fffb, 3, power);
+              line([...point(3, side * 4), ...point(26, edge), ...point(56, edge)], 0xffffff, 3, power);
+            }
+          }
         }
       }
       if (s.goal.escort) {
@@ -52771,11 +52815,28 @@ globalThis.NEON_STORY_PLATES = {"s1.1":[{"data":"data:image/webp;base64,UklGRhIO
       '</span>'
     );
   }
+  // 첫 출격의 열린 접안대. 기체와 치장은 기존 미리보기 한 곳에서만 그린다.
+  function launchDock() {
+    return (
+      '<svg class="launch-dock" viewBox="0 0 352 180" preserveAspectRatio="none" aria-hidden="true" focusable="false">' +
+      '<path fill="#101c26" d="M14 101V68L73 12H312L335 35H181L151 65V126L177 152H314L288 174H85Z"/>' +
+      '<path fill="#223542" d="M29 95V71L79 20H282L265 34H163L129 68V117L165 153H245L235 165H98Z"/>' +
+      '<path fill="#354a55" d="M79 20H282L276 25H82L39 68H31ZM129 117L165 153H242L239 157H163L126 120Z"/>' +
+      '<path fill="none" stroke="#08131c" stroke-width="6" d="M80 34H141L113 62V126M53 100L101 149H139"/>' +
+      '<path fill="#09141d" d="M61 75L90 46H104V122H90L61 93Z"/>' +
+      '<path fill="none" stroke="#54646b" stroke-width="2" d="M75 83H99M81 90H99M88 97H99M176 27H203M211 27H217M274 158H291"/>' +
+      '<path fill="none" stroke="#293e48" stroke-dasharray="11 6" stroke-width="2" d="M261 93H346"/>' +
+      '<g class="dock-jaw"><path fill="#304551" d="M152 36H271L250 57H177Z"/><path fill="#95abae" d="M169 49H254L249 54H175Z"/><path fill="#b9e6db" d="M241 45H253L249 49H237Z"/></g>' +
+      '<g class="dock-jaw"><path fill="#273e49" d="M156 151H290L263 128H179Z"/><path fill="#829ba1" d="M178 131H264L269 136H173Z"/><path fill="#b9e6db" d="M251 136H263L267 140H255Z"/></g></svg>'
+    );
+  }
+
   function homeStage(info) {
     const paint = info.look?.paint || null;
     return (
       homeBackdrop(info.effectLevel || 0, info.shine) +
       (info.frame || '') +
+      (info.prologue ? launchDock() : '') +
       '<span class="st-head"><span class="st-name">' +
       esc(T.craftName(info.craft)) +
       '</span><span class="st-paint" style="--pc:var(--paint-' +
@@ -57071,7 +57132,9 @@ globalThis.NEON_STORY_PLATES = {"s1.1":[{"data":"data:image/webp;base64,UklGRhIO
       chips.push(chip(R.chipTries, w.try ? TW.tryText(w.try) : R.tries(dayInfo.attempts)));
     }
     return (
-      '<p class="w-res-l1"><span>' +
+      '<p class="w-res-l1' +
+      (w.kind === 'practice' ? ' is-practice' : '') +
+      '"><span>WORLD · ' +
       esc(
         w.kind === 'daily'
           ? R.dailyHead(w.week)
@@ -58199,7 +58262,10 @@ globalThis.NEON_STORY_PLATES = {"s1.1":[{"data":"data:image/webp;base64,UklGRhIO
       talk =
         !pending && (!replay || success)
           ? '<p class="story-talk">' +
-            (firstReturn ? '<span class="story-talk-speaker">' : '') +
+            (firstReturn
+              ? '<span class="story-talk-speaker">' +
+                (flight?.escortArrived ? '<i class="escort-reply" aria-hidden="true"></i>' : '')
+              : '') +
             (!success
               ? ST.mio
               : ['s3.1', 's3.6', 's4.1', 's4.8'].includes(state.ctx.mission)
@@ -58713,8 +58779,8 @@ globalThis.NEON_STORY_PLATES = {"s1.1":[{"data":"data:image/webp;base64,UklGRhIO
           rev: 0.5,
           dly: 0.4,
           bars: {
-            1: '. . D4 - A4 E5 - -',
-            2: 'C#5 - B4 - . . . .',
+            1: '. . . . A4 - E4 -',
+            2: '. F#4 - . D4 - . .',
             5: '. A3 E4 - B4 - . .',
             6: 'A4 - - . F#4 - E4 -',
             9: 'D4 - A4 E5 - - . .',
@@ -58735,7 +58801,7 @@ globalThis.NEON_STORY_PLATES = {"s1.1":[{"data":"data:image/webp;base64,UklGRhIO
       },
     },
     // 궤도 귀환. 타이틀과 기지의 D–A–E를 단조의 엇박으로 옮긴다.
-    // 5~8마디는 베이스 응답, 9마디는 높은 변주, 13~14마디는 하프타임으로 숨을 둔다.
+    // 첫 박은 킥과 베이스, 5~8마디는 베이스 응답, 9마디는 발진 음형, 13~14마디는 하프타임으로 숨을 둔다.
     'battle-v2': {
       bpm: 128,
       bars: 16,
@@ -58855,13 +58921,13 @@ globalThis.NEON_STORY_PLATES = {"s1.1":[{"data":"data:image/webp;base64,UklGRhIO
           rev: 0.2,
           dly: 0.25,
           bars: {
-            1: 'D4 - A4 E5 - . D5 A4',
+            1: '. . . A4 - . E5 D5',
             2: '. F4 - . G4 A4 - .',
             3: 'C4 - G4 D5 - C5 A4 -',
             4: '. . G4 - E4 - . .',
             7: '. . F4 G4 A4 - . .',
             8: 'E4 - C#4 - . . . .',
-            9: 'A4 - D5 E5 - . F5 E5',
+            9: 'D4 - A4 E5 - . F5 E5',
             10: 'D5 - . A4 . F4 G4 -',
             11: 'C5 - A4 . G4 F4 - .',
             12: 'E4 - . . . . . .',
@@ -61050,6 +61116,17 @@ globalThis.NEON_STORY_PLATES = {"s1.1":[{"data":"data:image/webp;base64,UklGRhIO
     ],
     upgrade: arp('square', [784, 1175, 1568], 0.06, 0.14, 0.06, { lp: [5000, 2000] }),
     coin: arp('square', [1319, 1976], 0.055, 0.16, 0.06, { lp: [7000, 3000] }),
+    // 함선의 짧은 두 포신, 적 현측의 거친 하강. 시설이나 플레이어 능력과 분리한다.
+    coverFire: [
+      o('triangle', 330, 92, 0.21, 0.16),
+      n(0.085, 0.105, 0, 'bandpass', 1450, 620, 1.6),
+      o('sine', 495, 410, 0.17, 0.075, 0.054),
+    ],
+    broadside: [
+      n(0.245, 0.14, 0, 'bandpass', 3200, 360, 1.2),
+      o('sawtooth', 485, 115, 0.18, 0.058, 0, { lp: [1900, 500] }),
+    ],
+    disengage: [o('triangle', 294, 220, 0.17, 0.08)],
     gateLatch: [o('triangle', 180, 104, 0.16, 0.11), o('sine', 490, 620, 0.23, 0.08, 0.15)],
     gateSnap: [n(0.12, 0.13, 0.04, 'bandpass', 1300, 600), o('triangle', 360, 180, 0.19, 0.09, 0.04)],
     gateSignal: [o('sine', 670, 710, 0.16, 0.11), o('sine', 670, 710, 0.16, 0.11, 0.42)],
@@ -61227,7 +61304,17 @@ globalThis.NEON_STORY_PLATES = {"s1.1":[{"data":"data:image/webp;base64,UklGRhIO
     return true;
   }
 
-  const api = { MIX, BANK, play, setVolume, newSolarLock };
+  // 종료는 저장·순위 등록과 무관하다. 월드 연습 종료와 자발적 이탈은 짧게 닫는다.
+  function eventCue(e, g) {
+    if (e.type === 'story_cover_fire') return 'coverFire';
+    if (e.type === 'story_broadside_fire') return 'broadside';
+    if (e.type !== 'end') return e.type;
+    if (g.story?.outcome === 'success') return 'returnSignal';
+    if (e.reason === 'retired' || g.world?.kind === 'practice') return 'disengage';
+    return 'end';
+  }
+
+  const api = { MIX, BANK, play, setVolume, newSolarLock, eventCue };
   root.NeonSfx = api;
   if (typeof module !== 'undefined') module.exports = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
@@ -64427,6 +64514,7 @@ function renderHome(w = wallet()) {
     effectLevel = preview.level ?? V.homeEffectLevel(topScore),
     shine = preview.shine ?? p.unlockedModes.includes('insane'),
     stage = V.homeStage({
+      prologue,
       craft: selected,
       look: { ...cos, paint: w.wear[selected] },
       frame: '<span class="st-frame" aria-hidden="true"></span>',
@@ -69431,8 +69519,7 @@ function events() {
     if (e.type === 'story_gate_release') sfx(e.method === 'cover' ? 'gateSnap' : 'gateLatch');
     if (e.type === 'story_gate_signal') sfx('gateSignal');
     if (e.type === 'story_junction') sfx('gateLatch');
-    if (e.type === 'story_cover_fire') sfx('nova');
-    if (e.type === 'story_broadside_fire') sfx('gateSnap');
+    if (e.type === 'story_cover_fire' || e.type === 'story_broadside_fire') sfx(NeonSfx.eventCue(e, g));
     if (e.type === 'story_escort_link') sfx('escortLink');
     if (e.type === 'story_point' && g.story?.goal.relaySites)
       sfx(e.points === g.story.goal.points ? 'escortLink' : 'upgrade');
@@ -69440,7 +69527,7 @@ function events() {
       ['dash', 'nova', 'hurt', 'kill', 'end', 'shoot', 'stage', 'bossdown', 'hazard'].includes(e.type) ||
       manualLevel
     )
-      sfx(e.type === 'end' && g.story?.outcome === 'success' ? 'returnSignal' : e.type);
+      sfx(NeonSfx.eventCue(e, g));
     // 진동(R-055): 피격(보호막이 다 막아도) · 레벨업 창(AUTO가 아닐 때)
     if (e.type === 'hurt') vibrate(T.ui.vibe.hurt);
     if (manualLevel) vibrate(T.ui.vibe.level);

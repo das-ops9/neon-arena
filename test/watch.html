@@ -22262,13 +22262,20 @@ globalThis.NEON_STORY_PLATES = {"s1.1":[{"data":"data:image/webp;base64,UklGRhIO
               ship.tell ? 1 : 0.48,
             );
           }
-          if (ship.flash)
-            line(
-              [ship.x, ship.y, ship.x + dx * cover.reach, ship.y + dy * cover.reach],
-              0xffffff,
-              cover.width,
-              ship.flash / cover.flash,
-            );
+          if (ship.flash) {
+            // 두 포신의 바깥선이 실제 폭과 끝을 표시한다. 중앙은 적탄이 비치도록 비운다.
+            const power = ship.flash / cover.flash;
+            const point = (distance, offset) => [
+              ship.x + dx * distance - dy * offset,
+              ship.y + dy * distance + dx * offset,
+            ];
+            line([...point(0, 0), ...point(cover.reach, 0)], color, cover.width, 0.16 * power);
+            for (const side of [-1, 1]) {
+              const edge = side * (cover.width / 2 - 1.5);
+              line([...point(0, edge), ...point(cover.reach, edge)], 0xe7fffb, 3, power);
+              line([...point(3, side * 4), ...point(26, edge), ...point(56, edge)], 0xffffff, 3, power);
+            }
+          }
         }
       }
       if (s.goal.escort) {
