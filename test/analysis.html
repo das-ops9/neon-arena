@@ -7071,6 +7071,8 @@ return Plotly;
       blue: coinB + '은 성장 탭에서 스킬을 사는 데 씁니다',
     },
     // 첫 전투 할 일 칩(H-TASK): 키 = 칩 id(이동 · STAGE · 대시)
+    railExit: '레일 종료',
+    railBoss: '보스 호출',
     chips: { move: '끌어서 이동', stage: stage.upper + ' 올리기', dash: abilities.dash },
     again: '팁 다시 보기',
     againDone: '다음 전투부터',
@@ -7153,8 +7155,10 @@ return Plotly;
     // 손으로 올린 STAGE(배율 숫자는 뺀다): boss = 'now'(이 Stage가 보스) · 'next'(다음이 보스) · ''
     stage: {
       sec: 4,
-      text: (s, boss) =>
-        stageLabel(s) + (boss === 'now' ? ' · 보스 등장' : boss === 'next' ? ' · 다음 보스' : ''),
+      text: (s, boss, manualBoss = false) =>
+        manualBoss
+          ? '직접 올린 ' + stageLabel(s) + ' · 보스 호출'
+          : stageLabel(s) + (boss === 'now' ? ' · 보스 등장' : boss === 'next' ? ' · 다음 보스' : ''),
     },
     // AUTO 결과: n = 고른 스킬 수, gold = 자동 G 습득으로 받은 G(R-025), blue = 그중 B 코인 칸으로 받은 B(R-043)
     auto: {
@@ -11612,6 +11616,9 @@ return Plotly;
         chipHelios: 'HELIOS',
         chipToday: '오늘 최고',
         chipDay: '그날 최고',
+        chipWeek: '해당 주 최고',
+        first: '이 기기 최고',
+        difference: n => (n ? '최고까지 ' + num(n) + '점' : '최고와 같은 점수'),
         chipTries: '시도',
         tries: n => n + '회',
         best: '이번 주 최고',
@@ -12877,7 +12884,20 @@ return Plotly;
     pauseDetail: '목표 · 전투 상세',
     moveTip: '빈 화면을 끌어 이동',
     dashTip: '위험할 때 대시',
+    growthTip: '위험할 때 대시 · 강화를 골라 성장',
     hint: (goal, s, stage = 1) => {
+      if (s.mission === 's1.1' && goal.escort && !s.escortArrived) {
+        if (s.escortApproaching) return '귀환선 접근 중';
+        if (s.covering) return '함포 엄호 중 · 잠시 대기';
+        return (
+          {
+            dash: '대시 뒤 다시 합류',
+            'out-of-range': '귀환선에 가까이',
+            traffic: '길이 열릴 때까지 대기',
+            hazard: '위험이 지나면 다시 이동',
+          }[s.escortWait] || '귀환선과 함께 이동'
+        );
+      }
       if (goal.escort && !s.escortArrived && s.time < 20)
         return s.escortApproaching
           ? '귀환선 접근 중'
@@ -12939,7 +12959,7 @@ return Plotly;
       return s.time < 20
         ? '빈 화면을 끌어 이동 · 사격은 자동'
         : s.time < 40
-          ? '위험할 때 대시 · 강화를 골라 성장'
+          ? api.story.growthTip
           : '귀환 신호가 가까워지고 있어요';
     },
   };

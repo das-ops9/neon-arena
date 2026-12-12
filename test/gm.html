@@ -14611,6 +14611,50 @@ body[data-fx='low'] .dock-jaw {
   opacity: 0.7;
 }
 
+/* Easy 첫 레일. 할 일 세 칸이 쓰던 줄을 승격 버튼 아래 두 단계로 읽는다. */
+.hud-tasks.has-rail {
+  justify-content: start;
+  margin-inline: 0;
+}
+.hud-tasks.has-rail .task:not([data-task='move']) {
+  display: none;
+}
+.hud-tasks.has-rail .task[data-task='move'] {
+  order: 1;
+  margin-inline-start: 6px;
+}
+.rail-preview,
+.rail-preview span {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.rail-preview {
+  padding: 3px 12px 3px 6px;
+  border-inline-start: 2px solid var(--gold);
+  color: var(--ink);
+  background: var(--bg);
+  font-size: min(var(--fs-xs), 14px);
+}
+.rail-preview b {
+  font-size: 16px;
+  color: var(--gold);
+}
+.rail-preview span + span::before {
+  content: '';
+  width: 20px;
+  border-top: 1px solid var(--muted);
+}
+
+.w-res-chips .w-gap b {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  font-size: var(--fs-xs);
+}
+.w-res-chips:has(.w-gap) > span:first-child {
+  border-inline-start: 2px solid var(--ink-2);
+}
+
 /* Hangar, growth and World Daily have different jobs, but share the flight console's active color. */
 .hg .mode-dock {
   isolation: isolate;
@@ -15105,7 +15149,7 @@ body[data-fx='low'] .dock-jaw {
     </section>
     <!-- 저장소 이름 접미사(시험 경로)는 오프닝 판단이 쓰므로 여기서 먼저 정한다 -->
     <script>
-      globalThis.NEON_NS = "-test-gm"; globalThis.NEON_HEADERS = { "X-Neon-Gm": "1" }; globalThis.NEON_API = "https://neon-arena-api-test.neonarena-play.workers.dev"; globalThis.NEON_BUILD = "2e87eb5";
+      globalThis.NEON_NS = "-test-gm"; globalThis.NEON_HEADERS = { "X-Neon-Gm": "1" }; globalThis.NEON_API = "https://neon-arena-api-test.neonarena-play.workers.dev"; globalThis.NEON_BUILD = "afbfd7d";
     </script>
     <script>
       // 오프닝(R-058 · R-166): 앱을 열 때마다(새로고침 포함, 편집장 피드백) 인트로 화면 위 약 2초(시간표는 ui.css).
@@ -25726,6 +25770,8 @@ fn rand(co: vec2<f32>, seed: f32) -> f32
       blue: coinB + '은 성장 탭에서 스킬을 사는 데 씁니다',
     },
     // 첫 전투 할 일 칩(H-TASK): 키 = 칩 id(이동 · STAGE · 대시)
+    railExit: '레일 종료',
+    railBoss: '보스 호출',
     chips: { move: '끌어서 이동', stage: stage.upper + ' 올리기', dash: abilities.dash },
     again: '팁 다시 보기',
     againDone: '다음 전투부터',
@@ -25808,8 +25854,10 @@ fn rand(co: vec2<f32>, seed: f32) -> f32
     // 손으로 올린 STAGE(배율 숫자는 뺀다): boss = 'now'(이 Stage가 보스) · 'next'(다음이 보스) · ''
     stage: {
       sec: 4,
-      text: (s, boss) =>
-        stageLabel(s) + (boss === 'now' ? ' · 보스 등장' : boss === 'next' ? ' · 다음 보스' : ''),
+      text: (s, boss, manualBoss = false) =>
+        manualBoss
+          ? '직접 올린 ' + stageLabel(s) + ' · 보스 호출'
+          : stageLabel(s) + (boss === 'now' ? ' · 보스 등장' : boss === 'next' ? ' · 다음 보스' : ''),
     },
     // AUTO 결과: n = 고른 스킬 수, gold = 자동 G 습득으로 받은 G(R-025), blue = 그중 B 코인 칸으로 받은 B(R-043)
     auto: {
@@ -30267,6 +30315,9 @@ fn rand(co: vec2<f32>, seed: f32) -> f32
         chipHelios: 'HELIOS',
         chipToday: '오늘 최고',
         chipDay: '그날 최고',
+        chipWeek: '해당 주 최고',
+        first: '이 기기 최고',
+        difference: n => (n ? '최고까지 ' + num(n) + '점' : '최고와 같은 점수'),
         chipTries: '시도',
         tries: n => n + '회',
         best: '이번 주 최고',
@@ -31532,7 +31583,20 @@ fn rand(co: vec2<f32>, seed: f32) -> f32
     pauseDetail: '목표 · 전투 상세',
     moveTip: '빈 화면을 끌어 이동',
     dashTip: '위험할 때 대시',
+    growthTip: '위험할 때 대시 · 강화를 골라 성장',
     hint: (goal, s, stage = 1) => {
+      if (s.mission === 's1.1' && goal.escort && !s.escortArrived) {
+        if (s.escortApproaching) return '귀환선 접근 중';
+        if (s.covering) return '함포 엄호 중 · 잠시 대기';
+        return (
+          {
+            dash: '대시 뒤 다시 합류',
+            'out-of-range': '귀환선에 가까이',
+            traffic: '길이 열릴 때까지 대기',
+            hazard: '위험이 지나면 다시 이동',
+          }[s.escortWait] || '귀환선과 함께 이동'
+        );
+      }
       if (goal.escort && !s.escortArrived && s.time < 20)
         return s.escortApproaching
           ? '귀환선 접근 중'
@@ -31594,7 +31658,7 @@ fn rand(co: vec2<f32>, seed: f32) -> f32
       return s.time < 20
         ? '빈 화면을 끌어 이동 · 사격은 자동'
         : s.time < 40
-          ? '위험할 때 대시 · 강화를 골라 성장'
+          ? api.story.growthTip
           : '귀환 신호가 가까워지고 있어요';
     },
   };
@@ -47550,6 +47614,97 @@ globalThis.NEON_STORY_PLATES = {"s1.1":[{"data":"data:image/webp;base64,UklGRhIO
       }
       return cue;
     }
+    // 실드 전용 안내가 우선이다. 나머지는 시야 안에 있는 회수 가능한 패 하나만 읽는다.
+    worldPickupCue(g, pref) {
+      if (
+        !pref.worldPickup ||
+        pref.frozen ||
+        g.mode !== 'playing' ||
+        !g.world ||
+        g.gmx ||
+        !g.items.length ||
+        g.dying ||
+        g.items.length > 32
+      )
+        return null;
+      const z = this.zoom,
+        [safeT, safeR, safeB, safeL] = this.cueSafe || [0, 0, 0, 0],
+        half = (FX.world.item.box * (1 + FX.world.item.breathe)) / 2,
+        top = safeT + Math.min(175, this.height * 0.31),
+        bottom = this.height - safeB - Math.min(166, this.height * 0.27);
+      let near = Infinity,
+        cue = null;
+      for (const it of g.items) {
+        if (!it.n || g.defenseFull(it.sk)) continue;
+        const dx = it.x - g.p.x,
+          dy = it.y - g.p.y,
+          d = dx * dx + dy * dy;
+        if (d >= near) continue;
+        const x = (it.x - this.cam.x) * z + this.width / 2,
+          y = (it.y - this.cam.y) * z + this.height / 2,
+          inset =
+            Math.max(
+              half * z,
+              ((it.sk === 'shield' ? root.NeonTerms.world.shieldPickup : root.NeonTerms.skillName(it.sk))
+                .length *
+                SHIELD_CUE_FONT) /
+                2,
+            ) + 10;
+        if (
+          x < safeL + inset ||
+          x > this.width - safeR - inset ||
+          y - half * z < top ||
+          y + half * z + SHIELD_CUE_GAP + SHIELD_CUE_FONT + 6 > bottom
+        )
+          continue;
+        cue = it;
+        near = d;
+      }
+      return cue;
+    }
+    // 조준선이 살아 있거나 이름 자리에 피할 대상이 있으면 패 자체만 남긴다.
+    clearPickupLabel(g, it) {
+      if (!it || g.dying) return null;
+      const z = this.zoom,
+        y =
+          it.y +
+          (FX.world.item.box * (1 + FX.world.item.breathe)) / 2 +
+          (SHIELD_CUE_GAP + SHIELD_CUE_FONT / 2) / z,
+        overlaps = (v, r) => Math.abs(v.x - it.x) < r + 68 / z && Math.abs(v.y - y) < r + 16 / z;
+      if (
+        overlaps(g.p, g.p.r) ||
+        g.hostiles.some(b => overlaps(b, 10)) ||
+        g.enemies.some(
+          e => !e.dead && (e.tell || e.ray || (e.kind === 'lancer' && e.ws === 1) || overlaps(e, e.r)),
+        ) ||
+        g.hazards.some(h => overlaps(h, h.r)) ||
+        g.items.some(other => other !== it && overlaps(other, FX.world.item.box / 2))
+      )
+        return null;
+      return it;
+    }
+    // 마름모 아래 두 변을 한 번 더 받아 이름과 패의 짝을 고정한다.
+    pickupEdge(it, c) {
+      if (!it || it.sk === 'shield') return;
+      const d = WB.drop.r * 1.41 + 5 / this.zoom,
+        x = it.x,
+        y = it.y + d,
+        w = d * 0.56;
+      if (c) {
+        c.save();
+        c.strokeStyle = this.css.spark;
+        c.lineWidth = 1.5 / this.zoom;
+        c.beginPath();
+        c.moveTo(x - w, y - w);
+        c.lineTo(x, y);
+        c.lineTo(x + w, y - w);
+        c.stroke();
+        c.restore();
+      } else
+        this.floor
+          .poly([x - w, y - w, x, y, x + w, y - w], false)
+          .stroke({ color: this.pal.spark, width: 1.5 / this.zoom });
+    }
     worldShieldCueLabel(it, c) {
       if (!it) {
         if (!c) this.hideTexts('worldShieldCue', 0);
@@ -47557,7 +47712,7 @@ globalThis.NEON_STORY_PLATES = {"s1.1":[{"data":"data:image/webp;base64,UklGRhIO
       }
       const z = this.zoom,
         y = it.y + (FX.world.item.box * (1 + FX.world.item.breathe)) / 2 + SHIELD_CUE_GAP / z,
-        text = root.NeonTerms.world.shieldPickup;
+        text = it.sk === 'shield' ? root.NeonTerms.world.shieldPickup : root.NeonTerms.skillName(it.sk);
       if (c) {
         c.save();
         c.globalAlpha = 1;
@@ -47589,6 +47744,7 @@ globalThis.NEON_STORY_PLATES = {"s1.1":[{"data":"data:image/webp;base64,UklGRhIO
           list.push(label);
         }
         const label = list[0];
+        if (label.text !== text) label.text = text;
         label.scale.set(1 / z);
         label.position.set(it.x, y);
         label.visible = true;
@@ -48491,7 +48647,10 @@ globalThis.NEON_STORY_PLATES = {"s1.1":[{"data":"data:image/webp;base64,UklGRhIO
         this.ghost.aim ??= g.p.aim;
         if ((this.ghost.t += dt) >= FX.shadowClone.life || !pref.motion) this.ghost = null;
       }
-      const shieldCue = this.worldShieldCue(g, pref);
+      const pickupCue = this.clearPickupLabel(
+        g,
+        this.worldShieldCue(g, pref) || this.worldPickupCue(g, pref),
+      );
       if (this.mode === '2d') {
         if (this.look.trail)
           this.trailFrame(
@@ -48499,7 +48658,7 @@ globalThis.NEON_STORY_PLATES = {"s1.1":[{"data":"data:image/webp;base64,UklGRhIO
             this.blender ? this.cosDelta : dt,
             FX.cos.points[pref.level] || FX.cos.points.rich,
           );
-        this.fallback(g, pref.motion, pref.soloGrowth && !pref.frozen, shieldCue, pref.level);
+        this.fallback(g, pref.motion, pref.soloGrowth && !pref.frozen, pickupCue, pref.level);
         return;
       }
       // 흔들림: 피격 · 충격파 때 세기가 남은 시간만큼 줄어든다(화면 px). 엔진 g.shake는 쓰지 않는다
@@ -48638,7 +48797,8 @@ globalThis.NEON_STORY_PLATES = {"s1.1":[{"data":"data:image/webp;base64,UklGRhIO
       }
       this.hideTexts('itemNums', k);
       this.hideAfter('items', j);
-      this.worldShieldCueLabel(shieldCue);
+      this.pickupEdge(pickupCue);
+      this.worldShieldCueLabel(pickupCue);
       j = 0;
       let lz = 0,
         finalHelios = 0;
@@ -50994,6 +51154,28 @@ globalThis.NEON_STORY_PLATES = {"s1.1":[{"data":"data:image/webp;base64,UklGRhIO
               arc(x, y, ship.r, 0, Math.PI * 2, moving ? 2 : 1, moving ? 0.7 : 0.38);
             const next = s.markers[s.escortApproaching ? 0 : s.escortSegments + 1];
             const heading = departure ? s.introConvoy.heading : Math.atan2(next.y - ship.y, next.x - ship.x);
+            // 1-1 동행. 기체와 선체 사이를 잇는 축의 양옆에만 엄호 범위를 짚는다.
+            // 함포 조준·발사 중에는 이동이 멎으며, 선체 뒤의 엄호 유도 표식과도 겹치지 않는다.
+            if (
+              s.firstCover &&
+              !s.escortApproaching &&
+              moving &&
+              !ship.tell &&
+              !ship.flash &&
+              s.escortDistance > 0 &&
+              Math.hypot(g.p.x - x, g.p.y - y) <= ship.r &&
+              !(ship.linked && !ship.reload)
+            ) {
+              const axis =
+                  Math.hypot(g.p.x - x, g.p.y - y) > g.p.r ? Math.atan2(g.p.y - y, g.p.x - x) : heading,
+                dx = Math.cos(axis),
+                dy = Math.sin(axis);
+              for (const side of [-1, 1]) {
+                const at = (along, r) => [x + along * dx - side * r * dy, y + along * dy + side * r * dx];
+                line([...at(-22, ship.r - 3), ...at(9, ship.r), ...at(21, ship.r - 5)], 0xe3ddc9, 4, 0.92);
+                line([...at(-18, ship.r - 10), ...at(-4, ship.r - 9)], white, 2.5, 0.75);
+              }
+            }
             transport(
               x,
               y,
@@ -51267,7 +51449,7 @@ globalThis.NEON_STORY_PLATES = {"s1.1":[{"data":"data:image/webp;base64,UklGRhIO
       }
       if (c) c.lineWidth = 0.6;
     }
-    fallback(g, motion, soloGrowth, shieldCue, level) {
+    fallback(g, motion, soloGrowth, pickupCue, level) {
       const c = this.ctx,
         S = this.css,
         r = this.canvas.width / this.width;
@@ -51318,10 +51500,10 @@ globalThis.NEON_STORY_PLATES = {"s1.1":[{"data":"data:image/webp;base64,UklGRhIO
           const lock = g.defenseFull(it.sk);
           c.strokeStyle = lock ? S.itemLock : hex(this.sk[it.sk] ?? this.pal.spark);
           c.globalAlpha = lock ? FX.world.item.lock : 1;
-          if (it === shieldCue && this.itemImg.shield) {
-            // WebGL의 기존 실드 아이콘을 기본 그래픽에서도 같은 패에 쓴다.
+          if (it === pickupCue && this.itemImg[it.sk]) {
+            // WebGL의 기존 스킬 아이콘을 기본 그래픽에서도 같은 패에 쓴다.
             const size = FX.world.item.box;
-            c.drawImage(this.itemImg.shield, it.x - size / 2, it.y - size / 2, size, size);
+            c.drawImage(this.itemImg[it.sk], it.x - size / 2, it.y - size / 2, size, size);
             continue;
           }
           c.beginPath();
@@ -51335,7 +51517,8 @@ globalThis.NEON_STORY_PLATES = {"s1.1":[{"data":"data:image/webp;base64,UklGRhIO
         c.globalAlpha = 1;
         c.lineWidth = 0.6;
       }
-      this.worldShieldCueLabel(shieldCue, c);
+      this.pickupEdge(pickupCue, c);
+      this.worldShieldCueLabel(pickupCue, c);
       const vx = (this.width / this.zoom) * 0.6 + 80,
         vy = (this.height / this.zoom) * 0.6 + 80;
       for (const e of g.enemies) {
@@ -57111,7 +57294,7 @@ globalThis.NEON_STORY_PLATES = {"s1.1":[{"data":"data:image/webp;base64,UklGRhIO
     return {
       attempts: [...attempts.values()].filter(x => x.world?.kind === 'daily' && x.world.week === period)
         .length,
-      best: root.NeonData.worldRank([...attempts.values()], period)[0] || r,
+      best: root.NeonData.worldRank([...attempts.values()], period)[0] || null,
       today: period === today,
     };
   }
@@ -57126,8 +57309,30 @@ globalThis.NEON_STORY_PLATES = {"s1.1":[{"data":"data:image/webp;base64,UklGRhIO
         chip(R.chipGot, num(w.got || 0) + '/' + num(w.drop || 0)),
         w.mode === 'boss' ? chip(R.chipHelios, num(w.hk || 0)) : chip(R.chipBoss, num(w.wb || 0)),
       ];
+    // 정산 뒤 같은 기간 이 기기 순위에 실제로 든 판만 비교한다.
+    const best =
+      dayInfo?.best?.world?.week === w.week &&
+      dayInfo?.best?.world?.kind === w.kind &&
+      ['retired', 'defeated'].includes(dayInfo.best.reason)
+        ? dayInfo.best
+        : null;
+    if (
+      place > 0 &&
+      (w.kind === 'daily' || w.kind === 'weekly') &&
+      best &&
+      (r.reason === 'defeated' || r.reason === 'retired') &&
+      best.score >= r.score
+    ) {
+      const label = w.kind === 'weekly' ? R.chipWeek : dayInfo.today ? R.chipToday : R.chipDay;
+      chips.unshift(
+        chip(label, num(best.score)),
+        '<span class="w-gap"><b>' +
+          esc(place === 1 ? R.first : R.difference(best.score - r.score)) +
+          '</b></span>',
+      );
+    } else if (w.kind === 'daily' && best)
+      chips.push(chip(dayInfo.today ? R.chipToday : R.chipDay, num(best.score)));
     if (w.kind === 'daily' && dayInfo) {
-      if (dayInfo.best) chips.push(chip(dayInfo.today ? R.chipToday : R.chipDay, num(dayInfo.best.score)));
       // 회차(R-158): 이 판이 그날 몇 번째(옛 기록은 그날 시도 수)
       chips.push(chip(R.chipTries, w.try ? TW.tryText(w.try) : R.tries(dayInfo.attempts)));
     }
@@ -61173,6 +61378,9 @@ globalThis.NEON_STORY_PLATES = {"s1.1":[{"data":"data:image/webp;base64,UklGRhIO
   // arp에 t0을 주면 그만큼 늦춰서 시작(샘플과 같음)
   for (const list of Object.values(BANK)) for (const L of list) if (L.t0) L.t += L.t0;
 
+  // 다음 스텝의 보스 경고에 자리를 남긴다. 승격 첫 음만, 반향 없이.
+  BANK.stageCall = [BANK.stage[0]];
+
   // ── 재생기 ──
   let ac = null,
     volume = 1,
@@ -61286,7 +61494,8 @@ globalThis.NEON_STORY_PLATES = {"s1.1":[{"data":"data:image/webp;base64,UklGRhIO
       last[id] = now;
       const t0 = now + 0.01;
       let end = t0;
-      for (const L of list) end = Math.max(end, layer(L, t0, repeated || id === 'solarLock'));
+      for (const L of list)
+        end = Math.max(end, layer(L, t0, repeated || id === 'solarLock' || id === 'stageCall'));
       active.push(end);
       return true;
     } catch {
@@ -61305,7 +61514,20 @@ globalThis.NEON_STORY_PLATES = {"s1.1":[{"data":"data:image/webp;base64,UklGRhIO
   }
 
   // 종료는 저장·순위 등록과 무관하다. 월드 연습 종료와 자발적 이탈은 짧게 닫는다.
-  function eventCue(e, g) {
+  function eventCue(e, g, bossAudible = false) {
+    if (
+      e.type === 'stage' &&
+      bossAudible &&
+      !e.auto &&
+      !e.final &&
+      !g.world &&
+      !g.story &&
+      g.launch?.type === 'normal' &&
+      g.bossWaves[0]?.originStage === e.to &&
+      g.bossWaves[0].remaining > 0 &&
+      g.bossWaves[0].alive === 0
+    )
+      return 'stageCall';
     if (e.type === 'story_cover_fire') return 'coverFire';
     if (e.type === 'story_broadside_fire') return 'broadside';
     if (e.type !== 'end') return e.type;
@@ -67479,7 +67701,7 @@ function renderPause() {
       ' · ' +
       T.msg.combo(g.combo) +
       ' · ' +
-      (storyMessage || T.story.moveTip + ' · ' + T.story.dashTip) +
+      (storyMessage || T.story.moveTip + ' · ' + (g.story.firstCover ? T.story.growthTip : T.story.dashTip)) +
       (g.lzLv
         ? ' · ' +
           NeonProgress.LASER_KINDS.map(k => T.laser.kinds[k] + ' ' + g.lzN[k]).join(' · ') +
@@ -68042,8 +68264,16 @@ function worldResultView(r, place = resultPlace, dayInfo = null) {
     $('result-world').innerHTML =
       (runOpeningPractice
         ? ''
-        : V.worldResult(r, place, dayInfo || (w.kind === 'daily' ? worldDayInfo(w.week) : null))) +
-      (openingResult ? V.worldOpening(openingResult) : '');
+        : V.worldResult(
+            r,
+            place,
+            dayInfo ||
+              (w.kind === 'daily'
+                ? worldDayInfo(w.week)
+                : w.kind === 'weekly' && place
+                  ? { best: NeonData.worldRank(worldRecs, w.week)[0] }
+                  : null),
+          )) + (openingResult ? V.worldOpening(openingResult) : '');
   }
   $('result-world').hidden = !w;
   $('result-coins').hidden = !!w;
@@ -69252,6 +69482,7 @@ function updateHUD() {
       junction: g.story.junction,
       passage: g.story.passage,
       escortWait: g.story.escortWait,
+      covering: g.story.gunship && (g.story.gunship.tell || g.story.gunship.flash),
       escortApproaching: g.story.escortApproaching,
       escortLength: g.story.escortInfo?.length,
       // 4.7 루나 신호(R-357): 관측 HELIOS의 틈 예고 동안 '지금'
@@ -69631,12 +69862,42 @@ function renderChips(done = {}) {
         '</span>',
     )
     .join('');
+  railPreview(row);
   row.classList.remove('is-out');
   row.hidden = false;
   checkAlertLine();
 }
+// 첫 Easy에서만 기존 과제 한 줄을 다음 두 승격의 결과로 잠시 바꾼다.
+function railPreview(row) {
+  const rail = g.soloRail;
+  if (!rail || rail.closed || g.stage !== 1 || g.mode !== 'playing') return;
+  const strip = document.createElement('span');
+  strip.className = 'rail-preview';
+  for (const [n, label] of [
+    [g.stage + 1, T.tips.railExit],
+    [BAL.boss.every, T.tips.railBoss],
+  ]) {
+    const step = document.createElement('span'),
+      number = document.createElement('b');
+    number.textContent = n;
+    step.append(number, label);
+    strip.append(step);
+  }
+  row.append(strip);
+  if (tipRun) tipRun.rail = true;
+  row.classList.add('has-rail');
+}
+function endRailPreview() {
+  if (tipRun) tipRun.rail = false;
+  const row = $('hud-tasks');
+  if (!row.classList.contains('has-rail')) return;
+  row.classList.remove('has-rail');
+  row.querySelector('.rail-preview')?.remove();
+  checkAlertLine();
+}
 function hideChips() {
   const row = $('hud-tasks');
+  row.classList.remove('has-rail');
   if (row.hidden) return;
   row.hidden = true;
   row.textContent = '';
@@ -69689,7 +69950,12 @@ function tickTips(dt) {
     const i = input();
     if (Math.hypot(i.x, i.y) > 0.3 && (R.move += dt) >= TIP_RUN.move) doneChip('move');
   }
-  while (R.points.length && g.time >= R.points[0][0]) point(R.points.shift()[1]);
+  const readingRail = g.soloRail && !g.soloRail.closed;
+  if (R.rail && !readingRail) endRailPreview();
+  while (R.points.length && g.time >= R.points[0][0]) {
+    const id = R.points.shift()[1];
+    if (!readingRail || id !== 'stage-button') point(id);
+  }
   // STAGE 줄: 전투 20초에 그 판 손 STAGE가 0이면 후보, 이미 눌렀으면 본 것으로
   if (!R.at20 && g.time >= 20) {
     R.at20 = true;
@@ -69986,7 +70252,7 @@ function events() {
       ['dash', 'nova', 'hurt', 'kill', 'end', 'shoot', 'stage', 'bossdown', 'hazard'].includes(e.type) ||
       manualLevel
     )
-      sfx(NeonSfx.eventCue(e, g));
+      sfx(NeonSfx.eventCue(e, g, visualTime - lastBossWarn >= BOSS_WARN_GAP));
     // 진동(R-055): 피격(보호막이 다 막아도) · 레벨업 창(AUTO가 아닐 때)
     if (e.type === 'hurt') vibrate(T.ui.vibe.hurt);
     if (manualLevel) vibrate(T.ui.vibe.level);
@@ -70066,7 +70332,10 @@ function events() {
       } else if (e.final) {
         notify('finalStart');
         sfx('boss');
-      } else notify(type, e.to, boss);
+      } else {
+        if (tipRun?.rail && g.soloRail?.closed) endRailPreview();
+        notify(type, e.to, boss, !e.auto && !g.story && !g.world && boss === 'now');
+      }
       if (boss === 'now') bossNoticeUntil = alertClock + T.alerts[type].sec;
     }
     if (coach) tipEvent(e);
@@ -70129,6 +70398,7 @@ function loop(ms) {
       level: fxLevel(),
       frozen,
       soloGrowth: true,
+      worldPickup: !GM && !runOpeningPractice && !!runWorld,
       worldDailyCue: !GM && !runOpeningPractice && runWorld?.kind === 'daily',
     };
     renderer.draw(g, dt, options);
