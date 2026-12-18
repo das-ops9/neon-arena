@@ -24,13 +24,6 @@
   --ink-2: #b9c9d4;
   --muted: #8aa0ae;
 
-  /* 정적인 출격 안내·정산 표면. 전투 상태색은 기존 토큰을 사용한다. */
-  --terminal-paper: #e8e5d5;
-  --terminal-night: #111a21;
-  --terminal-steel: #34474f;
-  --terminal-seam: color-mix(in srgb, var(--terminal-paper) 34%, var(--terminal-night));
-  --terminal-angle: 14px;
-
   /* 강조 */
   --cyan: #50f3d6;
   --cyan-deep: #0f3a37;
@@ -4502,27 +4495,6 @@ return Plotly;
     for (const v of Object.values(o)) if (v && typeof v === 'object') deepFreeze(v);
     return Object.freeze(o);
   };
-  const firstReturnEscort = {
-    type: 'escort',
-    radius: 76,
-    speed: 23,
-    approach: 116,
-    path: [
-      [-104, 58],
-      [-190, -105],
-      [-114, -362],
-    ],
-  };
-  const firstRelay = {
-    type: 'relay',
-    time: 5,
-    points: 3,
-    relaySites: [
-      [-215, -105],
-      [215, -105],
-      [0, -415],
-    ],
-  };
   const BALANCE = deepFreeze({
     name: 'v5-13',
     // 모드: 키 순서 = 화면 순서 = 해금 순서. 배율은 적에게 곱한다.
@@ -5454,120 +5426,8 @@ return Plotly;
       returnSeconds: 2.4,
       // 결말 연출(R-359 s5.4 첫 성공): 전장 위 길이(초), 탭으로 넘김
       endingSeconds: 4,
-      passage: {
-        stop: 145,
-        gate: 490,
-        exit: 585,
-        speed: 59,
-        armOffset: 70,
-        armTime: 0.66,
-        signalGap: 0.42,
-        signalTime: 1.0,
-        tow: { offset: 116, halfLength: 30, halfBeam: 33, approach: 340 },
-      },
-      broadside: {
-        entry: 315,
-        select: 0.24,
-        open: 0.55,
-        fire: 1.1,
-        interval: 0.32,
-        retreat: 1.55,
-        speed: 318,
-        turn: 1.65,
-        spread: 0.32,
-      },
-      junction: {
-        entry: 64,
-        center: 72,
-        outer: [120, 246],
-        shutters: [130, 283],
-        span: 112,
-        period: 2.35,
-        openFor: 0.94,
-        interval: 0.7,
-        aimAt: 0.85,
-        chaseFor: 3.15,
-        centerPack: [
-          [-110, -21],
-          [110, -21],
-          [-101, 42],
-          [101, 42],
-          [-145, 20],
-          [145, 20],
-          [-67, -180],
-          [67, -187],
-        ],
-        outerPack: [
-          [198, -257],
-          [215, -263],
-          [220, -280],
-          [114, -280],
-          [126, -265],
-          [141, -244],
-          [274, -275],
-          [166, -327],
-        ],
-      },
-      cover: { link: 90, reach: 620, width: 38, reload: 3, flash: 0.32 },
-      transport: { halfLength: 54, halfBeam: 27 },
-      // 3-2 굽이의 붕괴 한 번. 시각은 출격 후 초, 범위는 두 번째 경유점 기준.
-      escortCrossing: { warning: 9.5, active: 18.5, clear: 21.5, from: 64, to: 134, halfSpan: 136 },
-      drift: {
-        origin: [-145, -145],
-        shove: [400, 125],
-        radius: 60,
-        approach: 1.05,
-        push: 1.75,
-        depart: 1.9,
-        fragmentTail: 2.3,
-        sign: [445, 120],
-        entry: [
-          [-512, -290],
-          [-551, -248],
-          [-579, -337],
-          [-613, -275],
-          [-627, -359],
-          [-641, -310],
-          [-551, -213],
-          [-607, -390],
-        ],
-      },
-      // 3-4: 열린 관문을 등지고, 분리된 선체 양끝으로 루나가 있는 쪽에 합류한다.
-      returnLane: {
-        gate: -195,
-        hull: [-26, 112, 168, 209],
-        entries: [
-          [-104, 214],
-          [-100, 252],
-          [228, 54],
-        ],
-      },
       capture: { radius: 96, offset: 190 },
       path: { margin: 100, hazardGap: 24 },
-      relayEntry: {
-        options: ['front', 'split'],
-        lanes: { front: [-90], split: [-135, 45] },
-        spacing: 4,
-        approach: { spread: 8, near: 245, far: 285 },
-      },
-      signalRelay: {
-        socket: 64,
-        socketBand: 52,
-        pulseY: -488,
-        conductorTop: -354,
-        conductorEnd: -42,
-        lanes: [-128, -64, 0, 64, 128],
-        pack: [
-          ['shooter', 0, -446],
-          ['chaser', -215, -335],
-          ['chaser', 210, -345],
-          ['chaser', -275, -230],
-          ['chaser', 280, -232],
-          ['chaser', 38, -507],
-          ['runner', -275, -410],
-          ['runner', 286, -414],
-        ],
-      },
       // 틈 읽기(R-356 gap): 관측 HELIOS가 기체에서 dist 자리에 머물며 patterns(HELIOS 단계 번호)의 틈 고리만 쏜다.
       // 4 · 5의 틈은 기체 쪽에서 turn°씩 번갈아(1은 기존 식). 고리 피해는 1단계 배율
       gap: { dist: 420, turn: 60, patterns: [1, 4, 5] },
@@ -5607,8 +5467,6 @@ return Plotly;
           nova: 2,
         },
         bossOffset: 210,
-        firstPass: { track: 2.3, approach: [8, -104], bank: [-68, 28], speed: 92, clearance: 9 },
-        pass: { width: 145, depth: 65, rate: 0.72, travel: 0.85, tell: 0.85, recover: 1.5 },
         bossHp: 32000,
         bossFloor: 0.5,
         lateFloor: 0.1,
@@ -5622,25 +5480,7 @@ return Plotly;
         laser: { lv: 1, n: { g: 1, b: 1, s: 1 } },
       },
       missions: {
-        p0: {
-          kind: 'intro',
-          borrowed: true,
-          mode: 'easy',
-          goal: {
-            type: 'prologue',
-            time: 45,
-            escort: {
-              type: 'escort',
-              radius: 76,
-              speed: 24,
-              path: [
-                [96, 62],
-                [196, 5],
-                [202, -172],
-              ],
-            },
-          },
-        },
+        p0: { kind: 'intro', borrowed: true, mode: 'easy', goal: { type: 'prologue', time: 45 } },
         s0: { kind: 'intro', borrowed: false, mode: 'easy', goal: { type: 'route', time: 15, points: 5 } },
         's1.1': {
           kind: 'mission',
@@ -5648,36 +5488,7 @@ return Plotly;
           mode: 'easy',
           pay: { g: 8, b: 2, s: 0 },
           field: { g: 3, b: 1, s: 0 },
-          previousGoal: { type: 'survive', time: 60, escort: firstReturnEscort },
-          previousGoals: [
-            {
-              type: 'survive',
-              time: 60,
-              escort: {
-                ...firstReturnEscort,
-                path: [
-                  [-262, -10],
-                  [-266, -174],
-                  [-172, -378],
-                ],
-              },
-              crossing: { at: 7.2, offset: [-120, 138] },
-            },
-          ],
-          goal: {
-            type: 'survive',
-            time: 60,
-            escort: {
-              ...firstReturnEscort,
-              approach: 64,
-              path: [
-                [-138, -10],
-                [-184, -174],
-                [-172, -378],
-              ],
-            },
-            crossing: { at: 7.2, offset: [-120, 138] },
-          },
+          goal: { type: 'survive', time: 60 },
         },
         's1.2': {
           kind: 'mission',
@@ -5685,9 +5496,7 @@ return Plotly;
           mode: 'easy',
           pay: { g: 10, b: 2, s: 0 },
           field: { g: 4, b: 1, s: 0 },
-          previousGoal: { type: 'relay', time: 5, points: 3 },
-          previousGoals: [firstRelay],
-          goal: { ...firstRelay, points: 2, handoff: true },
+          goal: { type: 'relay', time: 5, points: 3 },
         },
         's1.3': {
           kind: 'mission',
@@ -5738,8 +5547,7 @@ return Plotly;
           mode: 'extream',
           pay: { g: 10, b: 3, s: 0 },
           field: { g: 3, b: 1, s: 0 },
-          goal: { type: 'clear', packs: [8] },
-          previousGoal: {
+          goal: {
             type: 'move',
             points: 3,
             radius: 44,
@@ -5817,8 +5625,7 @@ return Plotly;
           mode: 'super',
           pay: { g: 10, b: 4, s: 0 },
           field: { g: 4, b: 1, s: 0 },
-          goal: { type: 'move', points: 1, radius: 44, path: [[12, 345]] },
-          previousGoal: {
+          goal: {
             type: 'move',
             points: 3,
             radius: 44,
@@ -7071,8 +6878,6 @@ return Plotly;
       blue: coinB + '은 성장 탭에서 스킬을 사는 데 씁니다',
     },
     // 첫 전투 할 일 칩(H-TASK): 키 = 칩 id(이동 · STAGE · 대시)
-    railExit: '레일 종료',
-    railBoss: '보스 호출',
     chips: { move: '끌어서 이동', stage: stage.upper + ' 올리기', dash: abilities.dash },
     again: '팁 다시 보기',
     againDone: '다음 전투부터',
@@ -7105,7 +6910,6 @@ return Plotly;
     shadowPass: { major: true, tone: 'gold', sec: 3, text: () => 'SHADOW 추월!' },
     // 월드 전투 출격(R-122): 'WORLD · Super 출격'
     startWorld: { sec: 3, text: mode => world.launched(mode) },
-    startWorldOpening: { sec: 3, text: sec => world.opening.goal(sec) },
     blue: { sec: 3, text: (n, lv) => '+' + n + ' ' + BL + ' · ' + levelShort(lv) + ' 달성' },
     boss: { major: true, tone: 'gold', sec: 4, text: () => '보스 접근' },
     bossWave: { sec: 3, text: () => '보스 웨이브 격파' },
@@ -7155,10 +6959,8 @@ return Plotly;
     // 손으로 올린 STAGE(배율 숫자는 뺀다): boss = 'now'(이 Stage가 보스) · 'next'(다음이 보스) · ''
     stage: {
       sec: 4,
-      text: (s, boss, manualBoss = false) =>
-        manualBoss
-          ? '직접 올린 ' + stageLabel(s) + ' · 보스 호출'
-          : stageLabel(s) + (boss === 'now' ? ' · 보스 등장' : boss === 'next' ? ' · 다음 보스' : ''),
+      text: (s, boss) =>
+        stageLabel(s) + (boss === 'now' ? ' · 보스 등장' : boss === 'next' ? ' · 다음 보스' : ''),
     },
     // AUTO 결과: n = 고른 스킬 수, gold = 자동 G 습득으로 받은 G(R-025), blue = 그중 B 코인 칸으로 받은 B(R-043)
     auto: {
@@ -7269,11 +7071,9 @@ return Plotly;
       craftSelect: '기체 선택',
       effectLabel: n => '1위 기록 배경 ' + n + '단계',
       runway: '출격',
-      runwayHint: '홈을 위로 밀어 출격',
-      rewardPending: n => '알림함 · 미수령 ' + n + '건',
-      unlockedSignal: title => title + ' · 새 소식',
+      runwayHint: '홈을 끌어올려 출격',
       // 출격 원을 바로 눌렀을 때 한 줄: 끌기 · 두 번 탭 두 방법을 한 문장으로
-      runwayTip: '홈 원을 위로 밀기 · 또는 홈 → 출격 탭',
+      runwayTip: '홈을 출격 원까지 끌어올리거나 홈 → 출격 원을 차례로 누르세요',
       runwayReady: '출격 원을 누르세요',
       runwayDragReady: '놓으면 출격 · 내리면 취소',
       runwayCancelled: '출격 취소 · 다시 끌어올리세요',
@@ -11529,8 +11329,7 @@ return Plotly;
       tryText: n => (n === 1 ? '단판' : num(n) + '회차'),
       lastWeek: (wk, m, s) => '지난주 최고 · ' + wk + ' ' + modeName(m) + ' · ' + s,
       empty: '이번 주 주간 도전 기록이 아직 없습니다',
-      emptyDaily: '매일 도전으로 오늘 첫 기록을 남겨 보세요.',
-      localRecords: '이 기기 기록',
+      emptyDaily: '오늘 매일 도전 기록이 아직 없습니다',
       // 월드 탭 순위 아래 한 줄(R-248): '오늘 시도 n회 · 어제 최고 Extreme 21,877,102'
       attempts: n => '오늘 시도 ' + n + '회',
       yesterdayBest: (m, s) => '어제 최고 ' + modeName(m) + ' ' + s,
@@ -11539,7 +11338,6 @@ return Plotly;
       wskSub: '월드 전투에만 적용 · ' + coinS + '으로 구매',
       wskHint: '솔로 전투에는 효과가 없습니다',
       launchDaily: '매일 도전',
-      shieldPickup: '회수 시 보호막 완충',
       launchWeekly: '주간 도전',
       launchPractice: '연습',
       // INSANE 첫 출격으로 월드 기능이 열린다.
@@ -11549,39 +11347,7 @@ return Plotly;
       lockedSets: (have, need) => 'Insane에 처음 출격하면 월드가 열립니다',
       practiceLocked: '🔒 Insane 첫 출격',
       practiceMode: '연습 모드',
-      practiceGo: '무작위 시드로 연습',
-      opening: {
-        launch: '오늘 조건으로 연습',
-        again: '같은 조건 재연습',
-        kicker: '비교 연습',
-        goal: sec => '첫 ' + sec + '초 · 첫 피격 늦추기',
-        local: '이 탭에서만 비교 · 순위·보상 없음',
-        actual: '오늘 도전',
-        previous: '직전 연습',
-        current: '이번 연습',
-        none: '무피격',
-        end: {
-          reached: sec => sec + '초 도달',
-          defeated: sec => sec + '초에 격추',
-          stopped: sec => sec + '초에 철수',
-        },
-        gate: '날짜 또는 출격 조건이 바뀌었습니다.',
-        viewChanged: '화면 조건 변경 · 비교에서 제외',
-        shield: '보호막 피격 포함',
-        otherHit: '피격',
-        hit: {
-          contact: '기체 접촉',
-          projectile: '적탄',
-          ray: '광선',
-          floor: '위험 구역',
-        },
-        move: {
-          contact: '적이 모이기 전에 열린 쪽으로 빠져 보세요.',
-          projectile: '첫 탄의 진행 방향을 보고 옆으로 피해 보세요.',
-          ray: '광선이 닿기 전에 사선 밖으로 나가 보세요.',
-          floor: '위험 구역 바깥에 다음 자리를 잡아 보세요.',
-        },
-      },
+      practiceGo: '이 모드로 연습 출격',
       launched: m => 'WORLD · ' + modeName(m) + ' 출격',
       // 월드 스킬 5종(R-121, 값은 balance world.sk). fx(n) = n단 효과 한 줄
       sk: {
@@ -11616,14 +11382,10 @@ return Plotly;
         chipHelios: 'HELIOS',
         chipToday: '오늘 최고',
         chipDay: '그날 최고',
-        chipWeek: '해당 주 최고',
-        first: '이 기기 최고',
-        difference: n => (n ? '최고까지 ' + num(n) + '점' : '최고와 같은 점수'),
         chipTries: '시도',
         tries: n => n + '회',
         best: '이번 주 최고',
         dailyBest: '오늘 최고 갱신',
-        dailyFirst: '오늘 첫 기록',
         none: '월드는 재화를 주지 않습니다',
         again: '다시 도전',
         back: '월드로',
@@ -11888,8 +11650,7 @@ return Plotly;
   // 도움말 Tip 문장을 그대로 함께 쓴다(id h0~, 주사위 · 맵 S 코인 문장은 on 'sc' — 처음 프로필에 잠긴 기능 팁 없음)
   const welcome = {
     label: '환영 인사',
-    setting: '홈 기지 브리핑 표시',
-    brief: '기지 브리핑',
+    setting: '첫 홈 환영 인사',
     tip: 'TIP',
     next: '이어 갈 일',
     story: id => 'STORY ' + api.story.number(id) + ' · ' + api.story.mission[id][0],
@@ -12275,45 +12036,15 @@ return Plotly;
     entry: n => 'STORY' + (n ? ' ' + n : '') + ' ›',
     continueStory: '스토리 계속',
     runway: '스토리',
-    runwayPrologue: '첫 출격',
-    runwayMission: '마지막 귀환선이 관문을 지날 시간을 벌어 주세요.',
-    titleFlight: '첫 출격 · 대여기 STRIKER',
-    runwayPrologueHint: '홈을 위로 밀어 HELIOS 출격 준비',
-    runwayStoryHint: '홈을 위로 밀어 스토리 준비',
     firstRouteHint: '첫 항로(1-5)를 마치면 솔로 출격 준비를 쓸 수 있어요.',
-    earlySoloHint: '홈을 끌어올려 Easy 솔로',
     prepareSub: '준비 후 출격',
     radio: '무전',
-    aimTracking: ['HELIOS 조준 중', '옆으로 움직여 조준을 돌리세요'],
-    aimLocked: ['사선 고정', '조준선 옆으로 빠지세요'],
-    aimClear: ['사선 밖', '고정된 선이 지나갈 자리를 비웠어요'],
-    receipt: '보상 정산',
-    noIntroPay: '대여기 출격 · 지급 없음',
     radioTitle: '관문 너머에 남은 선배',
-    radioUnknown: '아직 귀환선의 통과를 확인하지 못했어.',
-    radioReturn: {
-      passed: '마지막 귀환선 통과 확인',
-      approaching: '기지가 남은 귀환을 유도',
-      waiting: '마지막 귀환선 위치 확인',
-    },
-    firstReturn: {
-      escort: '귀환선과 함께 도착',
-      survive: storySeconds(B().story.missions['s1.1'].goal.time) + ' 생존 · 귀환',
-      saved: '정산 완료',
-    },
-    soloSurvive: '내 기체로 생존전',
-    radioEscorted: '네가 곁을 지켜 준 덕에 마지막 귀환선이 관문을 통과했어.',
-    radioPartial: '네가 이끌어 준 자리에서 귀환선을 확인했어. 남은 길은 기지가 유도할게.',
-    radioWaiting: '마지막 귀환선 위치를 확인했어. 남은 길은 기지가 유도할게.',
-    arrivedWithShip:
-      '그 귀환선이 너를 데리러 왔어. 같이 돌아왔구나. 관문 너머에선 선배의 날개등이 두 번 응답했어.',
-    returnOptions: '귀환선과 함께 통과하거나 60초 생존',
     radioLines: [
-      'HELIOS가 선배 기체를 격추했어. 관문이 닫히고 선배의 신호도 끊겼어.',
+      '마지막 배는 통과했어. 하지만 선배기체가 HELIOS에게 격추됐고, 관문은 다시 닫혔어.',
+      '선배의 신호는 관문 반대편에서 끊겼어. 돌아올 항로를 다시 이어야 해.',
       '기지로 돌아와. 이제 네 기체로 첫 귀환 신호를 따라가자.',
     ],
-    firstSoloSub: '다음 항로 전, 내 기체 점검',
-    firstSoloPrep: name => '출격 준비 · ' + name,
     toBase: '기지로',
     route: '첫 항로',
     routeStops: ['기지', '중계점', '접근선', '관문', '정박지'],
@@ -12393,7 +12124,6 @@ return Plotly;
     escortRule: '배는 공격받지 않아요. 원 안에서 함께 이동하면 전진하고, 밖에서는 기다려요.',
     escortDiagram: '원 안 전진 → 원 밖 대기 · 다시 원 안으로',
     reverseDiagram: '↑ 열린 관문 길 · ↓ 뒤에 남은 루나',
-    supplyDetails: '보급 내역',
     fleet: '선단',
     luna: '루나',
     toto: '토토 · 기지 보급',
@@ -12422,14 +12152,14 @@ return Plotly;
     mission: {
       p0: ['마지막 배가 지날 때까지', '선배 기체 · HELIOS 전투'],
       s0: ['귀환 신호를 따라', '이동 연습 · ' + storySeconds(B().story.missions.s0.goal.time)],
-      's1.1': ['첫 귀환', 'Easy · 함께 귀환 또는 생존'],
-      's1.2': ['신호가 머무는 곳', 'Easy · 정박지에 신호 전달'],
+      's1.1': ['첫 귀환', 'Easy · 생존 ' + storySeconds(B().story.missions['s1.1'].goal.time)],
+      's1.2': ['신호가 머무는 곳', 'Easy · 중계점 ' + B().story.missions['s1.2'].goal.points + '곳 연결'],
       's1.3': ['가까운 길부터', 'Hard · 무리 3묶음'],
       's1.4': ['손본 기체로', 'Hard · 첫 보스 웨이브'],
       's1.5': ['첫 항로 개방', 'Hard · 항로 연결 작전'],
       's2.1': ['닿지 않는 다음 점', 'Hard · 다음 중계점 확보'],
       's2.2': ['끊긴 구간부터', 'Extreme · 봉쇄 3묶음'],
-      's2.3': ['빛을 따라', 'Extreme · 중계소 교전'],
+      's2.3': ['빛을 따라', 'Extreme · 경유점 3개 연결'],
       's2.4': ['익숙한 날개', 'Extreme · 첫 보스 웨이브'],
       's2.5': ['관문 쪽 신호', 'Extreme · 접점 2곳 연결'],
       's2.6': ['길이 이어질 때', 'Extreme · 연결 시험'],
@@ -12455,7 +12185,7 @@ return Plotly;
     },
     purpose: {
       's3.1': '연결한 길에서 여러 고립선이 응답해요. 선단이 올 접근로를 비우세요.',
-      's3.2': '굽이에서 길이 무너져요. 선단이 건널 때를 잡아 주세요.',
+      's3.2': '선단이 혼자 빈 길을 건널 수 없어요. 안전 대기점까지 함께 이동하세요.',
       's3.3': '선단은 임시 대기점에 있어요. 관문 쪽 앞길을 막은 위협을 제거하세요.',
       's3.4': '관문 쪽 길은 열렸다. 루나는 뒤에 남았다. 루나에게 돌아가세요.',
       's3.5': '루나와 만났어요. 다시 떨어지지 않도록 함께 선단 대기점으로 나가세요.',
@@ -12475,24 +12205,23 @@ return Plotly;
       's5.4': '준비는 끝났어요. HELIOS를 격파하고 마지막 배가 지날 때까지 살아남으세요.',
       p0: '선배의 기체로 마지막 귀환선이 지날 시간을 벌어 주세요.',
       s0: '귀환 신호를 따라가는 짧은 이동 연습입니다.',
-      's1.1': '귀환선과 합류하세요. 짝날개등 쪽으로 물러나면 함포가 추격기를 막아 줍니다.',
-      's1.2': '첫 귀환에서 잡은 신호를 정박지까지 이어 주세요.',
-      's1.3': '회수선 곁에서 적 쪽으로 빠져나가면 그 방향으로 지원 사격합니다. 세 무리를 돌파하세요.',
-      's1.4': '귀환선은 통과했어요. STAGE 3에서 남은 항로 위협이 나타납니다.',
+      's1.1': '기지까지 살아 돌아가 선배의 신호를 확인하세요.',
+      's1.2': '중계점을 연결하면 정박지의 무전을 들을 수 있어요.',
+      's1.3': '봉쇄를 풀어 첫 회수선이 들어올 길을 만드세요.',
+      's1.4': 'STAGE를 올려 보스를 부르고 항로의 중심 위협을 제거하세요.',
       's1.5': '중계점과 항로를 잇고 첫 회수선을 기지로 돌려보내세요.',
       's2.1': '통신은 닿았지만 길은 끊겼어요. 다음 중계점의 약한 응답을 확보하세요.',
       's2.2': '봉쇄 위치를 찾았어요. 배가 지날 폭을 비우세요.',
-      's2.3': '탄이 중계소로 밀려와요. 신호를 탄로나 기록 장치에 이을 수 있어요.',
+      's2.3': '열린 길의 접점들이 떨어져 있어요. 기체가 지나는 선을 따라 신호를 이으세요.',
       's2.4': '연결선 중심의 위협이 길을 막고 있어요. 첫 보스 웨이브를 끝내세요.',
       's2.5': '미오가 마지막 접점을 짚었어요. 두 접점만 잇고 연결을 시험하세요.',
       's2.6': '전투 중에도 길이 이어지는지 시험하세요. 관문 통과 전, 접근선을 잇는 작전입니다.',
     },
     firstAction: {
-      's1.4': '전투 화면의 STAGE를 두 번 눌러 보스 호출',
       's3.1': '신호가 겹친 곳의 표식 무리 쪽으로 이동 · 사격은 자동',
-      's3.2': '선단 옆에서 전진 · 떨어지면 정선',
+      's3.2': '선단 원 안으로 이동 · 원 안 전진 / 밖 대기',
       's3.3': 'STAGE를 눌러 보스 호출 · 1 → 2 → 3',
-      's3.4': '선체 왼쪽의 짧은 길이나 오른쪽의 넓은 길로 돌아가세요.',
+      's3.4': '아래쪽 구조 마름모로 이동 · 루나에게 돌아가기',
       's3.5': '루나의 짝날개등 원 안에서 함께 이동',
       's3.6': '통과선 원 안으로 이동 · 밖으로 피하면 배는 기다립니다',
       's3.7': '첫 경유점으로 이동',
@@ -12509,31 +12238,11 @@ return Plotly;
       's5.3': '세 겹이 한 줄로 맞는 틈으로 들어가기',
       's5.4': '배분을 마치고 출격 · 단계가 바뀔 때 자리 잡기',
       's2.1': '빛나는 중계점 원 안으로 이동',
-      's2.2': '차단문 틈으로 직진하거나 바깥에서 추격기를 끌어내기',
-      's2.3': '탄을 피하고 중계소의 적 제거',
+      's2.2': '표시된 적 쪽으로 이동 · 가까운 적을 자동 공격',
+      's2.3': '번호 1 마름모로 이동 · 순서대로 실제 도달',
       's2.4': 'STAGE를 눌러 보스 호출 · 1 → 2 → 3',
       's2.5': '번호 1 원 안으로 이동 · 채우면 다음 접점으로',
       's2.6': '첫 경유점으로 이동',
-    },
-    soloEasy: 'SOLO · Easy',
-    soloEasyPrep: 'Easy 솔로 준비',
-    soloEasyLaunch: 'Easy 솔로 출격',
-    sortieCraft: '다음 출격 기체',
-    replaySortie: '같은 항로에 탈 기체',
-    sortieShots: n => '한 번에 ' + n + '발',
-    sortieSpeed: { faster: '기동 빠름', slower: '기동 느림' },
-    railChoice: '되돌아오는 탄로를 넘기',
-    railTurn: '첫 탄은 레일에서 돌아옵니다. 점선은 다음 탄길입니다.',
-    railMove: '사선을 벗어나면 충격파를 아낍니다.',
-    railPulse: '충격파로 가까운 탄을 지워 자리를 지킵니다.',
-    railClear: n => '충격파로 레일 탄 ' + n + '발 제거',
-    soloNext: n => '다음 이야기 ' + n,
-    departures: {
-      's1.1': ['중계점에 접속해 신호를 잇는다'],
-      's1.4': ['중심 위협이 사라진 항로를 연다'],
-      's1.5': ['닿지 않던 중계점에서 응답을 찾는다'],
-      's2.1': ['돌아온 전원으로 봉쇄선을 넘는다'],
-      's2.2': ['열린 길로 끊긴 접점을 잇는다'],
     },
     nextAction: {
       's2.6': '고립선 응답 확인',
@@ -12583,17 +12292,16 @@ return Plotly;
             route: '빛나는 지점을 따라 이동',
             escort: s.mission === 's3.5' ? '루나와 함께 대기점으로' : '선단을 대기점까지 엄호',
             move: s.mission === 's3.4' ? '루나에게 돌아가기' : '경유점 ' + goal.points + '개 연결',
-            relay: goal.handoff ? '정박지에 신호 전달' : '중계점 ' + goal.points + '곳 연결',
+            relay: '중계점 ' + goal.points + '곳 연결',
             pass: '틈을 지나 마지막 배 보내기',
-            survive: goal.escort ? '첫 귀환' : '살아서 ' + storySeconds(goal.time) + ' 버티기',
+            survive: '살아서 ' + storySeconds(goal.time) + ' 버티기',
             hold:
               s.mission === 's3.6'
                 ? '마지막 배 통과선 확보'
                 : s.mission === 's5.2'
                   ? '관문 신호 유지'
                   : '중계점 확보',
-            clear:
-              s.mission === 's2.3' ? '중계소의 적 제거' : goal.entry ? '귀환선 관문 통과' : '봉쇄 무리 제거',
+            clear: '봉쇄 무리 제거',
             bosswave: goal.waves > 1 ? '보스 웨이브 ' + goal.waves + '번 완료' : '첫 보스 웨이브 완료',
             cert: 'Hard 인증',
             gap:
@@ -12617,12 +12325,17 @@ return Plotly;
           Math.max(0, Math.ceil(goal.time - (s.time || 0))) +
           '초'
         );
-      if (goal.type === 'relay') {
-        const held = Math.min(goal.time, Math.floor(s.hold || 0)) + '/' + goal.time + '초';
-        if (goal.handoff)
-          return s.points >= goal.points ? '전달 완료' : s.entry ? '신호 확보' : '연결 ' + held;
-        return (s.points || 0) + ' / ' + goal.points + ' · 연결 ' + held;
-      }
+      if (goal.type === 'relay')
+        return (
+          (s.points || 0) +
+          ' / ' +
+          goal.points +
+          ' · 연결 ' +
+          Math.min(goal.time, Math.floor(s.hold || 0)) +
+          '/' +
+          goal.time +
+          '초'
+        );
       if (goal.type === 'operation') {
         if ((s.points || 0) < goal.points) return '경유점 ' + (s.points || 0) + ' / ' + goal.points;
         if ((s.packs || 0) < goal.packs.length)
@@ -12630,14 +12343,6 @@ return Plotly;
         return '보스 ' + (s.waves || 0) + ' / ' + goal.waves;
       }
       if (goal.type === 'hold') return clock(s.hold, goal.time);
-      if (goal.entry && s.passage)
-        return !s.passage.opened
-          ? s.passage.unlock
-            ? '계류 팔 열리는 중'
-            : '봉쇄 해제 · ◇'
-          : s.packs >= goal.packs.length
-            ? '귀환선 관문 통과 중'
-            : '항로 엄호 · ' + s.cleared + '/30';
       if (goal.type === 'clear') return s.cleared + ' / ' + goal.packs.reduce((a, b) => a + b, 0);
       if (goal.type === 'gap') return '틈 통과 ' + (s.gaps || 0) + ' / ' + goal.gaps;
       if (goal.type === 'final')
@@ -12648,7 +12353,7 @@ return Plotly;
       if (goal.type === 'pass') return clock(s.time, goal.time) + ' · 통과 ' + (s.passed ? '✓' : '대기');
       return clock(s.time, goal.time);
     },
-    goalDetail: (goal, mode = 'hard', target = 'extream', mission) =>
+    goalDetail: (goal, mode = 'hard', target = 'extream') =>
       ({
         prologue:
           '선배 기체로 HELIOS와 맞서 마지막 배를 엄호합니다. 체험용 장비와 아이템을 사용할 수 있어요.',
@@ -12661,21 +12366,15 @@ return Plotly;
         escort:
           '날개등 원 안에서 함께 이동하세요. 밖·대시 중에는 기다리며, 위험이 지나면 다시 이동해요. 배의 체력은 없어요.',
         move:
-          mission === 's3.4' && goal.points === 1
-            ? '루나의 짝날개등에 닿으세요.'
-            : '번호가 붙은 경유점 ' +
-              goal.points +
-              '개에 순서대로 도달하세요. 대시로 통과할 수 있어요. 실전 피해를 받으며, 시간만 지나서는 완료되지 않습니다.',
-        relay: goal.handoff
-          ? '서쪽 신호는 한 방향에서, 동쪽 신호는 양쪽에서 적이 오는 귀환 항로를 엽니다. 한 곳에서 ' +
-            storySeconds(goal.time) +
-            ' 연결한 뒤 열린 수신점을 통과하세요.'
-          : (goal.relaySites ? '가까운 두 중계점은 어느 쪽부터든 연결할 수 있습니다. ' : '') +
-            '빛나는 중계점 ' +
-            goal.points +
-            '곳에서 각각 ' +
-            storySeconds(goal.time) +
-            ' 머무르세요. 원 밖에서는 연결이 멈추고 돌아오면 이어집니다.',
+          '번호가 붙은 경유점 ' +
+          goal.points +
+          '개에 순서대로 도달하세요. 대시로 통과할 수 있어요. 실전 피해를 받으며, 시간만 지나서는 완료되지 않습니다.',
+        relay:
+          '빛나는 중계점 ' +
+          goal.points +
+          '곳에서 각각 ' +
+          storySeconds(goal.time) +
+          ' 머무르세요. 원 밖에서는 연결이 멈추고 돌아오면 이어집니다.',
         operation:
           '경유점 ' +
           goal.points +
@@ -12685,17 +12384,10 @@ return Plotly;
           api.modeName(target) +
           ' 모드가 열립니다.',
         pass: '밝은 마름모까지 틈을 통과하고 ' + storySeconds(goal.time) + ' 동안 마지막 배를 보냅니다.',
-        survive: goal.escort ? api.story.returnOptions : '살아서 ' + storySeconds(goal.time) + ' 버티기',
+        survive: '살아서 ' + storySeconds(goal.time) + ' 버티기',
         hold:
           '원 안에서 누적 ' + storySeconds(goal.time) + '. 원 밖·대시 무적 중에는 멈추며, 재도전은 0초부터.',
-        clear:
-          ({
-            front: '서쪽 관문. 마름모를 통과하거나 함포로 봉쇄를 끊으세요. ',
-            split: '동쪽 관문. 마름모를 통과하거나 함포로 봉쇄를 끊으세요. ',
-          }[goal.entry] || '') +
-          '표시된 봉쇄 무리 ' +
-          (goal.packs?.length || 0) +
-          (goal.entry ? '묶음을 돌파해 귀환선을 관문 너머로 보내세요.' : '묶음 제거. 시간 대기 없음.'),
+        clear: '표시된 봉쇄 무리 ' + (goal.packs?.length || 0) + '묶음 제거. 시간 대기 없음.',
         bosswave:
           goal.waves > 1
             ? 'STAGE를 올려 보스 웨이브 ' +
@@ -12726,7 +12418,7 @@ return Plotly;
     readyScene: {
       kicker: '출격 준비',
       title: '마지막 귀환선 엄호',
-      situation: '선배 기체로 마지막 귀환선이 관문을 지날 때까지 엄호하세요.',
+      situation: '지금은 선배의 기체입니다. HELIOS를 막아 귀환선이 떠날 시간을 버세요.',
       controls: '빈 화면을 누른 채 끌면 이동합니다. 공격은 자동입니다.',
       wait: '아직 전투는 멈춰 있습니다. 준비되면 3·2·1 뒤 시작합니다.',
       go: '전투 시작',
@@ -12752,14 +12444,6 @@ return Plotly;
     unlocked: (mode = 'extream') => api.modeName(mode) + ' 열림',
     introSaved: '이동 연습을 마쳤어요. 이제 첫 귀환에 도전하세요.',
     introKept: '연습과 체험은 보급 없이 무료로 다시 시작할 수 있어요.',
-    escortCrossing: {
-      together: '붕괴 전에 함께 건넜어요. 임시 대기점에서 앞길을 확인할게요.',
-      rejoined: '정선한 배와 다시 만나 건넜어요. 임시 대기점에서 앞길을 확인할게요.',
-    },
-    towArrival: {
-      attached: '귀환선이 화물칸을 달고 통과했어. 두 번 울린 건 선배의 호출 부호야.',
-      cut: '귀환선 통과. 화물칸은 떨어졌어. 두 번 울린 건 선배의 호출 부호야.',
-    },
     scenes: {
       's3.1': '돌아올 배가 더 있어. 자리를 비워 둘게.',
       's3.2': '선단이 임시 대기점에 도착했다. 기지로 돌아가기 전, 앞길부터 확인하자.',
@@ -12782,14 +12466,13 @@ return Plotly;
       's5.4': '늦었지. 길을 이어 줘서 고마워.',
       s0: '귀환 신호를 찾았다. 이제 이 기체로 기지까지 돌아갈 차례다.',
       's1.1': '무전 너머 같은 날개등이 두 번 응답했다. 선배는 살아 있다.',
-      's1.2':
-        '정박지에서 회수선이 응답했어. 귀환선이 봉쇄선까지 동행한대. 이번엔 저 배가 네 날개를 지켜 줄 거야.',
-      's1.3': '귀환선 통과. 방금 두 번 울린 건 선배의 호출 부호야.',
+      's1.2': '중계점이 자리를 잡았다. 정박지의 목소리가 끊기지 않고 들린다.',
+      's1.3': '가까운 봉쇄가 풀렸다. 첫 회수선이 접근로로 들어선다.',
       's1.4': '중심 위협을 넘었다. 손본 기체로 첫 항로를 지킬 수 있다.',
       's1.5': '첫 항로가 열렸다. 기지 가까운 첫 회수선이 돌아온다.',
-      's2.1': '중계가 돌아왔어. 차단문도 하나씩 응답하고 있어.',
+      's2.1': '응답이 잡혔다. 이제 배가 지날 폭을 비우자.',
       's2.2': '짧은 통과 구간이 열렸다. 떨어진 접점을 잇는 연결선이 드러난다.',
-      's2.3': '중계소를 지났어. 연결선 중심에 아직 위협이 남아 있어.',
+      's2.3': '기체가 지난 선을 따라 신호가 이어진다. 중심 위협만 남았다.',
       's2.4': '그 접합부… 선배와 같이 손봤던 자리야.',
       's2.5': '이번 연결은 네 준비에 맞췄어. 이제 전투 중에도 이어지는지 시험하자.',
       's2.6': '네가 먼저 간 길이 관문 쪽까지 이어졌어. 접근선 너머로 배들의 응답이 겹쳐 온다.',
@@ -12836,7 +12519,7 @@ return Plotly;
     success: '임무 완료',
     withdrawn: '철수',
     defeated: '귀환 실패',
-    settled: '첫 보급 지급 완료',
+    settled: '첫 보급을 저장했습니다. 별도로 받을 필요가 없습니다.',
     kept: '이미 저장된 수급은 남아 있습니다. 준비를 바꿔 같은 임무로 돌아올 수 있어요.',
     noReward: '다시 보기에서는 사건과 보급이 반복되지 않습니다.',
     signal: '무전 너머 같은 날개등이 두 번 응답했다. 선배는 살아 있다.',
@@ -12884,26 +12567,7 @@ return Plotly;
     pauseDetail: '목표 · 전투 상세',
     moveTip: '빈 화면을 끌어 이동',
     dashTip: '위험할 때 대시',
-    growthTip: '위험할 때 대시 · 강화를 골라 성장',
     hint: (goal, s, stage = 1) => {
-      if (s.mission === 's1.1' && goal.escort && !s.escortArrived) {
-        if (s.escortApproaching) return '귀환선 접근 중';
-        if (s.covering) return '함포 엄호 중 · 잠시 대기';
-        return (
-          {
-            dash: '대시 뒤 다시 합류',
-            'out-of-range': '귀환선에 가까이',
-            traffic: '길이 열릴 때까지 대기',
-            hazard: '위험이 지나면 다시 이동',
-          }[s.escortWait] || '귀환선과 함께 이동'
-        );
-      }
-      if (goal.escort && !s.escortArrived && s.time < 20)
-        return s.escortApproaching
-          ? '귀환선 접근 중'
-          : s.escortWait
-            ? '귀환선에 가까이'
-            : '귀환선과 함께 이동';
       if (goal.type === 'prologue')
         return s.time < 8
           ? '빈 화면을 끌어 이동'
@@ -12926,11 +12590,10 @@ return Plotly;
         return s.signal ? '지금 · 루나 신호 · 틈으로' : '관측 · 고리의 빈 쪽으로 들어가기';
       // 집중전(R-359): 받는 피해 배율을 숨기지 않는다(경고 태그 자리, 경고가 오면 경고가 먼저)
       if (goal.type === 'final') return '엄호 방벽 · 받는 피해 −' + guardPct() + '%';
-      if (s.mission === 's3.4') return '선체 너머 짝날개등 · 루나에게 돌아가기';
+      if (s.mission === 's3.4') return '아래쪽 구조 마름모로 이동 · 루나에게 돌아가기';
       if (s.mission === 's3.6') return '원 안에서 통과 · 밖으로 피하면 배는 대기';
       if (goal.type === 'move') return '현재 번호 마름모로 이동 · 사격은 자동';
       if (goal.type === 'hold') return '원 안에서 확보 · 밖에서는 대기';
-      if (goal.handoff) return s.entry ? '이동하는 귀환선에 신호 전달' : '서쪽 관문 · 동쪽 관문';
       if (goal.type === 'relay') return '원 안에서 연결 · 밖에서는 대기';
       if (goal.type === 'bosswave') {
         // 두 겹(s4.4): 첫 웨이브 뒤 다음 목표 STAGE는 6
@@ -12945,21 +12608,11 @@ return Plotly;
           : s.packs < goal.packs.length
             ? '표시된 봉쇄 무리 제거'
             : '마지막 보스를 격파하면 항로 개방';
-      if (s.passage && !s.passage.opened) return s.passage.unlock ? '' : '◇에 접근하거나 함포 조준';
-      if (s.passage && s.packs >= goal.packs.length) return '';
-      if (s.junction && s.packs === 0 && !s.junction.crossed)
-        return s.junction.side === 'center'
-          ? '틈이 열리면 전진'
-          : s.junction.side === 'outer'
-            ? s.junction.intercept
-              ? '추격선 고정 · 빈틈으로'
-              : '바깥으로 적 유인'
-            : '중앙 돌파 · 외곽 유인';
       if (goal.type === 'clear') return '표시된 적을 모두 제거';
       return s.time < 20
         ? '빈 화면을 끌어 이동 · 사격은 자동'
         : s.time < 40
-          ? api.story.growthTip
+          ? '위험할 때 대시 · 강화를 골라 성장'
           : '귀환 신호가 가까워지고 있어요';
     },
   };
@@ -13680,17 +13333,34 @@ return Plotly;
       this.memoryChunks = new Map();
       this.storageOK = true;
       try {
-        const data = JSON.parse(localStorage.getItem(RECORDS_KEY) || '[]');
-        if (Array.isArray(data))
-          data.forEach(r => {
-            r = normalizeRecord(r);
-            if (r) this.memory.set(r.id, r);
-          });
+        this.memory = this.readFallbackRecords();
       } catch {
         this.storageOK = false;
       }
       // DB가 열리면 첫 목록 전에 DB 없이 저장한 기록 사본부터 옮긴다(R-264)
       this.ready = this.open().then(db => (db ? this.importPending().then(() => db) : db));
+    }
+    readFallbackRecords() {
+      const rows = JSON.parse(localStorage.getItem(RECORDS_KEY) || '[]');
+      if (!Array.isArray(rows)) throw new Error('invalid records');
+      return new Map(
+        rows
+          .map(normalizeRecord)
+          .filter(Boolean)
+          .map(r => [r.id, r]),
+      );
+    }
+    withFallbackRecords(change, failure) {
+      const run = () => {
+        try {
+          return change(this.readFallbackRecords());
+        } catch {
+          this.storageOK = false;
+          return failure;
+        }
+      };
+      const locks = root.navigator?.locks;
+      return locks?.request ? locks.request(RECORDS_KEY, run) : run();
     }
     // DB 없이 저장한 기록 사본(R-264) 읽기 · 고치기. 실패해도 기록 저장 자체는 막지 않는다
     readPending() {
@@ -13860,20 +13530,19 @@ return Plotly;
         this.cache();
         return true;
       }
-      preserve(this.memory.get(r.id));
-      if (input) this.memoryChunks.set(inputKey(r.id)[0], [{ run: inputKey(r.id)[0], seq: 0, data: input }]);
-      const next = new Map(this.memory);
-      next.set(r.id, r);
-      try {
+      return this.withFallbackRecords(next => {
+        preserve(next.get(r.id));
+        next.set(r.id, r);
         localStorage.setItem(RECORDS_KEY, JSON.stringify(rank([...next.values()])));
         this.memory = next;
+        if (input) {
+          const [run, seq] = inputKey(r.id);
+          this.memoryChunks.set(run, [{ run, seq, data: input }]);
+        }
         this.storageOK = true;
         this.editPending([r]);
         return true;
-      } catch {
-        this.storageOK = false;
-        return false;
-      }
+      }, false);
     }
     // 백업 가져오기용: id가 없는 기록만 추가하고 추가한 수를 돌려준다(같은 파일을 여러 번 가져와도 중복 없음).
     // 백업에는 상세 로그가 없으므로 log는 'none'으로 저장한다.
@@ -13883,51 +13552,57 @@ return Plotly;
         .filter(Boolean)
         .map(r => ({ ...r, log: 'none' }));
       await this.ready;
-      if (!this.db) {
-        const next = new Map(this.memory);
-        let added = 0;
-        for (const r of items)
-          if (!next.has(r.id)) {
-            next.set(r.id, r);
-            added++;
-          }
-        try {
+      if (!this.db)
+        return this.withFallbackRecords(next => {
+          const added = [];
+          for (const r of items)
+            if (!next.has(r.id)) {
+              next.set(r.id, r);
+              added.push(r);
+            }
           localStorage.setItem(RECORDS_KEY, JSON.stringify(rank([...next.values()])));
           this.memory = next;
-          this.editPending(items.filter(r => next.get(r.id) === r));
-          return added;
-        } catch {
-          this.storageOK = false;
-          return -1;
-        }
-      }
-      const added = await new Promise(resolve => {
-        let n = 0;
+          this.storageOK = true;
+          this.editPending(added);
+          return added.length;
+        }, -1);
+      const saved = await new Promise(resolve => {
         try {
           const tx = this.db.transaction('records', 'readwrite'),
-            s = tx.objectStore('records');
+            s = tx.objectStore('records'),
+            added = new Map();
           for (const r of items) {
             const req = s.getKey(r.id);
             req.onsuccess = () => {
-              if (req.result === undefined) {
+              if (req.result === undefined && !added.has(r.id)) {
                 s.put(r);
-                n++;
-                this.memory.set(r.id, r);
+                added.set(r.id, r);
               }
             };
           }
-          tx.oncomplete = () => resolve(n);
-          tx.onerror = tx.onabort = () => resolve(-1);
+          tx.oncomplete = () => resolve(added);
+          tx.onerror = tx.onabort = () => resolve(null);
         } catch {
-          resolve(-1);
+          resolve(null);
         }
       });
-      if (added > 0) this.cache();
-      return added;
+      if (!saved) return -1;
+      for (const [id, row] of saved) this.memory.set(id, row);
+      if (saved.size) this.cache();
+      return saved.size;
     }
     // DB가 열려 있으면 목록은 DB 기록만으로 다시 만든다. localStorage 캐시는 DB를 쓸 수 없을 때만 쓴다
     // (연결이 끊긴 다른 탭의 옛 화면이 캐시에 쓴 기록이 목록 · 백업 · 정리에 섞이지 않게, 이관 리허설에서 확인).
-    async all() {
+    async all({ strict = false } = {}) {
+      await this.ready;
+      if (!this.db)
+        return this.withFallbackRecords(
+          next => {
+            this.memory = next;
+            return rank([...next.values()]);
+          },
+          strict ? null : rank([...this.memory.values()]),
+        );
       const list = await this.operation('records', 'readonly', s => s.getAll());
       if (Array.isArray(list)) {
         const next = new Map();
@@ -13937,46 +13612,36 @@ return Plotly;
         }
         this.memory = next;
         this.cache();
-      }
+      } else if (strict) return null;
       return rank([...this.memory.values()]);
     }
     // 기록·상세 로그 조각을 한 트랜잭션(['records','chunks'])에서 고친다.
     // plan(기록 목록) → { ok, remove: [id], dropLogs: [id], put: [기록], result }. ok가 아니면 아무것도 쓰지 않는다.
     // 기록 목록은 DB 기록이다(DB가 없을 때만 memory·캐시 기준).
-    // memory·localStorage 캐시는 트랜잭션이 끝난 뒤에만 고친다. DB가 없으면 memory·캐시 기준으로 같은 결과.
+    // memory·localStorage 캐시는 트랜잭션이 끝난 뒤에만 고친다. DB가 없으면 localStorage의 최신 기록을 고친다.
     async mutate(plan) {
       await this.ready;
       const fail = { ok: false, reason: 'storage' };
-      if (!this.db) {
-        let out;
-        try {
-          out = plan([...this.memory.values()]);
-        } catch {
-          return fail;
-        }
-        if (!out.ok) return out.result;
-        const next = new Map(this.memory);
-        for (const id of out.remove || []) next.delete(id);
-        for (const r of out.put || []) next.set(r.id, r);
-        try {
+      if (!this.db)
+        return this.withFallbackRecords(next => {
+          const out = plan([...next.values()]);
+          if (!out.ok) return out.result;
+          for (const id of out.remove || []) next.delete(id);
+          for (const r of out.put || []) next.set(r.id, r);
           localStorage.setItem(RECORDS_KEY, JSON.stringify(rank([...next.values()])));
-        } catch {
-          this.storageOK = false;
-          return fail;
-        }
-        this.memory = next;
-        this.storageOK = true;
-        // 사본(R-264): 지운 기록은 빼고, 고친 기록은 이미 사본에 있던 것만 새 값으로(DB에 있던 기록을 사본으로 만들지 않는다)
-        const had = new Set(this.readPending().map(r => r?.id));
-        this.editPending(
-          (out.put || []).filter(r => had.has(r.id)),
-          out.remove || [],
-        );
-        for (const id of [...(out.remove || []), ...(out.dropLogs || [])]) this.memoryChunks.delete(id);
-        for (const id of [...(out.remove || []), ...(out.dropInputs || [])])
-          this.memoryChunks.delete(inputKey(id)[0]);
-        return out.result;
-      }
+          this.memory = next;
+          this.storageOK = true;
+          // 사본(R-264): 지운 기록은 빼고, 사본에 있던 기록만 새 값으로 갱신한다.
+          const had = new Set(this.readPending().map(r => r?.id));
+          this.editPending(
+            (out.put || []).filter(r => had.has(r.id)),
+            out.remove || [],
+          );
+          for (const id of [...(out.remove || []), ...(out.dropLogs || [])]) this.memoryChunks.delete(id);
+          for (const id of [...(out.remove || []), ...(out.dropInputs || [])])
+            this.memoryChunks.delete(inputKey(id)[0]);
+          return out.result;
+        }, fail);
       return new Promise(resolve => {
         let out = null,
           byId = null;

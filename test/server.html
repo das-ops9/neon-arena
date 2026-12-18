@@ -24,13 +24,6 @@
   --ink-2: #b9c9d4;
   --muted: #8aa0ae;
 
-  /* 정적인 출격 안내·정산 표면. 전투 상태색은 기존 토큰을 사용한다. */
-  --terminal-paper: #e8e5d5;
-  --terminal-night: #111a21;
-  --terminal-steel: #34474f;
-  --terminal-seam: color-mix(in srgb, var(--terminal-paper) 34%, var(--terminal-night));
-  --terminal-angle: 14px;
-
   /* 강조 */
   --cyan: #50f3d6;
   --cyan-deep: #0f3a37;
@@ -826,7 +819,7 @@ body[data-hud='s'] {
       </nav>
     </main>
     <script>
-      globalThis.NEON_NS = "-test"; globalThis.NEON_API = "https://neon-arena-api-test.neonarena-play.workers.dev"; globalThis.NEON_BUILD = "f34221e";
+      globalThis.NEON_NS = "-test"; globalThis.NEON_API = "https://neon-arena-api-test.neonarena-play.workers.dev"; globalThis.NEON_BUILD = "6545c3f";
     </script>
     <script>
       (function (root) {
@@ -1097,6 +1090,7 @@ body[data-hud='s'] {
       paused: false,
       put: '',
       sent: same ? a.sent : {},
+      ops: same ? a.ops : {},
       queue: same ? a.queue : [],
       seen: same ? a.seen : [],
     });
@@ -1218,8 +1212,9 @@ body[data-hud='s'] {
     const r = { ...(await request(method, path, body, { ...opts, token: a.token })), who: a.id };
     if (!r.ok && r.status === 401 && r.error === 'login') {
       // 기다리는 사이 다른 계정 · 새 토큰으로 로그인했으면 그 저장을 지우지 않는다(Codex P4 D1)
-      const cur = load(opts.store).token;
-      if (cur && cur !== a.token) return r;
+      const cur = readAccount(opts.store);
+      if (cur && !cur.token) return { ...r, acct: cur, stale: true };
+      if (cur && (cur.id !== a.id || cur.token !== a.token)) return r;
       return { ...r, acct: save(signedOut(a), opts.store) };
     }
     return r;
@@ -1239,7 +1234,7 @@ body[data-hud='s'] {
     const a = clean(acct),
       before = readAccount(opts?.store);
     const r = await authed(a, 'POST', '/v1/logout', {}, opts); // 실패해도 이 기기는 로그아웃
-    if (r.acct) return { ok: true, acct: r.acct }; // 이 요청의 401 정리는 정상 로그아웃
+    if (r.acct) return { ok: true, acct: r.acct, ...(r.stale ? { stale: true } : {}) };
     return accountResult(a, before, signedOut, opts);
   }
   async function changeNick(acct, nick, opts) {
