@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+<title>NEON ARENA · 버전 비교 허브</title>
+<style>
+  :root {
+    --bg: #070b14;
+    --card: #0e1628;
+    --line: rgba(95, 224, 255, 0.24);
+    --cyan: #5fe0ff;
+    --gold: #ffd479;
+    --muted: #92a4c0;
+    --text: #eef4ff;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    min-height: 100dvh;
+    background: radial-gradient(circle at 20% 0%, #10203d 0%, var(--bg) 55%);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    padding: max(18px, env(safe-area-inset-top)) 16px max(28px, env(safe-area-inset-bottom));
+  }
+  .wrap { max-width: 520px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
+  h1 { margin: 0; font-size: 20px; letter-spacing: 0.04em; color: var(--cyan); }
+  .sub { margin: 4px 0 0; font-size: 13px; color: var(--muted); line-height: 1.5; }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 14px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .card.ag { border-color: rgba(95, 224, 255, 0.65); box-shadow: 0 0 22px rgba(95, 224, 255, 0.12); }
+  .head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+  .title { font-size: 16px; font-weight: 700; }
+  .badge {
+    font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 999px;
+    background: rgba(95, 224, 255, 0.14); color: var(--cyan); border: 1px solid rgba(95, 224, 255, 0.35);
+  }
+  .badge.gold { background: rgba(255, 212, 121, 0.14); color: var(--gold); border-color: rgba(255, 212, 121, 0.35); }
+  .desc { margin: 0; font-size: 13px; color: var(--muted); line-height: 1.5; }
+  .actions { display: grid; grid-template-columns: 1fr auto; gap: 8px; }
+  a.btn {
+    display: inline-flex; align-items: center; justify-content: center; min-height: 46px;
+    padding: 0 14px; border-radius: 10px; text-decoration: none; font-weight: 700; font-size: 14px;
+    background: linear-gradient(135deg, #1b5c7a, #0e3854); color: #fff; border: 1px solid rgba(95, 224, 255, 0.45);
+  }
+  a.btn.gm {
+    background: rgba(255, 255, 255, 0.05); color: var(--gold); border-color: rgba(255, 212, 121, 0.35);
+    font-size: 13px;
+  }
+  .note {
+    font-size: 12px; color: var(--muted); line-height: 1.55;
+    border-top: 1px solid rgba(255,255,255,0.08); padding-top: 12px;
+  }
+</style>
+</head>
+<body>
+<main class="wrap">
+  <header>
+    <h1>NEON ARENA · 버전 비교 허브</h1>
+    <p class="sub">4개 버전을 독립 저장소로 분리했습니다. 서로 데이터가 섞이지 않으며, 비교 후 괜찮았던 요소만 추려 융합할 수 있습니다.</p>
+  </header>
+
+  <section class="card ag">
+    <div class="head">
+      <span class="title">1. Antigravity 빌드</span>
+      <span class="badge">v1.0.7-ag1 · /test/</span>
+    </div>
+    <p class="desc">SF 기체 3종·적 5종·HELIOS 5단계·네뷸라·좌/우 원형 게이지 HUD·홈 도킹 베이·성장/레벨업 리디자인 (시험 서버 연결)</p>
+    <div class="actions">
+      <a class="btn" href="../test/">플레이 열기 (/test/)</a>
+      <a class="btn gm" href="../test/gm.html">GM 해금</a>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="head">
+      <span class="title">2. Codex 최종본</span>
+      <span class="badge gold">f34221e · /cmp/codex/</span>
+    </div>
+    <p class="desc">12월 88커밋 최종: 네온 STRIKER C·Keyway 기체·1-1 귀환선 호위·솔로 보스 호출·월드 픽업 큐·Orbit Return 음악·터미널 브리핑 (로컬 전용)</p>
+    <div class="actions">
+      <a class="btn" href="./codex/">플레이 열기 (/cmp/codex/)</a>
+      <a class="btn gm" href="./codex/gm.html">GM 해금</a>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="head">
+      <span class="title">3. main 최종 안정판</span>
+      <span class="badge gold">819085d · /cmp/main/</span>
+    </div>
+    <p class="desc">11/30 main 최신(S4 완료 + 저장/백업/재생 호환 보강): Antigravity와 Codex 작업이 갈라진 기준선 (로컬 전용)</p>
+    <div class="actions">
+      <a class="btn" href="./main/">플레이 열기 (/cmp/main/)</a>
+      <a class="btn gm" href="./main/gm.html">GM 해금</a>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="head">
+      <span class="title">4. v1.0.6-a 최초</span>
+      <span class="badge gold">25e7554 · /cmp/v106/</span>
+    </div>
+    <p class="desc">11/13 스토리 4구간 개인 알파 v1.0.6-a 첫 지점: 초기 감각·UX 기준 비교용 (로컬 전용)</p>
+    <div class="actions">
+      <a class="btn" href="./v106/">플레이 열기 (/cmp/v106/)</a>
+      <a class="btn gm" href="./v106/gm.html">GM 해금</a>
+    </div>
+  </section>
+
+  <p class="note">
+    · 각 경로는 브라우저 저장소(IndexedDB/localStorage) 접미사가 달라(/test/, -cmpcodex, -cmpmain, -cmpv106) 기록과 재화가 섞이지 않습니다.<br />
+    · 2~4번은 시험 서버 보호를 위해 오프라인(로컬 전용)으로 빌드되었습니다. 스토리 후반이나 HELIOS·기체를 바로 보려면 각 버전의 <b>GM 해금</b> 링크를 쓰세요.<br />
+    · 실제 공개 루트(v4.2.0)는 변경되지 않았으며, 비교가 끝나면 이 임시 <code>/cmp/</code> 경로는 일괄 정리됩니다.
+  </p>
+</main>
+</body>
+</html>
