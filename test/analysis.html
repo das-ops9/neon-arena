@@ -180,7 +180,7 @@
   --cv-chaser: var(--pink);
   --cv-runner: #ffad66;
   --cv-shooter: var(--lilac);
-  --cv-splitter: var(--pink);
+  --cv-splitter: #ff6b57;
   --cv-boss: #ffca74;
   --cv-boss-2: var(--orange);
   --cv-boss-3: var(--danger);
@@ -5972,11 +5972,24 @@ return Plotly;
   // 영문 · 기호는 받침 없음 쪽. '으로/로'만 ㄹ 받침도 '로'. 예: josa('재생 실드', '을/를') → '를', josa(10, '으로/로') → '으로'
   function josa(text, pair) {
     const [hard, soft] = pair.split('/'),
-      s = String(text),
+      raw = String(text)
+        .replace(/\s*\([^)]*\)\s*$/, '')
+        .trim(),
+      s = raw || String(text),
+      last = s.slice(-1),
       c = s.charCodeAt(s.length - 1),
-      d = '0123456789'.indexOf(s.slice(-1)),
-      jong =
-        d >= 0 ? [21, 8, 0, 16, 0, 0, 1, 8, 8, 0][d] : c >= 0xac00 && c <= 0xd7a3 ? (c - 0xac00) % 28 : 0;
+      d = '0123456789'.indexOf(last),
+      en = /\b(insane|extreme|m|l|n|r)$/i.exec(s);
+    const jong =
+      d >= 0
+        ? [21, 8, 0, 16, 0, 0, 1, 8, 8, 0][d]
+        : c >= 0xac00 && c <= 0xd7a3
+          ? (c - 0xac00) % 28
+          : en
+            ? en[1].toLowerCase() === 'l' || en[1].toLowerCase() === 'r'
+              ? 8
+              : 16
+            : 0;
     return jong === 0 || (jong === 8 && hard === '으로') ? soft : hard;
   }
   function timeString(t) {
@@ -6377,13 +6390,11 @@ return Plotly;
     'story.last-return': '선배를 데려온',
   };
   const titleSentence = ids => {
-    const chosen = new Set(ids || []);
-    const parts = Object.keys(titles)
-      .filter(id => chosen.has(id))
-      .map(id => titlePhrases[id]);
-    return parts.length
-      ? parts.join(' ') + (chosen.has('world10') && !chosen.has('story.first-route') ? '' : ' 조종사')
-      : '';
+    const chosen = new Set(ids || []),
+      picked = Object.keys(titles).filter(id => chosen.has(id)),
+      parts = picked.map(id => titlePhrases[id]),
+      lastId = picked[picked.length - 1];
+    return parts.length ? parts.join(' ') + (lastId === 'world10' ? '' : ' 조종사') : '';
   };
   // ── 꾸미기 · 보급 캡슐(R-116 · R-117): 키 = balance.cos id(저장 키, 바꾸지 않음) · 칸. 값 · 열림은 balance.cos.
   // 조각 이름은 id 전체, 소품은 끝 이름(세 고양이 공통). 잠김 글의 이정표 · 칭호 이름은 위 mile · titles
@@ -6575,7 +6586,7 @@ return Plotly;
       'trail.rally': '합류 궤적',
       'trail.opswake': '4단 봉합',
       'frame.junction': '합류 접속',
-      'frame.gate': '사단 관문',
+      'frame.gate': '4단 관문',
       'frame.bastion': '연합 방벽',
       'back.assembly': '집결 지도',
       'back.sector': '사분 구획',
@@ -11255,7 +11266,7 @@ return Plotly;
           '칼날 각도를 다시 맞춰 뒀어. 마음껏 돌려.',
           '엔진 소리가 좋아. 오늘은 멀리 갈 수 있겠어.',
           '어젯밤에 칼날을 다시 갈아 뒀어. 오늘은 더 잘 들 거야.',
-          '쉴드 회로 이상 없음. 안심하고 날아.',
+          '실드 회로 이상 없음. 안심하고 날아.',
         ],
         supply: [
           '보급 준비 완료! 오늘은 얼마나 벌어 올 거야?',
@@ -11326,13 +11337,14 @@ return Plotly;
         },
         splitter: {
           by: 'pilot',
-          text: p => '분열 적에게 ' + p + '%나 맞았어. 터지면 셋으로 갈라지니 몸통에 붙지 마.',
+          text: p => '분열체에게 ' + p + '%나 맞았어. 터지면 셋으로 갈라지니 몸통에 붙지 마.',
         },
         shooter: { by: 'engineer', text: p => '사수 탄에 ' + p + '% 맞았어. 멀리 있는 사수부터 잡자.' },
         contact: { by: 'pilot', text: p => '적과 부딪혀서 ' + p + '%를 잃었어. 빠져나갈 길을 남겨 두자.' },
         bonus: {
           by: 'supply',
-          text: (n, coin) => n + ' Point만 더였으면 ' + coin + '가 하나 더였어! 다음엔 조금만 더 버텨 보자.',
+          text: (n, coin) =>
+            n + ' Point만 더 모았으면 ' + coin + '를 하나 더 받았을 거야! 다음엔 조금만 더 버텨 보자.',
         },
         novaIdle: { by: 'engineer', text: s => '충격파가 ' + s + '초나 쓸 때를 기다렸어. 몰리면 바로 눌러.' },
         dashIdle: { by: 'pilot', text: s => '대시가 ' + s + '초나 놀았어. 맞기 전에 눌러!' },
@@ -11717,7 +11729,7 @@ return Plotly;
         // buff2~: 출격 지원 단계 오름
         tier: n => ({
           title: buffs.group + ' ' + n + '단계',
-          lead: () => '출격 지원가 ' + n + '단계로 강해졌습니다.',
+          lead: () => '출격 지원이 ' + n + '단계로 강해졌습니다.',
           lines: [
             ['확인', '홈 출격 준비 박스에 지금 단계 값'],
             ['비용', '출격마다 HP 회복은 ' + coinB + ' · 부활은 ' + coinS],
@@ -12212,7 +12224,7 @@ return Plotly;
     radio: '무전',
     radioTitle: '관문 너머에 남은 선배',
     radioLines: [
-      '마지막 배는 통과했어. 하지만 선배기체가 HELIOS에게 격추됐고, 관문은 다시 닫혔어.',
+      '마지막 배는 통과했어. 하지만 선배 기체가 HELIOS에게 격추됐고, 관문은 다시 닫혔어.',
       '선배의 신호는 관문 반대편에서 끊겼어. 돌아올 항로를 다시 이어야 해.',
       '기지로 돌아와. 이제 네 기체로 첫 귀환 신호를 따라가자.',
     ],
