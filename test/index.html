@@ -15540,7 +15540,7 @@ body[data-fx='low'] .bar--hp.low i {
     </section>
     <!-- 저장소 이름 접미사(시험 경로)는 오프닝 판단이 쓰므로 여기서 먼저 정한다 -->
     <script>
-      globalThis.NEON_NS = "-test"; globalThis.NEON_API = "https://neon-arena-api-test.neonarena-play.workers.dev"; globalThis.NEON_BUILD = "b2c3745";
+      globalThis.NEON_NS = "-test"; globalThis.NEON_API = "https://neon-arena-api-test.neonarena-play.workers.dev"; globalThis.NEON_BUILD = "5c77b9d";
     </script>
     <script>
       // 오프닝(R-058 · R-166): 앱을 열 때마다(새로고침 포함, 편집장 피드백) 인트로 화면 위 약 2초(시간표는 ui.css).
@@ -26630,6 +26630,7 @@ fn rand(co: vec2<f32>, seed: f32) -> f32
       // 꾸미기(R-116): 고르기(그대로 · 모두 · 없음 — 칭호는 그대로) · 판 끝 보급 캡슐 항상(확률 1 · 시간 0)
       cos: cos.title,
       capsule: '캡슐 항상',
+      maxAll: '영구 성장 · 상점 · 스토리 모두 MAX',
       start: '시작 ' + stage.upper,
       startNote: '일반 출격만',
       // 시간 압박 시작(R-101): 비우면 모드 값(20분). 창 · 회복 멈춤만 앞당김
@@ -41647,7 +41648,56 @@ fn rand(co: vec2<f32>, seed: f32) -> f32
     // 격납고(R-109): hangar 참/거짓 = 열기 · 닫기, paint 'all' = 세 기체 모든 색 가짐(입힌 색 그대로) · 'none' = 모두 없음
     // 이정표(R-114): mile 'all' = 넘을 수 있는 이정표 모두 지금 시각(마스터 · 월드 잠김 그대로) · 'none' = 비움(감싼 mileCheck가 지금 상태로 다시 채움)
     gmSet(p, v = {}, now = 0) {
-      const int = (x, max) => Math.min(max, Math.max(0, Math.floor(Number(x) || 0)));
+      const int = (x, max) => Math.min(max, Math.max(0, Math.floor(Number(x) || 0))),
+        cap = promoCap();
+      // 가득 채우기 전체 MAX(GM 전용): 영구 성장 11종 · 상점 · 모든 문/출격 단계 · 승무원/레전드 승진 · 도색/꾸미기/이정표 · 월드/연계/레이저 · 스토리 완주
+      if (v.maxAll === true) {
+        const at = natural(now) > MILE_RETRO ? now : MILE_RETRO;
+        p.gold = p.blue = p.superCoins = p.mc = GM_MAX;
+        p.incomeTier = ECONOMY.incomeMax;
+        p.ownedAuto = true;
+        p.ownedAutoGold = true;
+        p.unlockedModes = [...MODES];
+        p.hidden = true;
+        p.opened = [...new Set([...(p.opened || []), 'hangar', 'cos', 'world', ...LAUNCH_KINDS])];
+        for (const id of SKILLS) p.perma[id] = permaMax(id);
+        for (const id of CATS) {
+          p.cats[id] = B.cats.maxLevel;
+          p.promo[id] = { rank: cap, open: cap, best: {} };
+        }
+        for (const id of CRAFT_IDS) p.paint.own[id] = [...COLORS];
+        p.cos = {
+          ...p.cos,
+          own: [...new Set([...cosOwn(p), ...COS.filter(x => x.source !== 'story').map(x => x.id)])],
+        };
+        const c = cleanCareer(p.career);
+        c.max.score = Math.max(c.max.score || 0, GM_SCORE_MAX);
+        c.max['mode.insane.point'] = Math.max(c.max['mode.insane.point'] || 0, GM_SCORE_MAX);
+        for (const m of MODES)
+          c.sum['mode.' + m + '.final'] = Math.max(c.sum['mode.' + m + '.final'] || 0, 1);
+        p.career = c;
+        for (const m of MILE)
+          if (!(natural(p.mile[m.id]) > 0) && !(m.rank > cap) && !(m.door === 'world' && !B.world))
+            p.mile[m.id] = at;
+        p.world = { ...p.world, sk: Object.fromEntries(WSK.map(id => [id, WSK_MAX])) };
+        p.x = { ...(isObj(p.x) ? p.x : {}), link: LINK_MAX };
+        writeLaser(
+          p,
+          Object.fromEntries([
+            ['lv', LASER_MAX],
+            ...LASER_KINDS.map(k => [k, Math.max(laserOf(p)[k], 9999)]),
+          ]),
+        );
+        if (!storyBad(p) && !p.story.active) {
+          const s = cleanStory(p.story),
+            content = count(B.story?.content) || 3;
+          s.intro = 'done';
+          for (const id of Object.keys(B.story?.missions || {}))
+            if (!s.done[id]) s.done[id] = { at, content, reward: 1, variant: 'standard' };
+          s.returnTo = null;
+          p.story = s;
+        }
+      }
       for (const k of ['gold', 'blue', 'superCoins']) if (v[k] !== undefined) p[k] = int(v[k], GM_MAX);
       for (const id of CATS) if (v.cats?.[id] !== undefined) p.cats[id] = int(v.cats[id], B.cats.maxLevel);
       if (Array.isArray(v.unlocked))
@@ -41658,7 +41708,6 @@ fn rand(co: vec2<f32>, seed: f32) -> f32
       if (v.paint === 'all') for (const id of CRAFT_IDS) p.paint.own[id] = [...COLORS];
       if (v.paint === 'none') p.paint = { own: {}, wear: {} };
       // 승진(R-113): promo { 고양이: 0~cap } → rank = n · open = min(cap, n + 1)(다음 시험이 열린 상태) · best 비움
-      const cap = promoCap();
       for (const id of CATS)
         if (v.promo?.[id] !== undefined) {
           const n = int(v.promo[id], cap);
@@ -66254,7 +66303,12 @@ function renderGmEntry() {
 function initGm() {
   $('gm-hide-row').hidden = NS !== '-test';
   renderGmEntry();
-  $('gm-enter').onclick = () => (GM ? GM.open() : (location.href = 'gm.html'));
+  $('gm-enter').onclick = () =>
+    GM
+      ? GM.open()
+      : (location.href =
+          'gm.html?v=' +
+          encodeURIComponent(Neon.VERSION + (globalThis.NEON_BUILD ? '-' + globalThis.NEON_BUILD : '')));
   if (!GM) return;
   $('open-analysis').hidden = true;
   GM.init({
