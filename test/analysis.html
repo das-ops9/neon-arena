@@ -6399,7 +6399,15 @@ return Plotly;
     reset: '되돌리기',
     resetIcon: '↺',
     resetLabel: '입어 본 것 되돌리기',
-    secured: '(확보)',
+    current: (slot, item) => slot + ' · 현재 ' + item,
+    selectedPreview: item => '→ ' + item + ' 미리보기',
+    compareHeading: '현재 → 미리보기',
+    compareNext: item => '→ ' + item,
+    freeWear: '무료 착용',
+    use: '사용',
+    buyWear: amount => amount + '에 사서 착용',
+    buyUse: amount => amount + '에 사서 사용',
+    missing: amounts => amounts.join(' · ') + ' 부족',
     apply: '적용',
     lockedApply: '🔒 잠긴 조각을 빼면 적용할 수 있습니다',
     // 잠긴 조각이 있을 때 '적용' 버튼 둘째 줄(합계 · 부족 자리, 거래 줄 높이를 늘리지 않음) — 긴 말은 읽기 이름
@@ -6619,6 +6627,9 @@ return Plotly;
     special: '특별',
     shortage: kind => coins[kind].short + ' 부족',
     applying: '적용 중…',
+    selected: '선택',
+    equipped: '착용',
+    lockedItem: '잠김',
     worn: '입힘',
     // 음악 · 카드 틀(R-173 C3): 입는 것이 아니라 쓰는 것
     inUse: '사용 중',
@@ -6999,11 +7010,12 @@ return Plotly;
         ' 커집니다',
       dash: abilities.dash + ' 중에는 잠깐 무적입니다',
       nova: abilities.nova + josa(abilities.nova, '은/는') + ' 가까운 탄환을 지웁니다',
-      levelup: '고른 스킬은 이번 전투에만 남습니다',
+      levelup: '한 가지를 고르면 전투가 이어집니다',
       blue: coinB + '은 성장 탭에서 스킬을 사는 데 씁니다',
     },
     // 첫 전투 할 일 칩(H-TASK): 키 = 칩 id(이동 · STAGE · 대시)
-    chips: { move: '끌어서 이동', stage: stage.upper + ' 올리기', dash: abilities.dash },
+    chips: { move: '빈 곳을 끌어 이동', stage: stage.upper + '로 진행 가속', dash: '대시로 회피' },
+    moveDone: '이동 완료',
     again: '팁 다시 보기',
     againDone: '다음 전투부터',
     // 탭 새 소식 점(R-074) 읽기 이름
@@ -7027,7 +7039,7 @@ return Plotly;
     },
     startSuper: {
       sec: 3,
-      text: (s, lv) => launches.super + ' · ' + stageLabel(s) + ' · ' + levelShort(lv),
+      text: (s, lv, kind = 'sc') => ui.home.superOn(kind) + ' · ' + stageLabel(s) + ' · ' + levelShort(lv),
     },
     startNormal: { sec: 3, text: mode => modeName(mode) + ' 출격' },
     // SHADOW(R-157): 'SHADOW · Insane 출격' · 목표를 넘는 순간 한 번
@@ -7129,6 +7141,19 @@ return Plotly;
     sPick: { major: true, tone: 'gold', fx: 'shine', sec: 4, text: n => '+' + n + ' ' + SC },
     // 출격 지원(R-062): 적용(ids = 낸 지원) · 재화 부족으로 꺼짐(ids = 건너뛴 지원) · 1회 부활
     buffOn: { sec: 3, text: ids => buffs.tag + ' · ' + ids.map(id => buffs[id].name).join(' · ') },
+    launchChanged: {
+      text: (used, skipped) =>
+        [
+          '출격 지원 변경',
+          used.length ? used.map(id => buffs.short[id]).join(' · ') + ' 적용' : '',
+          skipped.length ? skipped.map(id => buffs.short[id]).join(' · ') + ' 제외' : '',
+        ]
+          .filter(Boolean)
+          .join(' · '),
+      major: true,
+      tone: 'danger',
+      sec: 4,
+    },
     buffSkip: {
       major: true,
       tone: 'danger',
@@ -7230,11 +7255,23 @@ return Plotly;
       runwayReady: '출격 원을 누르세요',
       runwayDragReady: '놓으면 출격 · 내리면 취소',
       runwayCancelled: '출격 취소 · 다시 끌어올리세요',
-      superOff: 'S 출격 없음',
-      superOn: kind => launches.tierMark(kind) + ' 출격 켜짐',
+      superOn: kind => launchName(kind) + ' · ' + launchOf(kind).cost + ' ' + SC,
+      sortie: kind => launchName(kind),
+      total: (b, s) => (b || s ? '총 ' + buffs.cost(null, { b, s }) : '무료'),
+      balance: (b, s) => '출격 후 ' + num(b) + ' B · ' + num(s) + ' S',
+      tierCost: s => '단계 ' + num(s) + ' S',
+      supportCost: (id, spec) => buffs.short[id] + ' ' + buffs.cost(id, spec),
+      effect: (id, spec) => buffs.short[id] + ' ' + buffs.val(id, spec),
+      exclusion: (id, reason) => buffs.short[id] + ' 제외 · ' + reason,
+      tierLocked: '단계 잠김',
+      held: '다른 준비에서 S 예약 중',
+      short: coin => coin + ' 부족',
+      reserved: 'S 예약 중',
+      skipped: '미적용',
+      applied: '적용',
       superSwitch: 'S 출격',
       superSetup: '배분 설정 ›',
-      superApply: '출격 준비 적용',
+      superApply: '배분 적용 · 차감 없음',
       superReady: kind => launches.tierMark(kind) + ' 준비됨',
       superNeed: '배분 설정 필요',
       superDisabled: coinS + '이 있어야 켤 수 있습니다',
@@ -7253,8 +7290,6 @@ return Plotly;
       // 출격 준비 칸이 비었을 때
       crewNone: '고양이 동반 없음',
       buffOff: '지원 없음',
-      buffShort: coins => coins.join('·') + ' 부족',
-      buffShortLabel: (name, coins) => name + ' · ' + coins.join('·') + ' 코인 부족 · 현재 출격 시 미적용',
       // 최근 기록: 홈 칸은 없앴고(R-163) 용어(TERMS.md)와 비행 탭이 쓴다
       last: '최근 기록',
       stage: craft => craftName(craft) + ' · 격납고에서 바꾸기',
@@ -7268,11 +7303,20 @@ return Plotly;
       // 기록 0일 때 순위 칸 한 줄(R-171 H7)
       rankFirst: '첫 전투를 마치면 TOP3가 여기에',
     },
-    // 성장 세 칸(R-249): 머리 줄 없이 전환 줄이 맨 위 · 옛 머리 한 줄(note)은 스킬 칸 맨 위 안내 줄
+    // 성장 세 칸(R-249 · R-386): 머리 줄 없이 전환 줄이 맨 위 · 스킬 칸 맨 위 안내·가용 잔액 줄
     grow: {
       skills: '스킬',
-      note: '모든 기체 공통 · 효과는 1단계마다',
-      skillsNote: '파랑 1차 · 금색 2차',
+      note: '모든 기체 · 영구 강화',
+      firstPurchase: (b, first) =>
+        '전투에서 파란 코인을 모으세요 · ' + (first ? '첫 강화까지 ' : '다음 강화까지 ') + num(b) + ' B',
+      after: amounts => '구매 후 ' + amounts.join(' · '),
+      balance: (b, s, held) =>
+        '보유 ' +
+        num(b) +
+        ' ' +
+        BL +
+        (s == null ? '' : ' · ' + (held ? '사용 가능 ' : '') + num(s) + ' ' + SC),
+      waiting: '구매 준비 중',
       // 성장 안 상점 칸(R-239 · R-250): 코인 · 자동 · 출격 열기 묶음
       gear: '상점',
       crew: '승무원',
@@ -7330,18 +7374,13 @@ return Plotly;
       reset: '배분 초기화',
       cancel: '준비 취소',
       launch: (kind = 'sc') => '출격 · ' + SC + ' ' + launchOf(kind).cost + ' 사용',
-      note: (kind = 'sc', ready = false) =>
-        (ready ? '배분 완료. ' : '강화 ' + launchOf(kind).picks + '회를 모두 나누세요. ') +
-        SC +
-        ' ' +
-        launchOf(kind).cost +
-        '개는 출격할 때만 씁니다.',
+      note: (kind = 'sc', ready = false) => (ready ? '' : '강화 ' + launchOf(kind).picks + '회 배분'),
     },
     // 출격 준비 시트(R-237): 3열(모드 · 지원 · 고양이) + 아래 안내 줄(잠긴 칸 이유 · AUTO 상태) · 완료
     mode: {
       title: '출격 준비',
       close: '닫기',
-      done: '완료',
+      done: '준비 완료 · 홈으로',
       cols: { mode: 'MODE', buff: '지원', crew: () => '동반 1 + Lv' + B().cats.maxLevel + ' 전부' },
       // 잠긴 지원 칸(R-219): 왜 못 켜는지 한 줄
       buffWhy: () =>
@@ -7389,10 +7428,10 @@ return Plotly;
     },
     upgrade: {
       kicker: 'LEVEL UP',
-      title: '스킬을 선택하세요',
-      coin: () => '스킬 대신 코인 +' + E().coinChoice + ' ' + G + ' 받기',
+      title: '이번 전투 강화',
+      coin: () => '강화 건너뛰고 ' + E().coinChoice + ' ' + G + ' 받기',
       // 코인 칸이 B 코인일 때(R-043, 모드 확률). 레벨업마다 화면이 바꿔 쓴다.
-      coinBlue: () => '스킬 대신 코인 +' + E().coinChoiceBlue + ' ' + BL + ' 받기',
+      coinBlue: () => '강화 건너뛰고 ' + E().coinChoiceBlue + ' ' + BL + ' 받기',
       // keys: 키보드 기기(터치가 주 입력이 아님)만 앞에 숫자키 안내(카드 수만큼 1~4). 정적 틀은 터치 문구
       sub: keys => (keys ? '숫자 키로 고를 수 있습니다. ' : '') + '고르는 동안 전투가 멈춥니다.',
       // 받기 대기(R-215, 초): 창이 열리거나 연속 창으로 바뀐 뒤 이 시간 동안 카드 · 코인을 받지 않고 흐린 데서 차오른다
@@ -7450,8 +7489,8 @@ return Plotly;
     vibe: { hurt: 30, boss: [90, 120, 90], level: 40, revive: [60, 40, 160] },
     // 출격 지원 스위치 묶음(R-062, shell.html P-BUFF 읽기 이름)
     buffs: { group: buffs.group },
-    // 전투 알림 묶음(R-064): 보이는 수(최신 + 지난 것) · 자리 이동 시간(초). 임시값
-    alertStack: { max: 3, move: 0.25 },
+    // 전투 알림 묶음(R-064 · R-382): 동시 필드 코인 묶음 · 보이는 수(최신 + 지난 것) · 자리 이동 시간(초)
+    alertStack: { fields: '필드 등장　S　B', max: 3, move: 0.25 },
     // GM 실험 칸(R-065, 시험 경로에만): 비행 탭 입구 · GM 화면 패널 · 설정 줄
     gm: {
       enter: 'GM 실험 칸 ›',
@@ -7667,13 +7706,8 @@ return Plotly;
       alertPreview: value =>
         '알림 위치 · ' +
         ui.settings[{ center: 'alertCenter', left: 'alertLeft', right: 'alertRight' }[value]],
-      // 접힌 묶음 오른쪽 요약(R-174): 보기 · 조작 = 전투 정보 크기 · 시야 · 버튼 위치 지금 값, 도움말 = 팁 켜짐/꺼짐
-      screenSummary: (hud, view, pad) =>
-        [
-          ui.settings[hud === 's' ? 'hudSmall' : 'hudMedium'],
-          ui.settings[{ wide: 'viewWide', standard: 'viewStandard' }[view]],
-          ui.settings[{ center: 'padCenter', right: 'padRight', left: 'padLeft', row: 'padRow' }[pad]],
-        ].join(' · '),
+      // 보기 · 조작 요약(R-383): 펼친 목록과 같은 값에 항목명을 짝지어 표시한다.
+      screenLabels: { hud: 'HUD', view: '시야', pad: '조작', alert: '알림' },
       tipsSummary: on => (on ? '팁 켜짐' : '팁 꺼짐'),
     },
     dialog: { close: '닫기' },
@@ -7786,22 +7820,6 @@ return Plotly;
     bossCount: (alive, total) => 'BOSS ' + alive + ' / ' + total,
     bossStage: s => ' · ' + stageLabel(s),
     combo: n => n + ' CHAIN',
-    // 모드 창 아래 줄: 자동 강화를 가졌으면 빈 값(줄을 숨김)
-    autoStatus: owned =>
-      owned
-        ? ''
-        : '성장 탭 상점에서 ' +
-          auto.name +
-          '(' +
-          E().autoPrice +
-          ' ' +
-          G +
-          ')' +
-          josa(auto.name, '을/를') +
-          ' 사면 ' +
-          autoFrom() +
-          '부터 레벨업 스킬을 대신 골라 줍니다.',
-    // 출격 줄 S 칸 작은 줄(R-171): 'STAGE 29 · 1S'. 좁으면 'STAGE' 뒤에서만 줄바꿈
     purchase: {
       insufficient: '재화가 부족합니다.',
       stale: '가격이나 단계가 바뀌어 화면을 새로 고쳤습니다. 다시 확인해 주세요.',
@@ -8134,13 +8152,12 @@ return Plotly;
     pageLast: '마지막 쪽',
     interrupted: '중단 기록',
     perma: '',
-    // 성장 카드: 더 살 수 없는 스킬의 버튼 자리(R-042)
+    // 성장 카드: 더 살 수 없는 스킬의 버튼 자리(R-042 · R-386)
     permaMax: 'MAX',
-    permaShort: '재화 부족',
+    permaShort: amounts => amounts.join(' · ') + ' 부족',
     permaDoor: '1차 MAX',
-    // 성장 칸(R-172 · R-196): 1차 MAX 뒤 구간 꼬리표 · B 0일 때 얻는 길('1단계마다'는 머리 설명 grow.note)
+    // 성장 칸(R-172 · R-196): 1차 MAX 뒤 구간 꼬리표
     permaSecond: '2차',
-    permaWhere: () => coinB + '은 전투 중 파란 코인으로 모읍니다',
     locked: id => '🔒 ' + unlockGate(id),
     // 모드 창 카드 칩(R-046): 자동 강화를 못 쓰는 모드 · S 코인이 나오는 모드
     modeChips: { noAuto: () => auto.short + ' 불가', superCoin: () => SC + ' 획득' },
@@ -12566,6 +12583,21 @@ return Plotly;
           api.modeName(target) +
           ' 모드가 열립니다.',
       })[goal.type],
+    capture: (goal, hold, phase, s = {}) => {
+      const left = Math.max(1, Math.ceil(goal.time - (hold || 0))) + '초 남음',
+        relay = goal.type === 'relay',
+        prefix = relay ? (s.points || 0) + ' / ' + goal.points + ' · ' : '';
+      if (phase === 'complete')
+        return { label: '확보 완료', progress: relay ? goal.points + ' / ' + goal.points : '', hint: '' };
+      if (phase === 'approach')
+        return { label: api.story.goalFor(goal, s), progress: prefix + '원 안으로', hint: '' };
+      if (phase === 'holding') return { label: '확보 중', progress: prefix + left, hint: '' };
+      return {
+        label: '확보 멈춤',
+        progress: prefix + left,
+        hint: (phase === 'dash' ? '대시 보호 중' : '원 안으로') + ' · ' + Math.floor(hold || 0) + '초 유지',
+      };
+    },
     captureHint: '빛나는 원 안에서 연결',
     introGo: '이동 연습 시작',
     prologueGo: '선배로 출격',
@@ -12582,6 +12614,14 @@ return Plotly;
     nextGo: n => '다음 임무 · ' + n,
     continueGo: n => '이야기 계속 · ' + n,
     nextSub: (name, action) => name + (action ? ' · ' + action : ''),
+    nextMission: (id, name) => '다음 임무 ' + api.story.number(id) + ' · ' + name,
+    nextGoal: (mode, goal, id) =>
+      goal.type === 'clear'
+        ? modeName(mode) + ' · 봉쇄 무리 ' + goal.packs.length + '묶음 제거'
+        : (id && api.story.mission[id]?.[1]) ||
+          modeName(mode) + ' · ' + api.story.goalFor(goal, { mission: id }),
+    savedTag: '저장 완료',
+    settlementDetail: '정산 상세',
     replayButton: '다시 보기',
     replayThisSub: '보상 없음',
     chapterList: '구간 목록',
@@ -12636,6 +12676,13 @@ return Plotly;
     firstPay: '첫 달성 보급',
     field: '이 임무의 남은 수급',
     earned: '현장 수급',
+    targetPay: '목표 달성 보급',
+    pendingPay: '저장 대기',
+    noPay: '미달성 · 지급 없음',
+    verify: '다시 읽기 필요',
+    fieldPending: '일부 저장 대기',
+    noField: '수급 없음',
+    repeat: '이미 정산됨',
     once: '성공하면 한 번',
     received: '받음',
     saved: '저장됨',
@@ -12715,6 +12762,7 @@ return Plotly;
         boss: '보스 접근',
         late: '시간 압박',
         hazard: '붕괴 위험',
+        eliteSpawn: '엘리트 출현',
         revive: '부활',
       })[type] || '전투 경고',
     storageTag: '저장 확인 필요',
@@ -12994,7 +13042,7 @@ return Plotly;
     if (w.fx && typeof w.fx === 'object' && !Array.isArray(w.fx))
       out.fx = Object.fromEntries(
         Object.entries(w.fx)
-          .filter(([k, v]) => isId(k) && isNum(v))
+          .filter(([k, v]) => (isId(k) || k === 'shieldX' || k === 'novaX') && isNum(v))
           .slice(0, 20),
       );
     // 16단계 보강: 그날 몇 번째 출격(try, R-158) · HELIOS 격파 수(hk) · 다다른 장(ch, BOSS MODE R-156)
