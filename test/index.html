@@ -15540,7 +15540,7 @@ body[data-fx='low'] .bar--hp.low i {
     </section>
     <!-- 저장소 이름 접미사(시험 경로)는 오프닝 판단이 쓰므로 여기서 먼저 정한다 -->
     <script>
-      globalThis.NEON_NS = "-test"; globalThis.NEON_API = "https://neon-arena-api-test.neonarena-play.workers.dev"; globalThis.NEON_BUILD = "5c77b9d";
+      globalThis.NEON_NS = "-test"; globalThis.NEON_API = "https://neon-arena-api-test.neonarena-play.workers.dev"; globalThis.NEON_BUILD = "db0518e";
     </script>
     <script>
       // 오프닝(R-058 · R-166): 앱을 열 때마다(새로고침 포함, 편집장 피드백) 인트로 화면 위 약 2초(시간표는 ui.css).
@@ -41665,6 +41665,8 @@ fn rand(co: vec2<f32>, seed: f32) -> f32
           p.cats[id] = B.cats.maxLevel;
           p.promo[id] = { rank: cap, open: cap, best: {} };
         }
+        writeParty(p, [...CATS]);
+        p.cnt = { ...(isObj(p.cnt) ? p.cnt : {}), 'insane.played': 1 };
         for (const id of CRAFT_IDS) p.paint.own[id] = [...COLORS];
         p.cos = {
           ...p.cos,
@@ -41685,7 +41687,7 @@ fn rand(co: vec2<f32>, seed: f32) -> f32
           p,
           Object.fromEntries([
             ['lv', LASER_MAX],
-            ...LASER_KINDS.map(k => [k, Math.max(laserOf(p)[k], 9999)]),
+            ...LASER_KINDS.map(k => [k, Math.max(laserOf(p)[k], 99999)]),
           ]),
         );
         if (!storyBad(p) && !p.story.active) {

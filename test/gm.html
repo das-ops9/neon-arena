@@ -15540,7 +15540,7 @@ body[data-fx='low'] .bar--hp.low i {
     </section>
     <!-- 저장소 이름 접미사(시험 경로)는 오프닝 판단이 쓰므로 여기서 먼저 정한다 -->
     <script>
-      globalThis.NEON_NS = "-test-gm"; globalThis.NEON_HEADERS = { "X-Neon-Gm": "1" }; globalThis.NEON_API = "https://neon-arena-api-test.neonarena-play.workers.dev"; globalThis.NEON_BUILD = "5c77b9d";
+      globalThis.NEON_NS = "-test-gm"; globalThis.NEON_HEADERS = { "X-Neon-Gm": "1" }; globalThis.NEON_API = "https://neon-arena-api-test.neonarena-play.workers.dev"; globalThis.NEON_BUILD = "db0518e";
     </script>
     <script>
       // 오프닝(R-058 · R-166): 앱을 열 때마다(새로고침 포함, 편집장 피드백) 인트로 화면 위 약 2초(시간표는 ui.css).
@@ -41665,6 +41665,8 @@ fn rand(co: vec2<f32>, seed: f32) -> f32
           p.cats[id] = B.cats.maxLevel;
           p.promo[id] = { rank: cap, open: cap, best: {} };
         }
+        writeParty(p, [...CATS]);
+        p.cnt = { ...(isObj(p.cnt) ? p.cnt : {}), 'insane.played': 1 };
         for (const id of CRAFT_IDS) p.paint.own[id] = [...COLORS];
         p.cos = {
           ...p.cos,
@@ -41685,7 +41687,7 @@ fn rand(co: vec2<f32>, seed: f32) -> f32
           p,
           Object.fromEntries([
             ['lv', LASER_MAX],
-            ...LASER_KINDS.map(k => [k, Math.max(laserOf(p)[k], 9999)]),
+            ...LASER_KINDS.map(k => [k, Math.max(laserOf(p)[k], 99999)]),
           ]),
         );
         if (!storyBad(p) && !p.story.active) {
@@ -64151,13 +64153,14 @@ fn rand(co: vec2<f32>, seed: f32) -> f32
     B = root.NeonBalance,
     esc = v => root.NeonView.esc(v),
     G = () => T.ui.gm;
-  // 가득 채우기 값: 재화(G · B · S · M) 상한, 영구 성장·상점·승무원/레전드 승진·도색·꾸미기·이정표·월드·연계·레이저·스토리 모두 MAX
+  // 가득 채우기 값: 재화(G · B · S · M) 상한, 영구 성장·상점·승무원/레전드 승진·도색·꾸미기·이정표·월드·연계·레이저·출석·스토리 모두 MAX
   const FULL = {
       gold: root.NeonProgress.GM_MAX,
       blue: root.NeonProgress.GM_MAX,
       superCoins: root.NeonProgress.GM_MAX,
       mc: root.NeonProgress.GM_MAX,
-      laserStock: 9999,
+      laserStock: 99999,
+      att: 7,
     },
     STAGE_MAX = 999,
     // 16a 시험(R-320): 날 옮기기 범위 · 월드 시작 STAGE 상한
@@ -64285,7 +64288,11 @@ fn rand(co: vec2<f32>, seed: f32) -> f32
     dialog.setAttribute('aria-labelledby', 'gm-title');
     dialog.innerHTML =
       '<div class="eyebrow">' +
-      esc(g.kicker) +
+      esc(
+        g.kicker +
+          (root.Neon?.VERSION ? ' · v' + root.Neon.VERSION : '') +
+          (globalThis.NEON_BUILD ? ' (' + globalThis.NEON_BUILD + ')' : ''),
+      ) +
       '</div><h2 id="gm-title">' +
       esc(g.title) +
       '</h2><p class="overlay-note">' +
@@ -64485,7 +64492,8 @@ fn rand(co: vec2<f32>, seed: f32) -> f32
     $('gm-home-level').value = preview.level === null ? 'auto' : String(preview.level);
     $('gm-home-shine').value = preview.shine === null ? 'auto' : preview.shine ? 'on' : 'off';
   }
-  function fill() {
+  async function fill() {
+    if ($('gm-fill').disabled || $('gm-apply').disabled) return;
     $('gm-gold').value = FULL.gold;
     $('gm-blue').value = FULL.blue;
     $('gm-sc').value = FULL.superCoins;
@@ -64503,14 +64511,22 @@ fn rand(co: vec2<f32>, seed: f32) -> f32
     $('gm-cos').value = 'all';
     $('gm-world').value = 'open';
     $('gm-wsk').value = '5';
+    $('gm-att-run').value = Math.max(FULL.att, Math.floor(Number($('gm-att-run').value) || 0));
+    $('gm-att-total').value = Math.max(FULL.att, Math.floor(Number($('gm-att-total').value) || 0));
+    $('gm-att-last').value = 'today';
     $('gm-score').value = root.NeonProgress.GM_SCORE_MAX;
     $('gm-link').value = root.NeonProgress.LINK_MAX;
     $('gm-laser-lv').value = B.laser.every.length;
     for (const k of root.NeonProgress.LASER_KINDS) $('gm-laser-' + k).value = FULL.laserStock;
+    // 한 번만 눌러도 즉시 저장·반영되도록 적용까지 이어서 실행
+    await apply();
   }
   async function apply() {
-    const btn = $('gm-apply');
+    const btn = $('gm-apply'),
+      fillBtn = $('gm-fill');
+    if (btn.disabled) return;
     btn.disabled = true;
+    if (fillBtn) fillBtn.disabled = true;
     try {
       ctx.prefs.gmStage = Math.min(STAGE_MAX, Math.max(1, Math.floor(Number($('gm-stage').value) || 1)));
       ctx.prefs.gmLate = Math.min(60, Math.max(0, Math.floor(Number($('gm-late').value) || 0)));
@@ -64572,6 +64588,7 @@ fn rand(co: vec2<f32>, seed: f32) -> f32
         : G().failed;
     } finally {
       btn.disabled = false;
+      if (fillBtn) fillBtn.disabled = false;
     }
   }
   // 알림함 모든 종류 보내기(R-320): 9줄 · 칸 상태는 그대로
